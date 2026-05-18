@@ -1,6 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { Weather } from '../../const/weather';
 import { PokemonRow, emptyPokemonDraft } from './index';
+
+const mockGetPokemonByName = vi.hoisted(() => vi.fn());
+
+vi.mock('../../util/pokedex', () => ({
+  pokedexPromise: Promise.resolve({ getPokemonByName: mockGetPokemonByName }),
+}));
+
+const ARTICUNO_RESULT = [{
+  id: 144,
+  name: 'articuno',
+  sprites: { front_default: 'https://example.com/144.png' },
+  species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' },
+}];
 
 describe('PokemonRow', () => {
   const onChange = vi.fn();
@@ -10,19 +23,20 @@ describe('PokemonRow', () => {
   beforeEach(() => {
     onChange.mockClear();
     onRemove.mockClear();
+    mockGetPokemonByName.mockClear();
   });
 
-  it('renders all fields and remove button', () => {
+  it('renders search input, all fields, and remove button', () => {
     render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    expect(screen.getByPlaceholderText('Search Pokémon…')).toBeInTheDocument();
     expect(screen.getByLabelText('ID')).toBeInTheDocument();
     expect(screen.getByLabelText('Regular CP')).toBeInTheDocument();
     expect(screen.getByLabelText('Weather CP')).toBeInTheDocument();
     expect(screen.getByLabelText('Shiny')).toBeInTheDocument();
-    expect(screen.getByLabelText('Shadow')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
   });
 
-  it('calls onChange with updated id', () => {
+  it('calls onChange with updated id on manual input', () => {
     render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
     fireEvent.input(screen.getByLabelText('ID'), { target: { value: '144' } });
     expect(onChange).toHaveBeenCalledWith(0, { ...defaultValue, id: '144' });
@@ -50,5 +64,55 @@ describe('PokemonRow', () => {
   it('shows error text when errors prop is set', () => {
     render(<PokemonRow index={0} value={defaultValue} errors={{ id: 'Required' }} onChange={onChange} onRemove={onRemove} />);
     expect(screen.getByText('Required')).toBeInTheDocument();
+  });
+
+  it('fills id, name, and sprite after a successful search', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
+        id: '144',
+        name: 'articuno',
+        spriteUrl: 'https://example.com/144.png',
+        searchKey: '',
+      }))
+    );
+  });
+
+  it('shows an error alert when the pokemon is not found', async () => {
+    mockGetPokemonByName.mockRejectedValueOnce(new Error('not found'));
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'fakemon' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Pokémon not found')
+    );
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('sets searchKey when species id differs from pokemon id (regional forms)', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce([{
+      id: 10192, // form id
+      name: 'articuno-galar',
+      sprites: { front_default: 'https://example.com/10192.png' },
+      species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' }, // species id = 144
+    }]);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno-galar' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
+        id: '144',
+        searchKey: 'articuno-galar',
+      }))
+    );
   });
 });

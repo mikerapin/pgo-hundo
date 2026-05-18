@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { Admin } from './index';
 
+vi.mock('../../util/pokedex', () => ({
+  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+}));
+
 vi.mock('../../hooks/getEvents', () => ({
   getEvents: () => ({
     lastUpdate: '2026-01-01',

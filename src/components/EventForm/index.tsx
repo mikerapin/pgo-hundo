@@ -83,6 +83,7 @@ export const EventForm = ({ onAdd }: Props) => {
       ...metaResult.data,
       pokemon: pokemonRows.map((row) => ({
         id: parseInt(row.id, 10),
+        ...(row.searchKey && { searchKey: row.searchKey }),
         regularHundo: parseInt(row.regularHundo, 10),
         weatherHundo: parseInt(row.weatherHundo, 10) || 0,
         canBeShiny: row.canBeShiny,

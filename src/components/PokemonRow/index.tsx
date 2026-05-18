@@ -1,8 +1,13 @@
+import { useState } from 'preact/hooks';
 import { Weather } from '../../const/weather';
+import { pokedexPromise } from '../../util/pokedex';
 import './style.css';
 
 export type PokemonDraft = {
   id: string;
+  name: string;
+  searchKey: string;
+  spriteUrl: string;
   regularHundo: string;
   weatherHundo: string;
   canBeShiny: boolean;
@@ -16,6 +21,9 @@ export type RowError = { id?: string; regularHundo?: string };
 
 export const emptyPokemonDraft = (): PokemonDraft => ({
   id: '',
+  name: '',
+  searchKey: '',
+  spriteUrl: '',
   regularHundo: '',
   weatherHundo: '',
   canBeShiny: false,
@@ -36,7 +44,35 @@ type Props = {
 };
 
 export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) => {
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
+
   const update = (patch: Partial<PokemonDraft>) => onChange(index, { ...value, ...patch });
+
+  const handleSearch = async () => {
+    if (!query.trim() || searching) return;
+    setSearching(true);
+    setSearchError('');
+    try {
+      const pokedex = await pokedexPromise;
+      const results = await pokedex.getPokemonByName([query.toLowerCase().trim()]);
+      if (!results?.length) throw new Error();
+      const result = results[0];
+      const speciesIdMatch = result.species.url.match(/\/(\d+)\/$/);
+      const speciesId = speciesIdMatch ? speciesIdMatch[1] : String(result.id);
+      update({
+        id: speciesId,
+        name: result.name,
+        searchKey: String(result.id) !== speciesId ? result.name : '',
+        spriteUrl: result.sprites.front_default ?? '',
+      });
+    } catch {
+      setSearchError('Pokémon not found');
+    } finally {
+      setSearching(false);
+    }
+  };
 
   const toggleWeather = (w: Weather) => {
     const weather = value.weather.includes(w)
@@ -47,6 +83,25 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
 
   return (
     <div class="pokemon-row">
+      <div class="pokemon-search">
+        <input
+          type="search"
+          placeholder="Search Pokémon…"
+          value={query}
+          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
+        />
+        <button type="button" onClick={handleSearch} disabled={searching}>
+          {searching ? '…' : 'Search'}
+        </button>
+        {searchError && <span class="event-form-error" role="alert">{searchError}</span>}
+      </div>
+      {value.spriteUrl && (
+        <div class="pokemon-search-result">
+          <img class="pokemon-search-sprite" src={value.spriteUrl} alt={value.name} />
+          <span class="pokemon-search-name">{value.name}</span>
+        </div>
+      )}
       <div class="pokemon-row-fields">
         <div class="pokemon-row-field">
           <label for={`pr-id-${index}`}>ID</label>
@@ -83,6 +138,17 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
           />
         </div>
       </div>
+      {value.searchKey && (
+        <div class="pokemon-row-field pokemon-row-searchkey">
+          <label for={`pr-sk-${index}`}>Search key</label>
+          <input
+            id={`pr-sk-${index}`}
+            type="text"
+            value={value.searchKey}
+            onInput={(e) => update({ searchKey: (e.target as HTMLInputElement).value })}
+          />
+        </div>
+      )}
       <div class="pokemon-row-checks">
         <label><input type="checkbox" checked={value.canBeShiny} onChange={(e) => update({ canBeShiny: (e.target as HTMLInputElement).checked })} /> Shiny</label>
         <label><input type="checkbox" checked={value.shadow} onChange={(e) => update({ shadow: (e.target as HTMLInputElement).checked })} /> Shadow</label>

@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { EventForm } from './index';
 
+vi.mock('../../util/pokedex', () => ({
+  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+}));
+
 describe('EventForm', () => {
   const onAdd = vi.fn();
 
