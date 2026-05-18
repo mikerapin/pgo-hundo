@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Weather } from '../../const/weather';
-import { pokedexPromise } from '../../util/pokedex';
+import { pokedexPromise, pokemonNamesPromise } from '../../util/pokedex';
 import './style.css';
 
 export type PokemonDraft = {
@@ -53,10 +53,18 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   useEffect(() => {
+    pokemonNamesPromise.then(setAllNames);
+  }, []);
+
+  useEffect(() => {
+    if (!value.id || value.name) return;
+    const lookup = value.searchKey || value.id;
     pokedexPromise.then((pokedex) => {
-      pokedex.getPokemonsList({ limit: 2000, offset: 0 }).then((res) => {
-        setAllNames(res.results.map((r) => r.name));
-      });
+      pokedex.getPokemonByName([String(lookup)]).then((results) => {
+        if (!results?.length) return;
+        const result = results[0];
+        onChange(index, { ...value, name: result.name, spriteUrl: result.sprites.front_default ?? '' });
+      }).catch(() => {});
     });
   }, []);
 

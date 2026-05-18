@@ -3,10 +3,8 @@ import type { EventData } from '../../types/EventData';
 import { EventForm } from './index';
 
 vi.mock('../../util/pokedex', () => ({
-  pokedexPromise: Promise.resolve({
-    getPokemonByName: vi.fn().mockResolvedValue([]),
-    getPokemonsList: vi.fn().mockResolvedValue({ results: [] }),
-  }),
+  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+  pokemonNamesPromise: Promise.resolve([]),
 }));
 
 describe('EventForm', () => {

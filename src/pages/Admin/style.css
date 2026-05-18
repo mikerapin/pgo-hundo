@@ -51,6 +51,22 @@
   outline-offset: -2px;
 }
 
+.admin-import-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--pico-primary, #1a73e8);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.admin-import-confirm button {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+}
+
 .admin-actions-cell {
   white-space: nowrap;
 }

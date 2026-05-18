@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { EventForm } from '../../components/EventForm';
 import { EventDataObjectSchema } from '../../data/schema';
 import { getEvents } from '../../hooks/getEvents';
-import type { EventData } from '../../types/EventData';
+import type { EventData, EventDataObject } from '../../types/EventData';
 import { downloadJson } from '../../util/download';
 import './style.css';
 
@@ -21,6 +21,7 @@ export const Admin = () => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [importError, setImportError] = useState('');
+  const [importPending, setImportPending] = useState<EventDataObject | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
@@ -41,14 +42,20 @@ export const Admin = () => {
         setImportError('Invalid events.json: check required fields.');
         return;
       }
-      setEvents(result.data.events);
-      setEditIndex(null);
       setImportError('');
+      setImportPending(result.data);
     } catch {
       setImportError('Could not read or parse file.');
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleImportConfirm = () => {
+    if (!importPending) return;
+    setEvents(importPending.events);
+    setEditIndex(null);
+    setImportPending(null);
   };
 
   const handleDeleteConfirm = () => {
@@ -83,6 +90,13 @@ export const Admin = () => {
         </div>
       </div>
       <p class="admin-meta">Last update: {lastUpdate} · {events.length} events</p>
+      {importPending && (
+        <div class="admin-import-confirm" role="alert">
+          Replace {events.length} event{events.length !== 1 ? 's' : ''} with {importPending.events.length} from file?
+          <button onClick={handleImportConfirm}>Yes, replace</button>
+          <button onClick={() => setImportPending(null)}>Cancel</button>
+        </div>
+      )}
       {importError && <p class="event-form-error" role="alert">{importError}</p>}
       {exportError && <p class="event-form-error" role="alert">{exportError}</p>}
       <EventForm

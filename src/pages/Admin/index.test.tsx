@@ -3,10 +3,8 @@ import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
 vi.mock('../../util/pokedex', () => ({
-  pokedexPromise: Promise.resolve({
-    getPokemonByName: vi.fn().mockResolvedValue([]),
-    getPokemonsList: vi.fn().mockResolvedValue({ results: [] }),
-  }),
+  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+  pokemonNamesPromise: Promise.resolve([]),
 }));
 
 vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));
@@ -181,7 +179,7 @@ describe('Admin', () => {
     expect(screen.getByRole('button', { name: 'Import events.json ↑' })).toBeInTheDocument();
   });
 
-  it('imports events from a valid JSON file', async () => {
+  it('shows a confirmation prompt before replacing events on import', async () => {
     const { container } = render(<Admin />);
     const importData = {
       lastUpdate: '2026-04-01',
@@ -200,9 +198,61 @@ describe('Admin', () => {
     Object.defineProperty(input, 'files', { value: [file] });
     fireEvent.change(input);
 
-    await waitFor(() => expect(screen.getByText('Imported Event')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Yes, replace' })).toBeInTheDocument());
+    expect(screen.getByText('Test Raid')).toBeInTheDocument();
+  });
+
+  it('imports events after confirming', async () => {
+    const { container } = render(<Admin />);
+    const importData = {
+      lastUpdate: '2026-04-01',
+      events: [{
+        name: 'Imported Event',
+        startDate: '2026-04-01 10:00:00',
+        endDate: '2026-04-07 22:00:00',
+        raidEvent: true,
+        dmaxEvent: false,
+        gmaxEvent: false,
+        pokemon: [{ id: 1, regularHundo: 1000, weatherHundo: 1250, canBeShiny: false, weather: [] }],
+      }],
+    };
+    const file = new File([JSON.stringify(importData)], 'events.json', { type: 'application/json' });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Yes, replace' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, replace' }));
+
+    expect(screen.getByText('Imported Event')).toBeInTheDocument();
     expect(screen.queryByText('Test Raid')).toBeNull();
     expect(screen.getByText(/1 event/)).toBeInTheDocument();
+  });
+
+  it('cancels import without replacing events', async () => {
+    const { container } = render(<Admin />);
+    const importData = {
+      lastUpdate: '2026-04-01',
+      events: [{
+        name: 'Imported Event',
+        startDate: '2026-04-01 10:00:00',
+        endDate: '2026-04-07 22:00:00',
+        raidEvent: true,
+        dmaxEvent: false,
+        gmaxEvent: false,
+        pokemon: [{ id: 1, regularHundo: 1000, weatherHundo: 1250, canBeShiny: false, weather: [] }],
+      }],
+    };
+    const file = new File([JSON.stringify(importData)], 'events.json', { type: 'application/json' });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('Test Raid')).toBeInTheDocument();
+    expect(screen.queryByText('Imported Event')).toBeNull();
   });
 
   it('shows an error for invalid JSON content', async () => {
