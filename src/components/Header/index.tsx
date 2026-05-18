@@ -11,6 +11,7 @@ export const Header = () => {
           </li>
         </ul>
         <ul>
+          <li><a href="/admin">Admin</a></li>
           <li><SelectEvent /></li>
         </ul>
       </nav>

@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { CurrentEventProvider } from './context/EventContext';
 import { NotFound } from './pages/_404.jsx';
 
+import { Admin } from './pages/Admin/index.jsx';
 import { Home } from './pages/Home/index.jsx';
 import './style.css';
 
@@ -14,6 +15,7 @@ export function App() {
         <main class="container">
           <Router>
             <Route path={`${import.meta.env.BASE_URL}/`} component={Home} />
+            <Route path={`${import.meta.env.BASE_URL}/admin`} component={Admin} />
             <Route default component={NotFound} />
           </Router>
           <Footer />

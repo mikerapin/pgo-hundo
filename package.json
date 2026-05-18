@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest"
   },
   "dependencies": {
     "pokeapi-js-wrapper": "^2.0.1",
@@ -19,9 +20,13 @@
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",
     "@stylistic/eslint-plugin": "^5.7.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/preact": "^3.2.4",
     "eslint": "^9.39.2",
     "eslint-config-preact": "^2.0.0",
+    "jsdom": "^29.1.1",
     "typescript": "^6.0.3",
-    "vite": "^8.0.13"
+    "vite": "^8.0.13",
+    "vitest": "^4.1.6"
   }
 }
