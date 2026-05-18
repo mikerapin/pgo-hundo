@@ -52,7 +52,7 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
 
   useEffect(() => {
     pokedexPromise.then((pokedex) => {
-      pokedex.getPokemonsList({ limit: 2000, offset: 0 }).then((res: { results: { name: string }[] }) => {
+      pokedex.getPokemonsList({ limit: 2000, offset: 0 }).then((res) => {
         setAllNames(res.results.map((r) => r.name));
       });
     });
