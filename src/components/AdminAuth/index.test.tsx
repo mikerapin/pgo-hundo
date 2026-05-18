@@ -32,6 +32,13 @@ describe('AdminAuth', () => {
     expect(screen.queryByText('Secret Content')).toBeNull();
   });
 
+  it('retains the typed value in the password field after a failed attempt', () => {
+    render(<AdminAuth>{SECRET}</AdminAuth>);
+    fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'wrong' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Admin login' }));
+    expect(screen.getByLabelText('Password')).toHaveValue('wrong');
+  });
+
   it('shows children immediately when sessionStorage has auth flag', () => {
     sessionStorage.setItem('admin_auth', 'true');
     render(<AdminAuth>{SECRET}</AdminAuth>);

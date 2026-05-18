@@ -69,6 +69,24 @@ describe('PokemonRow', () => {
     expect(onChange).toHaveBeenCalledWith(0, { ...withWeather, weather: [] });
   });
 
+  it('toggles shadow when Shadow checkbox is clicked', () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    fireEvent.click(screen.getByLabelText('Shadow'));
+    expect(onChange).toHaveBeenCalledWith(0, { ...defaultValue, shadow: true });
+  });
+
+  it('toggles primal when Primal checkbox is clicked', () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    fireEvent.click(screen.getByLabelText('Primal'));
+    expect(onChange).toHaveBeenCalledWith(0, { ...defaultValue, primal: true });
+  });
+
+  it('toggles origin when Origin checkbox is clicked', () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    fireEvent.click(screen.getByLabelText('Origin'));
+    expect(onChange).toHaveBeenCalledWith(0, { ...defaultValue, origin: true });
+  });
+
   it('shows error text when errors prop is set', () => {
     render(<PokemonRow index={0} value={defaultValue} errors={{ id: 'Required' }} onChange={onChange} onRemove={onRemove} />);
     expect(screen.getByText('Required')).toBeInTheDocument();
@@ -102,6 +120,18 @@ describe('PokemonRow', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Pokémon not found')
     );
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('disables the Search button while a search is in flight', async () => {
+    let resolve!: (v: typeof ARTICUNO_RESULT) => void;
+    mockGetPokemonByName.mockReturnValueOnce(new Promise((res) => { resolve = res; }));
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '…' })).toBeDisabled());
+    resolve(ARTICUNO_RESULT);
   });
 
   it('shows suggestions matching the typed query', async () => {

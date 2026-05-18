@@ -88,6 +88,28 @@ describe('EventForm', () => {
     expect(screen.queryByLabelText('ID')).toBeNull();
   });
 
+  it('shows a row error when pokemon id is zero', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fillMetadata();
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    fireEvent.input(screen.getByLabelText('ID'), { target: { value: '0' } });
+    fireEvent.input(screen.getByLabelText('Regular CP'), { target: { value: '1000' } });
+    fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('Required')).toBeInTheDocument();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('includes shadow flag in the submitted pokemon payload', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fillMetadata();
+    addPokemonRow();
+    fireEvent.click(screen.getByLabelText('Shadow'));
+    fireEvent.submit(screen.getByRole('form'));
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({
+      pokemon: [expect.objectContaining({ shadow: true })],
+    }));
+  });
+
   describe('edit mode', () => {
     const onSave = vi.fn();
     const onCancel = vi.fn();
@@ -108,6 +130,16 @@ describe('EventForm', () => {
       render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
       expect(screen.getByLabelText('Name')).toHaveValue('Test Raid');
       expect(screen.getByLabelText('ID')).toHaveValue(144);
+    });
+
+    it('round-trips datetime-local format correctly through the form', () => {
+      render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
+      expect(screen.getByLabelText('Start')).toHaveValue('2026-01-01T10:00');
+      fireEvent.submit(screen.getByRole('form'));
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+        startDate: '2026-01-01 10:00:00',
+        endDate: '2026-01-07 22:00:00',
+      }));
     });
 
     it('shows Save Changes and Cancel buttons', () => {

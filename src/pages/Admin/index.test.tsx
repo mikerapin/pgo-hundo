@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/pre
 import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
+const mockGetEvents = vi.hoisted(() => vi.fn());
+
 vi.mock('../../util/pokedex', () => ({
   pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
   pokemonNamesPromise: Promise.resolve([]),
@@ -9,38 +11,40 @@ vi.mock('../../util/pokedex', () => ({
 
 vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));
 
-vi.mock('../../hooks/getEvents', () => ({
-  getEvents: () => ({
-    lastUpdate: '2026-01-01',
-    events: [
-      {
-        name: 'Test Raid',
-        startDate: '2026-01-01 10:00:00',
-        endDate: '2026-01-07 22:00:00',
-        raidEvent: true,
-        dmaxEvent: false,
-        gmaxEvent: false,
-        pokemon: [
-          { id: 144, regularHundo: 1743, weatherHundo: 2179, canBeShiny: true, weather: [] },
-          { id: 145, regularHundo: 1902, weatherHundo: 2378, canBeShiny: true, weather: [] },
-        ],
-      },
-      {
-        name: 'Dmax Event',
-        startDate: '2026-02-01 10:00:00',
-        endDate: '2026-02-07 22:00:00',
-        raidEvent: false,
-        dmaxEvent: true,
-        gmaxEvent: false,
-        pokemon: [
-          { id: 1, regularHundo: 1000, weatherHundo: 1250, canBeShiny: false, weather: [] },
-        ],
-      },
-    ],
-  }),
-}));
+vi.mock('../../hooks/getEvents', () => ({ getEvents: mockGetEvents }));
+
+const DEFAULT_EVENTS = {
+  lastUpdate: '2026-01-01',
+  events: [
+    {
+      name: 'Test Raid',
+      startDate: '2026-01-01 10:00:00',
+      endDate: '2026-01-07 22:00:00',
+      raidEvent: true,
+      dmaxEvent: false,
+      gmaxEvent: false,
+      pokemon: [
+        { id: 144, regularHundo: 1743, weatherHundo: 2179, canBeShiny: true, weather: [] },
+        { id: 145, regularHundo: 1902, weatherHundo: 2378, canBeShiny: true, weather: [] },
+      ],
+    },
+    {
+      name: 'Dmax Event',
+      startDate: '2026-02-01 10:00:00',
+      endDate: '2026-02-07 22:00:00',
+      raidEvent: false,
+      dmaxEvent: true,
+      gmaxEvent: false,
+      pokemon: [
+        { id: 1, regularHundo: 1000, weatherHundo: 1250, canBeShiny: false, weather: [] },
+      ],
+    },
+  ],
+};
 
 describe('Admin', () => {
+  beforeEach(() => mockGetEvents.mockReturnValue(DEFAULT_EVENTS));
+
   it('renders the page heading', () => {
     render(<Admin />);
     expect(screen.getByRole('heading', { name: 'Event Admin' })).toBeInTheDocument();
@@ -264,5 +268,54 @@ describe('Admin', () => {
 
     await waitFor(() => expect(screen.getByText(/Invalid events\.json/)).toBeInTheDocument());
     expect(screen.getByText('Test Raid')).toBeInTheDocument();
+  });
+
+  it('shows an export error when events data fails schema validation', () => {
+    mockGetEvents.mockReturnValueOnce({
+      lastUpdate: '2026-01-01',
+      events: [{ ...DEFAULT_EVENTS.events[0], pokemon: [{ id: 0, regularHundo: 1743, weatherHundo: 2179, canBeShiny: true, weather: [] }] }],
+    });
+    render(<Admin />);
+    fireEvent.click(screen.getByRole('button', { name: 'Export events.json ↓' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Cannot export');
+  });
+
+  it('shows an error when the imported file contains malformed JSON', async () => {
+    const { container } = render(<Admin />);
+    const file = new File(['{ invalid json'], 'events.json', { type: 'application/json' });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Could not read or parse'));
+  });
+
+  it('keeps the correct event in the form when a preceding event is deleted', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Dmax Event').closest('tr')!);
+    expect(screen.getByLabelText('Name')).toHaveValue('Dmax Event');
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Dmax Event');
+    expect(screen.getByText(/1 event/)).toBeInTheDocument();
+  });
+
+  it('shows "—" as event type when no type flags are set', () => {
+    mockGetEvents.mockReturnValueOnce({
+      ...DEFAULT_EVENTS,
+      events: [{ ...DEFAULT_EVENTS.events[0], raidEvent: false, dmaxEvent: false, gmaxEvent: false }],
+    });
+    render(<Admin />);
+    expect(within(screen.getByRole('table')).getByText('—')).toBeInTheDocument();
+  });
+
+  it('shows combined type label for events with multiple flags', () => {
+    mockGetEvents.mockReturnValueOnce({
+      ...DEFAULT_EVENTS,
+      events: [{ ...DEFAULT_EVENTS.events[0], raidEvent: true, dmaxEvent: true, gmaxEvent: false }],
+    });
+    render(<Admin />);
+    expect(within(screen.getByRole('table')).getByText('Raid, Dmax')).toBeInTheDocument();
   });
 });
