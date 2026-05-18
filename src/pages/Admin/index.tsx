@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { EventForm } from '../../components/EventForm';
 import { EventDataObjectSchema } from '../../data/schema';
 import { getEvents } from '../../hooks/getEvents';
@@ -20,12 +20,35 @@ export const Admin = () => {
   const [exportError, setExportError] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+  const [importError, setImportError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
 
   const handleSave = (updated: EventData) => {
     setEvents((prev) => prev.map((e, i) => (i === editIndex ? updated : e)));
     setEditIndex(null);
+  };
+
+  const handleImport = async (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      const result = EventDataObjectSchema.safeParse(json);
+      if (!result.success) {
+        setImportError('Invalid events.json: check required fields.');
+        return;
+      }
+      setEvents(result.data.events);
+      setEditIndex(null);
+      setImportError('');
+    } catch {
+      setImportError('Could not read or parse file.');
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const handleDeleteConfirm = () => {
@@ -49,9 +72,14 @@ export const Admin = () => {
     <div class="admin">
       <div class="admin-header">
         <h1>Event Admin</h1>
-        <button onClick={handleExport}>Export events.json ↓</button>
+        <div class="admin-header-actions">
+          <button onClick={() => fileInputRef.current?.click()}>Import events.json ↑</button>
+          <input ref={fileInputRef} type="file" accept=".json" style="display:none" onChange={handleImport} />
+          <button onClick={handleExport}>Export events.json ↓</button>
+        </div>
       </div>
       <p class="admin-meta">Last update: {lastUpdate} · {events.length} events</p>
+      {importError && <p class="event-form-error" role="alert">{importError}</p>}
       {exportError && <p class="event-form-error" role="alert">{exportError}</p>}
       <EventForm
         key={editIndex ?? 'new'}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
@@ -174,5 +174,45 @@ describe('Admin', () => {
 
     expect(screen.getByText('New Raid')).toBeInTheDocument();
     expect(screen.getByText(/3 events/)).toBeInTheDocument();
+  });
+
+  it('renders the import button', () => {
+    render(<Admin />);
+    expect(screen.getByRole('button', { name: 'Import events.json ↑' })).toBeInTheDocument();
+  });
+
+  it('imports events from a valid JSON file', async () => {
+    const { container } = render(<Admin />);
+    const importData = {
+      lastUpdate: '2026-04-01',
+      events: [{
+        name: 'Imported Event',
+        startDate: '2026-04-01 10:00:00',
+        endDate: '2026-04-07 22:00:00',
+        raidEvent: true,
+        dmaxEvent: false,
+        gmaxEvent: false,
+        pokemon: [{ id: 1, regularHundo: 1000, weatherHundo: 1250, canBeShiny: false, weather: [] }],
+      }],
+    };
+    const file = new File([JSON.stringify(importData)], 'events.json', { type: 'application/json' });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+
+    await waitFor(() => expect(screen.getByText('Imported Event')).toBeInTheDocument());
+    expect(screen.queryByText('Test Raid')).toBeNull();
+    expect(screen.getByText(/1 event/)).toBeInTheDocument();
+  });
+
+  it('shows an error for invalid JSON content', async () => {
+    const { container } = render(<Admin />);
+    const file = new File([JSON.stringify({ foo: 'bar' })], 'events.json', { type: 'application/json' });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+
+    await waitFor(() => expect(screen.getByText(/Invalid events\.json/)).toBeInTheDocument());
+    expect(screen.getByText('Test Raid')).toBeInTheDocument();
   });
 });
