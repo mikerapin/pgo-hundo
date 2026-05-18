@@ -105,6 +105,35 @@ describe('Admin', () => {
     );
   });
 
+  it('renders table column headers including Actions', () => {
+    render(<Admin />);
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+  });
+
+  it('clicking Delete shows inline confirmation', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0], { bubbles: false });
+    expect(screen.getByText('Sure?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yes' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'No' })).toBeInTheDocument();
+  });
+
+  it('confirming delete removes the event', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0], { bubbles: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    expect(screen.queryByText('Test Raid')).toBeNull();
+    expect(screen.getByText(/1 event/)).toBeInTheDocument();
+  });
+
+  it('canceling delete keeps the event', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0], { bubbles: false });
+    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    expect(screen.getByText('Test Raid')).toBeInTheDocument();
+    expect(screen.queryByText('Sure?')).toBeNull();
+  });
+
   it('clicking an event row populates the form with that event', () => {
     render(<Admin />);
     fireEvent.click(screen.getByText('Test Raid').closest('tr')!);

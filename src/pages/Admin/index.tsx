@@ -19,12 +19,19 @@ export const Admin = () => {
   const [events, setEvents] = useState<EventData[]>(initial);
   const [exportError, setExportError] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
 
   const handleSave = (updated: EventData) => {
     setEvents((prev) => prev.map((e, i) => (i === editIndex ? updated : e)));
     setEditIndex(null);
+  };
+
+  const handleDeleteConfirm = () => {
+    setEvents((prev) => prev.filter((_, i) => i !== deleteIndex));
+    if (editIndex === deleteIndex) setEditIndex(null);
+    setDeleteIndex(null);
   };
 
   const handleExport = () => {
@@ -61,6 +68,7 @@ export const Admin = () => {
             <th>End</th>
             <th>Type</th>
             <th>Pokémon</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -75,6 +83,17 @@ export const Admin = () => {
               <td>{formatDate(event.endDate)}</td>
               <td>{eventType(event)}</td>
               <td>{event.pokemon.length}</td>
+              <td class="admin-actions-cell" onClick={(e) => e.stopPropagation()}>
+                {deleteIndex === i ? (
+                  <>
+                    <span class="admin-confirm-label">Sure?</span>
+                    <button class="admin-confirm-yes" onClick={handleDeleteConfirm}>Yes</button>
+                    <button onClick={() => setDeleteIndex(null)}>No</button>
+                  </>
+                ) : (
+                  <button class="admin-delete-btn" onClick={() => setDeleteIndex(i)}>Delete</button>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
