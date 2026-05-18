@@ -58,15 +58,21 @@ describe('PokemonRow', () => {
 
   it('toggles a weather option on click', () => {
     render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
-    fireEvent.click(screen.getByLabelText(Weather.CLEAR));
+    fireEvent.click(screen.getByLabelText(Weather.CLEAR, { exact: false }));
     expect(onChange).toHaveBeenCalledWith(0, { ...defaultValue, weather: [Weather.CLEAR] });
   });
 
   it('removes a weather option when already selected', () => {
     const withWeather = { ...defaultValue, weather: [Weather.CLEAR] };
     render(<PokemonRow index={0} value={withWeather} onChange={onChange} onRemove={onRemove} />);
-    fireEvent.click(screen.getByLabelText(Weather.CLEAR));
+    fireEvent.click(screen.getByLabelText(Weather.CLEAR, { exact: false }));
     expect(onChange).toHaveBeenCalledWith(0, { ...withWeather, weather: [] });
+  });
+
+  it('prefixes weather checkbox labels with an emoji icon', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const label = await screen.findByLabelText('clear', { exact: false });
+    expect(label.closest('label')?.textContent).toMatch(/☀️/);
   });
 
   it('toggles shadow when Shadow checkbox is clicked', () => {

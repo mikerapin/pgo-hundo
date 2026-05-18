@@ -37,6 +37,17 @@ export const emptyPokemonDraft = (): PokemonDraft => ({
 
 const WEATHER_OPTIONS = Object.values(Weather);
 
+const WEATHER_ICONS: Record<Weather, string> = {
+  [Weather.CLEAR]: '☀️',
+  [Weather.CLOUDY]: '☁️',
+  [Weather.FOG]: '🌫️',
+  [Weather.PARTLY_CLOUDY]: '⛅',
+  [Weather.RAIN]: '🌧️',
+  [Weather.SNOW]: '❄️',
+  [Weather.SUNNY]: '🌤️',
+  [Weather.WINDY]: '💨',
+};
+
 type Props = {
   index: number;
   value: PokemonDraft;
@@ -202,7 +213,7 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
           {WEATHER_OPTIONS.map((w) => (
             <label key={w}>
               <input type="checkbox" checked={value.weather.includes(w)} onChange={() => toggleWeather(w)} />
-              {w}
+              {WEATHER_ICONS[w]} {w}
             </label>
           ))}
         </div>

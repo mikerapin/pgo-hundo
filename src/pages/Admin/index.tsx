@@ -22,9 +22,27 @@ export const Admin = () => {
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [importError, setImportError] = useState('');
   const [importPending, setImportPending] = useState<EventDataObject | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
+
+  const handleDuplicate = (i: number) => {
+    setEvents((prev) => [...prev.slice(0, i + 1), { ...prev[i] }, ...prev.slice(i + 1)]);
+  };
+
+  const moveEvent = (i: number, dir: -1 | 1) => {
+    setEvents((prev) => {
+      const next = [...prev];
+      [next[i], next[i + dir]] = [next[i + dir], next[i]];
+      return next;
+    });
+    setEditIndex((prev) => {
+      if (prev === i) return i + dir;
+      if (prev === i + dir) return i;
+      return prev;
+    });
+  };
 
   const handleSave = (updated: EventData) => {
     setEvents((prev) => prev.map((e, i) => (i === editIndex ? updated : e)));
@@ -55,6 +73,7 @@ export const Admin = () => {
     if (!importPending) return;
     setEvents(importPending.events);
     setEditIndex(null);
+    setFormDirty(false);
     setImportPending(null);
   };
 
@@ -105,6 +124,7 @@ export const Admin = () => {
         initialValues={editIndex !== null ? events[editIndex] : undefined}
         onSave={handleSave}
         onCancel={() => setEditIndex(null)}
+        onDirtyChange={setFormDirty}
       />
       <table class="admin-events">
         <thead>
@@ -121,7 +141,13 @@ export const Admin = () => {
           {events.map((event, i) => (
             <tr
               key={event.name + event.startDate}
-              onClick={() => setEditIndex(i)}
+              onClick={() => {
+                if (editIndex !== null && editIndex !== i && formDirty) {
+                  if (!window.confirm('Discard unsaved changes?')) return;
+                  setFormDirty(false);
+                }
+                setEditIndex(i);
+              }}
               class={editIndex === i ? 'admin-row-editing' : undefined}
             >
               <td>{event.name}</td>
@@ -137,7 +163,12 @@ export const Admin = () => {
                     <button onClick={() => setDeleteIndex(null)}>No</button>
                   </>
                 ) : (
-                  <button class="admin-delete-btn" onClick={() => setDeleteIndex(i)}>Delete</button>
+                  <>
+                    <button title="Move up" disabled={i === 0} onClick={() => moveEvent(i, -1)}>↑</button>
+                    <button title="Move down" disabled={i === events.length - 1} onClick={() => moveEvent(i, 1)}>↓</button>
+                    <button title="Duplicate" onClick={() => handleDuplicate(i)}>⧉</button>
+                    <button class="admin-delete-btn" onClick={() => setDeleteIndex(i)}>Delete</button>
+                  </>
                 )}
               </td>
             </tr>

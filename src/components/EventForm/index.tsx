@@ -30,9 +30,10 @@ type Props = {
   initialValues?: EventData;
   onSave?: (event: EventData) => void;
   onCancel?: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
-export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => {
+export const EventForm = ({ onAdd, initialValues, onSave, onCancel, onDirtyChange }: Props) => {
   const editMode = !!initialValues;
   const [name, setName] = useState(initialValues?.name ?? '');
   const [startDate, setStartDate] = useState(initialValues ? toDatetimeLocal(initialValues.startDate) : '');
@@ -41,6 +42,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
   const [dmaxEvent, setDmaxEvent] = useState(initialValues?.dmaxEvent ?? false);
   const [gmaxEvent, setGmaxEvent] = useState(initialValues?.gmaxEvent ?? false);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [isDirty, setIsDirty] = useState(false);
 
   const [pokemonRows, setPokemonRows] = useState<PokemonDraft[]>(
     initialValues?.pokemon.map(pokemonToDraft) ?? []
@@ -48,14 +50,28 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
   const [rowErrors, setRowErrors] = useState<RowError[]>([]);
   const [pokemonError, setPokemonError] = useState('');
 
-  const addRow = () => setPokemonRows((prev) => [...prev, emptyPokemonDraft()]);
+  const markDirty = () => {
+    if (isDirty) return;
+    setIsDirty(true);
+    onDirtyChange?.(true);
+  };
 
-  const updateRow = (index: number, value: PokemonDraft) =>
+  const markClean = () => {
+    setIsDirty(false);
+    onDirtyChange?.(false);
+  };
+
+  const addRow = () => { setPokemonRows((prev) => [...prev, emptyPokemonDraft()]); markDirty(); };
+
+  const updateRow = (index: number, value: PokemonDraft) => {
     setPokemonRows((prev) => prev.map((r, i) => (i === index ? value : r)));
+    markDirty();
+  };
 
   const removeRow = (index: number) => {
     setPokemonRows((prev) => prev.filter((_, i) => i !== index));
     setRowErrors((prev) => prev.filter((_, i) => i !== index));
+    markDirty();
   };
 
   const handleSubmit = (e: Event) => {
@@ -118,6 +134,8 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
       })),
     };
 
+    markClean();
+
     if (editMode) {
       onSave?.(eventData);
     } else {
@@ -141,7 +159,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
           id="ef-name"
           type="text"
           value={name}
-          onInput={(e) => setName((e.target as HTMLInputElement).value)}
+          onInput={(e) => { setName((e.target as HTMLInputElement).value); markDirty(); }}
           aria-invalid={!!errors.name}
         />
         {errors.name && <span class="event-form-error" role="alert">{errors.name}</span>}
@@ -153,7 +171,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
             id="ef-start"
             type="datetime-local"
             value={startDate}
-            onInput={(e) => setStartDate((e.target as HTMLInputElement).value)}
+            onInput={(e) => { setStartDate((e.target as HTMLInputElement).value); markDirty(); }}
             aria-invalid={!!errors.startDate}
           />
           {errors.startDate && <span class="event-form-error" role="alert">{errors.startDate}</span>}
@@ -164,7 +182,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
             id="ef-end"
             type="datetime-local"
             value={endDate}
-            onInput={(e) => setEndDate((e.target as HTMLInputElement).value)}
+            onInput={(e) => { setEndDate((e.target as HTMLInputElement).value); markDirty(); }}
             aria-invalid={!!errors.endDate}
           />
           {errors.endDate && <span class="event-form-error" role="alert">{errors.endDate}</span>}
@@ -172,15 +190,15 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
       </div>
       <div class="event-form-checks">
         <label>
-          <input type="checkbox" checked={raidEvent} onChange={(e) => setRaidEvent((e.target as HTMLInputElement).checked)} />
+          <input type="checkbox" checked={raidEvent} onChange={(e) => { setRaidEvent((e.target as HTMLInputElement).checked); markDirty(); }} />
           Raid
         </label>
         <label>
-          <input type="checkbox" checked={dmaxEvent} onChange={(e) => setDmaxEvent((e.target as HTMLInputElement).checked)} />
+          <input type="checkbox" checked={dmaxEvent} onChange={(e) => { setDmaxEvent((e.target as HTMLInputElement).checked); markDirty(); }} />
           Dmax
         </label>
         <label>
-          <input type="checkbox" checked={gmaxEvent} onChange={(e) => setGmaxEvent((e.target as HTMLInputElement).checked)} />
+          <input type="checkbox" checked={gmaxEvent} onChange={(e) => { setGmaxEvent((e.target as HTMLInputElement).checked); markDirty(); }} />
           Gmax
         </label>
       </div>
@@ -203,7 +221,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
       </div>
       <div class="event-form-actions">
         <button type="submit">{editMode ? 'Save Changes' : 'Add Event'}</button>
-        {editMode && <button type="button" onClick={onCancel}>Cancel</button>}
+        {editMode && <button type="button" onClick={() => { markClean(); onCancel?.(); }}>Cancel</button>}
       </div>
     </form>
   );

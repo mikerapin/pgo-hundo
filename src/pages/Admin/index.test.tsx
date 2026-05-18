@@ -318,4 +318,67 @@ describe('Admin', () => {
     render(<Admin />);
     expect(within(screen.getByRole('table')).getByText('Raid, Dmax')).toBeInTheDocument();
   });
+
+  it('renders ↑ ↓ and ⧉ buttons in each event row', () => {
+    render(<Admin />);
+    expect(screen.getAllByTitle('Move up')).toHaveLength(2);
+    expect(screen.getAllByTitle('Move down')).toHaveLength(2);
+    expect(screen.getAllByTitle('Duplicate')).toHaveLength(2);
+  });
+
+  it('disables ↑ for the first row and ↓ for the last row', () => {
+    render(<Admin />);
+    const upButtons = screen.getAllByTitle('Move up');
+    const downButtons = screen.getAllByTitle('Move down');
+    expect(upButtons[0]).toBeDisabled();
+    expect(upButtons[1]).not.toBeDisabled();
+    expect(downButtons[0]).not.toBeDisabled();
+    expect(downButtons[1]).toBeDisabled();
+  });
+
+  it('moves an event up when ↑ is clicked', () => {
+    render(<Admin />);
+    const rows = () => screen.getAllByRole('row');
+    expect(rows()[1]).toHaveTextContent('Test Raid');
+    fireEvent.click(screen.getAllByTitle('Move up')[1]);
+    expect(rows()[1]).toHaveTextContent('Dmax Event');
+    expect(rows()[2]).toHaveTextContent('Test Raid');
+  });
+
+  it('moves an event down when ↓ is clicked', () => {
+    render(<Admin />);
+    const rows = () => screen.getAllByRole('row');
+    expect(rows()[1]).toHaveTextContent('Test Raid');
+    fireEvent.click(screen.getAllByTitle('Move down')[0]);
+    expect(rows()[1]).toHaveTextContent('Dmax Event');
+    expect(rows()[2]).toHaveTextContent('Test Raid');
+  });
+
+  it('duplicates an event when ⧉ is clicked', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getAllByTitle('Duplicate')[0]);
+    expect(screen.getAllByText('Test Raid')).toHaveLength(2);
+    expect(screen.getByText(/3 events/)).toBeInTheDocument();
+  });
+
+  it('shows confirm dialog when switching events with unsaved changes', () => {
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Test Raid').closest('tr')!);
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Modified' } });
+    fireEvent.click(screen.getByText('Dmax Event').closest('tr')!);
+    expect(window.confirm).toHaveBeenCalled();
+    expect(screen.getByLabelText('Name')).toHaveValue('Modified');
+    vi.restoreAllMocks();
+  });
+
+  it('switches to the new event when confirm returns true', () => {
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Test Raid').closest('tr')!);
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Modified' } });
+    fireEvent.click(screen.getByText('Dmax Event').closest('tr')!);
+    expect(screen.getByLabelText('Name')).toHaveValue('Dmax Event');
+    vi.restoreAllMocks();
+  });
 });
