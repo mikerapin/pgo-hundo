@@ -1,0 +1,21 @@
+.admin-auth {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 1rem;
+}
+
+.admin-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 320px;
+}
+
+.admin-auth-form h2 {
+  margin-top: 0;
+}
+
+.admin-auth-form button {
+  margin-top: 0.5rem;
+}
