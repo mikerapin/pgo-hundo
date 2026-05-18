@@ -45,4 +45,12 @@ describe('AdminAuth', () => {
     fireEvent.submit(screen.getByRole('form', { name: 'Admin login' }));
     expect(sessionStorage.getItem('admin_auth')).toBe('true');
   });
+
+  it('shows a configuration message instead of login form when env var is not set', () => {
+    vi.stubEnv('VITE_ADMIN_PASSWORD', '');
+    render(<AdminAuth>{SECRET}</AdminAuth>);
+    expect(screen.getByText(/is not configured/)).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Admin login' })).toBeNull();
+    expect(screen.queryByText('Secret Content')).toBeNull();
+  });
 });

@@ -13,7 +13,7 @@ export const AdminAuth = ({ children }: Props) => {
 
   const handleSubmit = (e: Event) => {
     e.preventDefault();
-    const password = import.meta.env.VITE_ADMIN_PASSWORD ?? 'admin';
+    const password = import.meta.env.VITE_ADMIN_PASSWORD;
     if (input === password) {
       sessionStorage.setItem(STORAGE_KEY, 'true');
       setAuthed(true);
@@ -23,6 +23,21 @@ export const AdminAuth = ({ children }: Props) => {
   };
 
   if (authed) return <>{children}</>;
+
+  if (!import.meta.env.VITE_ADMIN_PASSWORD) {
+    return (
+      <div class="admin-auth">
+        <div class="admin-auth-form">
+          <h2>Admin Access</h2>
+          <p><code>VITE_ADMIN_PASSWORD</code> is not configured.</p>
+          <p>
+            Add it to <code>.env.local</code> for local dev, or add a{' '}
+            <code>VITE_ADMIN_PASSWORD</code> secret in GitHub Actions for deployment.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div class="admin-auth">
