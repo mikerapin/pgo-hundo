@@ -1,0 +1,108 @@
+import { Weather } from '../../const/weather';
+import './style.css';
+
+export type PokemonDraft = {
+  id: string;
+  regularHundo: string;
+  weatherHundo: string;
+  canBeShiny: boolean;
+  shadow: boolean;
+  primal: boolean;
+  origin: boolean;
+  weather: Weather[];
+};
+
+export type RowError = { id?: string; regularHundo?: string };
+
+export const emptyPokemonDraft = (): PokemonDraft => ({
+  id: '',
+  regularHundo: '',
+  weatherHundo: '',
+  canBeShiny: false,
+  shadow: false,
+  primal: false,
+  origin: false,
+  weather: [],
+});
+
+const WEATHER_OPTIONS = Object.values(Weather);
+
+type Props = {
+  index: number;
+  value: PokemonDraft;
+  errors?: RowError;
+  onChange: (index: number, value: PokemonDraft) => void;
+  onRemove: (index: number) => void;
+};
+
+export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) => {
+  const update = (patch: Partial<PokemonDraft>) => onChange(index, { ...value, ...patch });
+
+  const toggleWeather = (w: Weather) => {
+    const weather = value.weather.includes(w)
+      ? value.weather.filter((x) => x !== w)
+      : [...value.weather, w];
+    update({ weather });
+  };
+
+  return (
+    <div class="pokemon-row">
+      <div class="pokemon-row-fields">
+        <div class="pokemon-row-field">
+          <label for={`pr-id-${index}`}>ID</label>
+          <input
+            id={`pr-id-${index}`}
+            type="number"
+            min="1"
+            value={value.id}
+            onInput={(e) => update({ id: (e.target as HTMLInputElement).value })}
+            aria-invalid={!!errors?.id}
+          />
+          {errors?.id && <span class="event-form-error">{errors.id}</span>}
+        </div>
+        <div class="pokemon-row-field">
+          <label for={`pr-rh-${index}`}>Regular CP</label>
+          <input
+            id={`pr-rh-${index}`}
+            type="number"
+            min="1"
+            value={value.regularHundo}
+            onInput={(e) => update({ regularHundo: (e.target as HTMLInputElement).value })}
+            aria-invalid={!!errors?.regularHundo}
+          />
+          {errors?.regularHundo && <span class="event-form-error">{errors.regularHundo}</span>}
+        </div>
+        <div class="pokemon-row-field">
+          <label for={`pr-wh-${index}`}>Weather CP</label>
+          <input
+            id={`pr-wh-${index}`}
+            type="number"
+            min="0"
+            value={value.weatherHundo}
+            onInput={(e) => update({ weatherHundo: (e.target as HTMLInputElement).value })}
+          />
+        </div>
+      </div>
+      <div class="pokemon-row-checks">
+        <label><input type="checkbox" checked={value.canBeShiny} onChange={(e) => update({ canBeShiny: (e.target as HTMLInputElement).checked })} /> Shiny</label>
+        <label><input type="checkbox" checked={value.shadow} onChange={(e) => update({ shadow: (e.target as HTMLInputElement).checked })} /> Shadow</label>
+        <label><input type="checkbox" checked={value.primal} onChange={(e) => update({ primal: (e.target as HTMLInputElement).checked })} /> Primal</label>
+        <label><input type="checkbox" checked={value.origin} onChange={(e) => update({ origin: (e.target as HTMLInputElement).checked })} /> Origin</label>
+      </div>
+      <div class="pokemon-row-weather">
+        <span class="pokemon-row-label">Weather:</span>
+        <div class="pokemon-row-weather-options">
+          {WEATHER_OPTIONS.map((w) => (
+            <label key={w}>
+              <input type="checkbox" checked={value.weather.includes(w)} onChange={() => toggleWeather(w)} />
+              {w}
+            </label>
+          ))}
+        </div>
+      </div>
+      <button type="button" class="pokemon-row-remove" onClick={() => onRemove(index)}>
+        Remove
+      </button>
+    </div>
+  );
+};

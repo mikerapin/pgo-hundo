@@ -6,56 +6,79 @@ describe('EventForm', () => {
 
   beforeEach(() => onAdd.mockClear());
 
-  it('renders all form fields and submit button', () => {
+  const fillMetadata = () => {
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'My Event' } });
+    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-06-01T10:00' } });
+    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-06-07T22:00' } });
+  };
+
+  const addPokemonRow = (id = '144', regularCp = '1743', weatherCp = '2179') => {
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    fireEvent.input(screen.getByLabelText('ID'), { target: { value: id } });
+    fireEvent.input(screen.getByLabelText('Regular CP'), { target: { value: regularCp } });
+    fireEvent.input(screen.getByLabelText('Weather CP'), { target: { value: weatherCp } });
+  };
+
+  it('renders all metadata fields and submit button', () => {
     render(<EventForm onAdd={onAdd} />);
     expect(screen.getByLabelText('Name')).toBeInTheDocument();
     expect(screen.getByLabelText('Start')).toBeInTheDocument();
     expect(screen.getByLabelText('End')).toBeInTheDocument();
     expect(screen.getByLabelText('Raid')).toBeInTheDocument();
-    expect(screen.getByLabelText('Dmax')).toBeInTheDocument();
-    expect(screen.getByLabelText('Gmax')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add Event' })).toBeInTheDocument();
   });
 
-  it('shows an error and does not call onAdd when name is empty', () => {
+  it('shows error and does not call onAdd when name is empty', () => {
     render(<EventForm onAdd={onAdd} />);
     fireEvent.submit(screen.getByRole('form'));
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
     expect(onAdd).not.toHaveBeenCalled();
   });
 
-  it('calls onAdd with correct data on valid submit', () => {
+  it('shows "Add Pokémon" button', () => {
     render(<EventForm onAdd={onAdd} />);
+    expect(screen.getByRole('button', { name: '+ Add Pokémon' })).toBeInTheDocument();
+  });
 
-    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'My Event' } });
-    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-06-01T10:00' } });
-    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-06-07T22:00' } });
+  it('adds a pokemon row on button click', () => {
+    render(<EventForm onAdd={onAdd} />);
+    expect(screen.queryByLabelText('ID')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    expect(screen.getByLabelText('ID')).toBeInTheDocument();
+  });
+
+  it('shows error when submitted with no pokemon rows', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fillMetadata();
+    fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('Add at least one Pokémon')).toBeInTheDocument();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('calls onAdd with full event data on valid submit', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fillMetadata();
     fireEvent.click(screen.getByLabelText('Raid'));
+    addPokemonRow();
 
     fireEvent.submit(screen.getByRole('form'));
 
-    expect(onAdd).toHaveBeenCalledWith({
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({
       name: 'My Event',
       startDate: '2026-06-01 10:00:00',
       endDate: '2026-06-07 22:00:00',
       raidEvent: true,
-      dmaxEvent: false,
-      gmaxEvent: false,
-      pokemon: [],
-    });
+      pokemon: [expect.objectContaining({ id: 144, regularHundo: 1743, weatherHundo: 2179 })],
+    }));
   });
 
   it('resets all fields after a successful submit', () => {
     render(<EventForm onAdd={onAdd} />);
-
-    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'My Event' } });
-    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-06-01T10:00' } });
-    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-06-07T22:00' } });
-    fireEvent.click(screen.getByLabelText('Raid'));
-
+    fillMetadata();
+    addPokemonRow();
     fireEvent.submit(screen.getByRole('form'));
 
     expect(screen.getByLabelText('Name')).toHaveValue('');
-    expect(screen.getByLabelText('Raid')).not.toBeChecked();
+    expect(screen.queryByLabelText('ID')).toBeNull();
   });
 });

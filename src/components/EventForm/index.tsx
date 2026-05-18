@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { EventMetadataSchema } from '../../data/schema';
 import type { EventData } from '../../types/EventData';
+import { PokemonRow, emptyPokemonDraft } from '../PokemonRow';
+import type { PokemonDraft, RowError } from '../PokemonRow';
 import './style.css';
 
 type FieldErrors = Partial<Record<'name' | 'startDate' | 'endDate', string>>;
@@ -18,9 +20,24 @@ export const EventForm = ({ onAdd }: Props) => {
   const [gmaxEvent, setGmaxEvent] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
+  const [pokemonRows, setPokemonRows] = useState<PokemonDraft[]>([]);
+  const [rowErrors, setRowErrors] = useState<RowError[]>([]);
+  const [pokemonError, setPokemonError] = useState('');
+
+  const addRow = () => setPokemonRows((prev) => [...prev, emptyPokemonDraft()]);
+
+  const updateRow = (index: number, value: PokemonDraft) =>
+    setPokemonRows((prev) => prev.map((r, i) => (i === index ? value : r)));
+
+  const removeRow = (index: number) => {
+    setPokemonRows((prev) => prev.filter((_, i) => i !== index));
+    setRowErrors((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = (e: Event) => {
     e.preventDefault();
-    const result = EventMetadataSchema.safeParse({
+
+    const metaResult = EventMetadataSchema.safeParse({
       name,
       startDate: startDate ? fromDatetimeLocal(startDate) : '',
       endDate: endDate ? fromDatetimeLocal(endDate) : '',
@@ -29,9 +46,9 @@ export const EventForm = ({ onAdd }: Props) => {
       gmaxEvent,
     });
 
-    if (!result.success) {
+    if (!metaResult.success) {
       const fieldErrors: FieldErrors = {};
-      for (const issue of result.error.issues) {
+      for (const issue of metaResult.error.issues) {
         const key = issue.path[0] as keyof FieldErrors;
         if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
       }
@@ -39,14 +56,50 @@ export const EventForm = ({ onAdd }: Props) => {
       return;
     }
 
+    if (pokemonRows.length === 0) {
+      setPokemonError('Add at least one Pokémon');
+      return;
+    }
+
+    const rowErrs = pokemonRows.map((row) => {
+      const errs: RowError = {};
+      const id = parseInt(row.id, 10);
+      const rh = parseInt(row.regularHundo, 10);
+      if (!row.id || isNaN(id) || id <= 0) errs.id = 'Required';
+      if (!row.regularHundo || isNaN(rh) || rh <= 0) errs.regularHundo = 'Required';
+      return errs;
+    });
+
+    if (rowErrs.some((e) => Object.keys(e).length > 0)) {
+      setRowErrors(rowErrs);
+      return;
+    }
+
     setErrors({});
-    onAdd({ ...result.data, pokemon: [] });
+    setRowErrors([]);
+    setPokemonError('');
+
+    onAdd({
+      ...metaResult.data,
+      pokemon: pokemonRows.map((row) => ({
+        id: parseInt(row.id, 10),
+        regularHundo: parseInt(row.regularHundo, 10),
+        weatherHundo: parseInt(row.weatherHundo, 10) || 0,
+        canBeShiny: row.canBeShiny,
+        ...(row.shadow && { shadow: true }),
+        ...(row.primal && { primal: true }),
+        ...(row.origin && { origin: true }),
+        weather: row.weather,
+      })),
+    });
+
     setName('');
     setStartDate('');
     setEndDate('');
     setRaidEvent(false);
     setDmaxEvent(false);
     setGmaxEvent(false);
+    setPokemonRows([]);
   };
 
   return (
@@ -100,6 +153,23 @@ export const EventForm = ({ onAdd }: Props) => {
           <input type="checkbox" checked={gmaxEvent} onChange={(e) => setGmaxEvent((e.target as HTMLInputElement).checked)} />
           Gmax
         </label>
+      </div>
+      <div class="event-form-pokemon">
+        <div class="event-form-pokemon-header">
+          <h3>Pokémon</h3>
+          <button type="button" onClick={addRow}>+ Add Pokémon</button>
+        </div>
+        {pokemonError && <span class="event-form-error" role="alert">{pokemonError}</span>}
+        {pokemonRows.map((row, i) => (
+          <PokemonRow
+            key={i}
+            index={i}
+            value={row}
+            errors={rowErrors[i]}
+            onChange={updateRow}
+            onRemove={removeRow}
+          />
+        ))}
       </div>
       <button type="submit">Add Event</button>
     </form>

@@ -83,6 +83,11 @@ describe('Admin', () => {
     fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-03-01T10:00' } });
     fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-03-07T22:00' } });
 
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    fireEvent.input(screen.getByLabelText('ID'), { target: { value: '144' } });
+    fireEvent.input(screen.getByLabelText('Regular CP'), { target: { value: '1743' } });
+    fireEvent.input(screen.getByLabelText('Weather CP'), { target: { value: '2179' } });
+
     fireEvent.submit(screen.getByRole('form', { name: 'New event' }));
 
     expect(screen.getByText('New Raid')).toBeInTheDocument();
