@@ -213,6 +213,68 @@ describe('PokemonRow', () => {
     );
   });
 
+  it('ArrowDown highlights the first suggestion', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: 'articuno' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('ArrowDown twice highlights the second suggestion', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    // only one match for 'ar' in the mock list (articuno), so second ArrowDown should stay at index 0
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: 'articuno' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('ArrowUp from the first suggestion removes the highlight', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(screen.getByRole('option', { name: 'articuno' })).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('Enter on a highlighted suggestion searches for that pokemon', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => expect(mockGetPokemonByName).toHaveBeenCalledWith(['articuno']));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ name: 'articuno' })));
+  });
+
+  it('Escape closes the suggestion list', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
   it('sets searchKey when species id differs from pokemon id (regional forms)', async () => {
     mockGetPokemonByName.mockResolvedValueOnce([{
       id: 10192, // form id

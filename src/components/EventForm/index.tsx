@@ -96,6 +96,11 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel, onDirtyChang
       return;
     }
 
+    if (metaResult.data.endDate <= metaResult.data.startDate) {
+      setErrors({ endDate: 'End must be after start' });
+      return;
+    }
+
     if (pokemonRows.length === 0) {
       setPokemonError('Add at least one Pokémon');
       return;

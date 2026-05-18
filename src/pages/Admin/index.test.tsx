@@ -361,6 +361,18 @@ describe('Admin', () => {
     expect(screen.getByText(/3 events/)).toBeInTheDocument();
   });
 
+  it('deleting one duplicated event leaves the other copy intact', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getAllByTitle('Duplicate')[0]);
+    expect(screen.getAllByText('Test Raid')).toHaveLength(2);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+
+    expect(screen.getAllByText('Test Raid')).toHaveLength(1);
+    expect(screen.getByText(/2 events/)).toBeInTheDocument();
+  });
+
   it('shows confirm dialog when switching events with unsaved changes', () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
     render(<Admin />);

@@ -3,6 +3,9 @@ import { EventForm } from '../../components/EventForm';
 import { EventDataObjectSchema } from '../../data/schema';
 import { getEvents } from '../../hooks/getEvents';
 import type { EventData, EventDataObject } from '../../types/EventData';
+
+type EventRow = EventData & { _rowId: string };
+const withId = (e: EventData): EventRow => ({ ...e, _rowId: crypto.randomUUID() });
 import { downloadJson } from '../../util/download';
 import './style.css';
 
@@ -16,7 +19,7 @@ const eventType = (event: EventData) =>
 
 export const Admin = () => {
   const { lastUpdate, events: initial } = getEvents();
-  const [events, setEvents] = useState<EventData[]>(initial);
+  const [events, setEvents] = useState<EventRow[]>(initial.map(withId));
   const [exportError, setExportError] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
@@ -25,10 +28,10 @@ export const Admin = () => {
   const [formDirty, setFormDirty] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
+  const handleAdd = (event: EventData) => setEvents((prev) => [...prev, withId(event)]);
 
   const handleDuplicate = (i: number) => {
-    setEvents((prev) => [...prev.slice(0, i + 1), { ...prev[i] }, ...prev.slice(i + 1)]);
+    setEvents((prev) => [...prev.slice(0, i + 1), withId(prev[i]), ...prev.slice(i + 1)]);
   };
 
   const moveEvent = (i: number, dir: -1 | 1) => {
@@ -45,7 +48,7 @@ export const Admin = () => {
   };
 
   const handleSave = (updated: EventData) => {
-    setEvents((prev) => prev.map((e, i) => (i === editIndex ? updated : e)));
+    setEvents((prev) => prev.map((e, i) => (i === editIndex ? { ...updated, _rowId: e._rowId } : e)));
     setEditIndex(null);
   };
 
@@ -71,7 +74,7 @@ export const Admin = () => {
 
   const handleImportConfirm = () => {
     if (!importPending) return;
-    setEvents(importPending.events);
+    setEvents(importPending.events.map(withId));
     setEditIndex(null);
     setFormDirty(false);
     setImportPending(null);
@@ -140,7 +143,7 @@ export const Admin = () => {
         <tbody>
           {events.map((event, i) => (
             <tr
-              key={event.name + event.startDate}
+              key={event._rowId}
               onClick={() => {
                 if (editIndex !== null && editIndex !== i && formDirty) {
                   if (!window.confirm('Discard unsaved changes?')) return;

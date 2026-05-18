@@ -99,6 +99,26 @@ describe('EventForm', () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
+  it('shows an error when end date is before start date', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'My Event' } });
+    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-06-07T22:00' } });
+    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-06-01T10:00' } });
+    fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('End must be after start')).toBeInTheDocument();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('shows an error when end date equals start date', () => {
+    render(<EventForm onAdd={onAdd} />);
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'My Event' } });
+    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-06-01T10:00' } });
+    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-06-01T10:00' } });
+    fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('End must be after start')).toBeInTheDocument();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
   it('includes shadow flag in the submitted pokemon payload', () => {
     render(<EventForm onAdd={onAdd} />);
     fillMetadata();

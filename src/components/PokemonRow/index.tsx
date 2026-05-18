@@ -62,6 +62,7 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
   const [searchError, setSearchError] = useState('');
   const [allNames, setAllNames] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   useEffect(() => {
     pokemonNamesPromise.then(setAllNames);
@@ -128,15 +129,45 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
             type="search"
             placeholder="Search Pokémon…"
             value={query}
-            onInput={(e) => { setQuery((e.target as HTMLInputElement).value); setShowSuggestions(true); }}
+            onInput={(e) => { setQuery((e.target as HTMLInputElement).value); setShowSuggestions(true); setActiveIndex(null); }}
             onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setShowSuggestions(false)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
+            onBlur={() => { setShowSuggestions(false); setActiveIndex(null); }}
+            aria-activedescendant={activeIndex !== null ? `ps-opt-${index}-${activeIndex}` : undefined}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (suggestions.length > 0) {
+                  setShowSuggestions(true);
+                  setActiveIndex((prev) => prev === null ? 0 : Math.min(prev + 1, suggestions.length - 1));
+                }
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIndex((prev) => (prev === null || prev === 0) ? null : prev - 1);
+              } else if (e.key === 'Escape') {
+                setShowSuggestions(false);
+                setActiveIndex(null);
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (activeIndex !== null && suggestions[activeIndex]) {
+                  handleSearch(suggestions[activeIndex]);
+                  setActiveIndex(null);
+                } else {
+                  handleSearch();
+                }
+              }
+            }}
           />
           {showSuggestions && suggestions.length > 0 && (
             <ul class="pokemon-suggestions" role="listbox">
-              {suggestions.map((name) => (
-                <li key={name} role="option" onMouseDown={() => handleSearch(name)}>
+              {suggestions.map((name, idx) => (
+                <li
+                  key={name}
+                  id={`ps-opt-${index}-${idx}`}
+                  role="option"
+                  aria-selected={activeIndex === idx}
+                  class={activeIndex === idx ? 'pokemon-suggestion-active' : undefined}
+                  onMouseDown={() => handleSearch(name)}
+                >
                   {name}
                 </li>
               ))}
