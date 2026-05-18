@@ -1,0 +1,7 @@
+{
+  "tool_name": "Read",
+  "tool_input_preview": "{\"file_path\":\"/Users/mike/sites/pgo-hundo/src/pages/Home\"}",
+  "error": "EISDIR: illegal operation on a directory, read '/Users/mike/sites/pgo-hundo/src/pages/Home'",
+  "timestamp": "2026-05-18T02:23:09.590Z",
+  "retry_count": 1
+}

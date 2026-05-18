@@ -20,7 +20,7 @@
     "@stylistic/eslint-plugin": "^5.7.1",
     "eslint": "^9.39.2",
     "eslint-config-preact": "^2.0.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.0.4"
+    "typescript": "^6.0.3",
+    "vite": "^8.0.13"
   }
 }
