@@ -1,0 +1,45 @@
+.event-form {
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--pico-muted-border-color, #e0e0e0);
+  border-radius: 4px;
+}
+
+.event-form h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.event-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.event-form-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.event-form-row .event-form-field {
+  flex: 1;
+}
+
+.event-form-checks {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.event-form-checks label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.event-form-error {
+  font-size: 0.8rem;
+  color: var(--pico-color-red-500, #c0392b);
+}

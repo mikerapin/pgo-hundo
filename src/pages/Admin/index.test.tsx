@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { Admin } from './index';
 
 vi.mock('../../hooks/getEvents', () => ({
@@ -56,10 +56,11 @@ describe('Admin', () => {
     expect(screen.getByText('Dmax Event')).toBeInTheDocument();
   });
 
-  it('shows correct type labels', () => {
+  it('shows correct type labels in the events table', () => {
     render(<Admin />);
-    expect(screen.getByText('Raid')).toBeInTheDocument();
-    expect(screen.getByText('Dmax')).toBeInTheDocument();
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Raid')).toBeInTheDocument();
+    expect(within(table).getByText('Dmax')).toBeInTheDocument();
   });
 
   it('shows pokemon count per event row', () => {
@@ -68,5 +69,23 @@ describe('Admin', () => {
     // rows[0] = header, rows[1] = Test Raid (2 pokemon), rows[2] = Dmax Event (1 pokemon)
     expect(rows[1]).toHaveTextContent('2');
     expect(rows[2]).toHaveTextContent('1');
+  });
+
+  it('renders the event creation form', () => {
+    render(<Admin />);
+    expect(screen.getByRole('form', { name: 'New event' })).toBeInTheDocument();
+  });
+
+  it('adds a new event to the table when form is submitted', () => {
+    render(<Admin />);
+
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'New Raid' } });
+    fireEvent.input(screen.getByLabelText('Start'), { target: { value: '2026-03-01T10:00' } });
+    fireEvent.input(screen.getByLabelText('End'), { target: { value: '2026-03-07T22:00' } });
+
+    fireEvent.submit(screen.getByRole('form', { name: 'New event' }));
+
+    expect(screen.getByText('New Raid')).toBeInTheDocument();
+    expect(screen.getByText(/3 events/)).toBeInTheDocument();
   });
 });

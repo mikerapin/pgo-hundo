@@ -25,6 +25,8 @@ const EventDataSchema = z.object({
   pokemon: z.array(EventPokemonSchema).min(1),
 });
 
+export const EventMetadataSchema = EventDataSchema.omit({ pokemon: true });
+
 export const EventDataObjectSchema = z.object({
   lastUpdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected "YYYY-MM-DD"'),
   events: z.array(EventDataSchema).min(1),

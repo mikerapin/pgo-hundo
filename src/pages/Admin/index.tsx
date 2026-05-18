@@ -1,5 +1,7 @@
-import type { EventData } from '../../types/EventData';
+import { useState } from 'preact/hooks';
+import { EventForm } from '../../components/EventForm';
 import { getEvents } from '../../hooks/getEvents';
+import type { EventData } from '../../types/EventData';
 import './style.css';
 
 const formatDate = (dateStr: string) =>
@@ -11,12 +13,16 @@ const eventType = (event: EventData) =>
     .join(', ') || '—';
 
 export const Admin = () => {
-  const { events, lastUpdate } = getEvents();
+  const { lastUpdate, events: initial } = getEvents();
+  const [events, setEvents] = useState<EventData[]>(initial);
+
+  const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
 
   return (
     <div class="admin">
       <h1>Event Admin</h1>
       <p class="admin-meta">Last update: {lastUpdate} · {events.length} events</p>
+      <EventForm onAdd={handleAdd} />
       <table class="admin-events">
         <thead>
           <tr>
