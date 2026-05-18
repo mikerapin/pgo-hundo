@@ -6,9 +6,41 @@
   flex-wrap: wrap;
 }
 
-.pokemon-search input[type="search"] {
+.pokemon-search-input-wrap {
+  position: relative;
   flex: 1;
   min-width: 150px;
+}
+
+.pokemon-search-input-wrap input[type="search"] {
+  width: 100%;
+}
+
+.pokemon-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--pico-muted-border-color, #e0e0e0);
+  border-radius: 4px;
+  background: var(--pico-background-color, #fff);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.pokemon-suggestions li {
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.pokemon-suggestions li:hover {
+  background: var(--pico-table-row-stripped-background-color, rgba(0,0,0,0.04));
 }
 
 .pokemon-search-result {

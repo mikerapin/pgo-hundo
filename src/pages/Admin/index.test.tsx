@@ -3,7 +3,10 @@ import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
 vi.mock('../../util/pokedex', () => ({
-  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+  pokedexPromise: Promise.resolve({
+    getPokemonByName: vi.fn().mockResolvedValue([]),
+    getPokemonsList: vi.fn().mockResolvedValue({ results: [] }),
+  }),
 }));
 
 vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));

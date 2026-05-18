@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Weather } from '../../const/weather';
 import { pokedexPromise } from '../../util/pokedex';
 import './style.css';
@@ -47,16 +47,32 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
+  const [allNames, setAllNames] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    pokedexPromise.then((pokedex) => {
+      pokedex.getPokemonsList({ limit: 2000, offset: 0 }).then((res: { results: { name: string }[] }) => {
+        setAllNames(res.results.map((r) => r.name));
+      });
+    });
+  }, []);
+
+  const suggestions = query.length >= 2
+    ? allNames.filter((n) => n.startsWith(query.toLowerCase())).slice(0, 8)
+    : [];
 
   const update = (patch: Partial<PokemonDraft>) => onChange(index, { ...value, ...patch });
 
-  const handleSearch = async () => {
-    if (!query.trim() || searching) return;
+  const handleSearch = async (nameOverride?: string) => {
+    const term = (nameOverride ?? query).toLowerCase().trim();
+    if (!term || searching) return;
     setSearching(true);
+    setShowSuggestions(false);
     setSearchError('');
     try {
       const pokedex = await pokedexPromise;
-      const results = await pokedex.getPokemonByName([query.toLowerCase().trim()]);
+      const results = await pokedex.getPokemonByName([term]);
       if (!results?.length) throw new Error();
       const result = results[0];
       const speciesIdMatch = result.species.url.match(/\/(\d+)\/$/);
@@ -84,14 +100,27 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
   return (
     <div class="pokemon-row">
       <div class="pokemon-search">
-        <input
-          type="search"
-          placeholder="Search Pokémon…"
-          value={query}
-          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
-        />
-        <button type="button" onClick={handleSearch} disabled={searching}>
+        <div class="pokemon-search-input-wrap">
+          <input
+            type="search"
+            placeholder="Search Pokémon…"
+            value={query}
+            onInput={(e) => { setQuery((e.target as HTMLInputElement).value); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setShowSuggestions(false)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul class="pokemon-suggestions" role="listbox">
+              {suggestions.map((name) => (
+                <li key={name} role="option" onMouseDown={() => handleSearch(name)}>
+                  {name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <button type="button" onClick={() => handleSearch()} disabled={searching}>
           {searching ? '…' : 'Search'}
         </button>
         {searchError && <span class="event-form-error" role="alert">{searchError}</span>}

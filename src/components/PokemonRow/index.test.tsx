@@ -3,9 +3,15 @@ import { Weather } from '../../const/weather';
 import { PokemonRow, emptyPokemonDraft } from './index';
 
 const mockGetPokemonByName = vi.hoisted(() => vi.fn());
+const mockGetPokemonsList = vi.hoisted(() =>
+  vi.fn().mockResolvedValue({ results: [{ name: 'articuno' }, { name: 'zapdos' }, { name: 'moltres' }] })
+);
 
 vi.mock('../../util/pokedex', () => ({
-  pokedexPromise: Promise.resolve({ getPokemonByName: mockGetPokemonByName }),
+  pokedexPromise: Promise.resolve({
+    getPokemonByName: mockGetPokemonByName,
+    getPokemonsList: mockGetPokemonsList,
+  }),
 }));
 
 const ARTICUNO_RESULT = [{
@@ -94,6 +100,46 @@ describe('PokemonRow', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Pokémon not found')
     );
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows suggestions matching the typed query', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    await waitFor(() => expect(mockGetPokemonsList).toHaveBeenCalled());
+
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'articuno' })).toBeInTheDocument();
+  });
+
+  it('does not show suggestions for fewer than 2 characters', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    await waitFor(() => expect(mockGetPokemonsList).toHaveBeenCalled());
+
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'a' } });
+
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('clicking a suggestion searches for that pokemon', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    await waitFor(() => expect(mockGetPokemonsList).toHaveBeenCalled());
+
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'ar' } });
+
+    await waitFor(() => expect(screen.getByRole('option', { name: 'articuno' })).toBeInTheDocument());
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'articuno' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ name: 'articuno' }))
+    );
   });
 
   it('sets searchKey when species id differs from pokemon id (regional forms)', async () => {
