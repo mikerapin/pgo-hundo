@@ -9,7 +9,10 @@ export const SelectEvent = () => {
   const isSelectedEvent = (event: EventData) => event.name === currentEvent?.name && event.startDate === currentEvent?.startDate;
   return (
     <select name="selected-event" aria-label="Select an event..."
-            onChange={(e) => setCurrentEvent(events.find(event => (event.name + event.startDate) === e.currentTarget.value))}>
+            onChange={(e) => {
+              const found = events.find(event => (event.name + event.startDate) === e.currentTarget.value);
+              if (found) setCurrentEvent(found);
+            }}>
       <option selected disabled value="">
         Select an event...
       </option>

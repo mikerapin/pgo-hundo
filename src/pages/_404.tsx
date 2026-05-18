@@ -1,18 +1,22 @@
-import * as pokeApi from 'pokeapi-js-wrapper';
+import { Pokedex, Pokemon } from 'pokeapi-js-wrapper';
 import { useEffect, useState } from 'preact/hooks';
 import { LogoLink } from '../components/LogoLink';
 import { randomPokemonPokedexId } from '../util/random';
 
+// Module-level singleton shared with any other Pokedex consumers in this page context
+const pokedexPromise = Pokedex.init();
+
 export function NotFound() {
-  const Pokedex = new pokeApi.Pokedex({ cache: true });
-  const [pokemon, setPokemon] = useState<pokeApi.Pokemon | null>(null);
+  const [pokemon, setPokemon] = useState<Pokemon | null>(null);
   const [cssFilter, setCssFilter] = useState(0);
 
   useEffect(() => {
-    const randomPokemon = Pokedex.getPokemonByName(randomPokemonPokedexId());
-    randomPokemon.then((res) => {
-      setPokemon(res);
-    });
+    let cancelled = false;
+    pokedexPromise
+      .then(pokedex => pokedex.getPokemonByName(randomPokemonPokedexId()))
+      .then(res => { if (!cancelled) setPokemon(res); })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, []);
 
   if (!pokemon) {

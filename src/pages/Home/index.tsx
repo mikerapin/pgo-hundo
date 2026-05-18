@@ -1,5 +1,5 @@
 import './style.css';
-import * as pokeApi from 'pokeapi-js-wrapper';
+import { Pokedex } from 'pokeapi-js-wrapper';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { ModifiedPokemon } from 'types';
 import { Header } from '../../components/Header';
@@ -8,37 +8,49 @@ import { PokemonImage } from '../../components/PokemonImage';
 import { CurrentEventContext } from '../../context/EventContext';
 import { getPokemonName } from '../../util/pokemonName';
 
+// Module-level singleton — initialized once so the IndexedDB cache persists across renders
+const pokedexPromise = Pokedex.init();
+
 export function Home() {
   const { currentEvent } = useContext(CurrentEventContext);
-  const Pokedex = new pokeApi.Pokedex({ cache: true });
   const [pokemon, setPokemon] = useState<ModifiedPokemon[]>([]);
 
   useEffect(() => {
-    if (currentEvent) {
-      const eventPokemonIds = currentEvent.pokemon.map(pokemon => {
-        return pokemon.searchKey ? pokemon.searchKey : pokemon.id;
-      });
-      const pokemonData = Pokedex.getPokemonByName(eventPokemonIds);
-      pokemonData.then(res => {
+    if (!currentEvent) return;
+    let cancelled = false;
+
+    const ids = currentEvent.pokemon.map(p => p.searchKey ?? p.id);
+
+    pokedexPromise
+      .then(pokedex => pokedex.getPokemonByName(ids))
+      .then(res => {
+        if (cancelled) return;
         const updatedPokemon: ModifiedPokemon[] = res.map(resultPokemon => {
-          const foundPokemon = currentEvent.pokemon.find(eventPokemon => {
-            return resultPokemon.species.url.includes(`/${eventPokemon.id}/`);
-          });
+          const found = currentEvent.pokemon.find(ep =>
+            resultPokemon.species.url.includes(`/${ep.id}/`)
+          );
           return {
             ...resultPokemon,
-            regularHundo: foundPokemon?.regularHundo ?? 0,
-            weatherHundo: foundPokemon?.weatherHundo ?? 0,
-            canBeShiny: foundPokemon?.canBeShiny ?? false,
-            weather: foundPokemon?.weather ?? [],
-            primal: foundPokemon?.primal ?? false,
-            shadow: foundPokemon?.shadow ?? false,
-            origin: foundPokemon?.origin ?? false
+            regularHundo: found?.regularHundo ?? 0,
+            weatherHundo: found?.weatherHundo ?? 0,
+            canBeShiny: found?.canBeShiny ?? false,
+            weather: found?.weather ?? [],
+            primal: found?.primal ?? false,
+            shadow: found?.shadow ?? false,
+            origin: found?.origin ?? false,
           } as ModifiedPokemon;
         });
         setPokemon(updatedPokemon);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error('Failed to fetch Pokémon data:', err);
       });
-    }
+
+    return () => { cancelled = true; };
   }, [currentEvent]);
+
+  if (!currentEvent) return <Header />;
 
   return (<>
       <Header />

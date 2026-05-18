@@ -15,7 +15,7 @@ export const PokemonImage = ({ pokemon }: { pokemon: ModifiedPokemon }) => {
 
   const onMouseOver = (e: TargetedMouseEvent<HTMLImageElement>) => {
     if (!hasShiny) return;
-    setCurrentImage(pokemon.sprites.front_shiny);
+    setCurrentImage(pokemon.sprites.front_shiny ?? '');
   };
 
   const onMouseLeave = (e: TargetedMouseEvent<HTMLImageElement>) => {

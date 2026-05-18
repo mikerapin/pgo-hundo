@@ -12,7 +12,7 @@ interface CurrentEventContextProps {
   setCurrentEvent: (event: EventData) => void;
 }
 
-export const CurrentEventContext = createContext<CurrentEventContextProps>(null);
+export const CurrentEventContext = createContext<CurrentEventContextProps>(null!);
 
 export const CurrentEventProvider = ({ children }: { children: VNode }) => {
   const { events, lastUpdate } = getEvents();
