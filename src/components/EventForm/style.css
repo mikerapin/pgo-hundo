@@ -43,3 +43,9 @@
   font-size: 0.8rem;
   color: var(--pico-color-red-500, #c0392b);
 }
+
+.event-form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

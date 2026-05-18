@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { EventMetadataSchema } from '../../data/schema';
-import type { EventData } from '../../types/EventData';
+import type { EventData, EventPokemon } from '../../types/EventData';
 import { PokemonRow, emptyPokemonDraft } from '../PokemonRow';
 import type { PokemonDraft, RowError } from '../PokemonRow';
 import './style.css';
@@ -8,19 +8,42 @@ import './style.css';
 type FieldErrors = Partial<Record<'name' | 'startDate' | 'endDate', string>>;
 
 const fromDatetimeLocal = (val: string) => val.replace('T', ' ') + ':00';
+const toDatetimeLocal = (val: string) => val.slice(0, 16).replace(' ', 'T');
 
-type Props = { onAdd: (event: EventData) => void };
+const pokemonToDraft = (p: EventPokemon): PokemonDraft => ({
+  id: String(p.id),
+  name: '',
+  searchKey: p.searchKey ?? '',
+  spriteUrl: '',
+  regularHundo: String(p.regularHundo),
+  weatherHundo: String(p.weatherHundo ?? 0),
+  canBeShiny: p.canBeShiny,
+  shadow: p.shadow ?? false,
+  primal: p.primal ?? false,
+  origin: p.origin ?? false,
+  weather: p.weather,
+});
 
-export const EventForm = ({ onAdd }: Props) => {
-  const [name, setName] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [raidEvent, setRaidEvent] = useState(false);
-  const [dmaxEvent, setDmaxEvent] = useState(false);
-  const [gmaxEvent, setGmaxEvent] = useState(false);
+type Props = {
+  onAdd: (event: EventData) => void;
+  initialValues?: EventData;
+  onSave?: (event: EventData) => void;
+  onCancel?: () => void;
+};
+
+export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => {
+  const editMode = !!initialValues;
+  const [name, setName] = useState(initialValues?.name ?? '');
+  const [startDate, setStartDate] = useState(initialValues ? toDatetimeLocal(initialValues.startDate) : '');
+  const [endDate, setEndDate] = useState(initialValues ? toDatetimeLocal(initialValues.endDate) : '');
+  const [raidEvent, setRaidEvent] = useState(initialValues?.raidEvent ?? false);
+  const [dmaxEvent, setDmaxEvent] = useState(initialValues?.dmaxEvent ?? false);
+  const [gmaxEvent, setGmaxEvent] = useState(initialValues?.gmaxEvent ?? false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  const [pokemonRows, setPokemonRows] = useState<PokemonDraft[]>([]);
+  const [pokemonRows, setPokemonRows] = useState<PokemonDraft[]>(
+    initialValues?.pokemon.map(pokemonToDraft) ?? []
+  );
   const [rowErrors, setRowErrors] = useState<RowError[]>([]);
   const [pokemonError, setPokemonError] = useState('');
 
@@ -79,7 +102,7 @@ export const EventForm = ({ onAdd }: Props) => {
     setRowErrors([]);
     setPokemonError('');
 
-    onAdd({
+    const eventData: EventData = {
       ...metaResult.data,
       pokemon: pokemonRows.map((row) => ({
         id: parseInt(row.id, 10),
@@ -92,20 +115,25 @@ export const EventForm = ({ onAdd }: Props) => {
         ...(row.origin && { origin: true }),
         weather: row.weather,
       })),
-    });
+    };
 
-    setName('');
-    setStartDate('');
-    setEndDate('');
-    setRaidEvent(false);
-    setDmaxEvent(false);
-    setGmaxEvent(false);
-    setPokemonRows([]);
+    if (editMode) {
+      onSave?.(eventData);
+    } else {
+      onAdd(eventData);
+      setName('');
+      setStartDate('');
+      setEndDate('');
+      setRaidEvent(false);
+      setDmaxEvent(false);
+      setGmaxEvent(false);
+      setPokemonRows([]);
+    }
   };
 
   return (
     <form class="event-form" onSubmit={handleSubmit} aria-label="New event">
-      <h2>New Event</h2>
+      <h2>{editMode ? 'Edit Event' : 'New Event'}</h2>
       <div class="event-form-field">
         <label for="ef-name">Name</label>
         <input
@@ -172,7 +200,10 @@ export const EventForm = ({ onAdd }: Props) => {
           />
         ))}
       </div>
-      <button type="submit">Add Event</button>
+      <div class="event-form-actions">
+        <button type="submit">{editMode ? 'Save Changes' : 'Add Event'}</button>
+        {editMode && <button type="button" onClick={onCancel}>Cancel</button>}
+      </div>
     </form>
   );
 };

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
+import type { EventData } from '../../types/EventData';
 import { EventForm } from './index';
 
 vi.mock('../../util/pokedex', () => ({
@@ -84,5 +85,48 @@ describe('EventForm', () => {
 
     expect(screen.getByLabelText('Name')).toHaveValue('');
     expect(screen.queryByLabelText('ID')).toBeNull();
+  });
+
+  describe('edit mode', () => {
+    const onSave = vi.fn();
+    const onCancel = vi.fn();
+
+    const initialValues: EventData = {
+      name: 'Test Raid',
+      startDate: '2026-01-01 10:00:00',
+      endDate: '2026-01-07 22:00:00',
+      raidEvent: true,
+      dmaxEvent: false,
+      gmaxEvent: false,
+      pokemon: [{ id: 144, regularHundo: 1743, weatherHundo: 2179, canBeShiny: true, weather: [] }],
+    };
+
+    beforeEach(() => { onSave.mockClear(); onCancel.mockClear(); });
+
+    it('pre-populates name and pokemon fields from initialValues', () => {
+      render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
+      expect(screen.getByLabelText('Name')).toHaveValue('Test Raid');
+      expect(screen.getByLabelText('ID')).toHaveValue(144);
+    });
+
+    it('shows Save Changes and Cancel buttons', () => {
+      render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
+      expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    });
+
+    it('calls onSave with updated data and does not call onAdd', () => {
+      render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
+      fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Renamed Raid' } });
+      fireEvent.submit(screen.getByRole('form'));
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name: 'Renamed Raid' }));
+      expect(onAdd).not.toHaveBeenCalled();
+    });
+
+    it('calls onCancel when Cancel is clicked', () => {
+      render(<EventForm onAdd={onAdd} initialValues={initialValues} onSave={onSave} onCancel={onCancel} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(onCancel).toHaveBeenCalled();
+    });
   });
 });

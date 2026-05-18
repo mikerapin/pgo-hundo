@@ -36,3 +36,17 @@
 .admin-events th {
   font-weight: 600;
 }
+
+.admin-events tbody tr {
+  cursor: pointer;
+}
+
+.admin-events tbody tr:hover {
+  background: var(--pico-table-row-stripped-background-color, rgba(0,0,0,0.04));
+}
+
+.admin-row-editing {
+  background: var(--pico-primary-background, #e8f0fe);
+  outline: 2px solid var(--pico-primary, #1a73e8);
+  outline-offset: -2px;
+}

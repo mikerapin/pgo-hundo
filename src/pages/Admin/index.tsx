@@ -18,8 +18,14 @@ export const Admin = () => {
   const { lastUpdate, events: initial } = getEvents();
   const [events, setEvents] = useState<EventData[]>(initial);
   const [exportError, setExportError] = useState('');
+  const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
+
+  const handleSave = (updated: EventData) => {
+    setEvents((prev) => prev.map((e, i) => (i === editIndex ? updated : e)));
+    setEditIndex(null);
+  };
 
   const handleExport = () => {
     const today = new Date().toISOString().split('T')[0];
@@ -40,7 +46,13 @@ export const Admin = () => {
       </div>
       <p class="admin-meta">Last update: {lastUpdate} · {events.length} events</p>
       {exportError && <p class="event-form-error" role="alert">{exportError}</p>}
-      <EventForm onAdd={handleAdd} />
+      <EventForm
+        key={editIndex ?? 'new'}
+        onAdd={handleAdd}
+        initialValues={editIndex !== null ? events[editIndex] : undefined}
+        onSave={handleSave}
+        onCancel={() => setEditIndex(null)}
+      />
       <table class="admin-events">
         <thead>
           <tr>
@@ -52,8 +64,12 @@ export const Admin = () => {
           </tr>
         </thead>
         <tbody>
-          {events.map((event) => (
-            <tr key={event.name + event.startDate}>
+          {events.map((event, i) => (
+            <tr
+              key={event.name + event.startDate}
+              onClick={() => setEditIndex(i)}
+              class={editIndex === i ? 'admin-row-editing' : undefined}
+            >
               <td>{event.name}</td>
               <td>{formatDate(event.startDate)}</td>
               <td>{formatDate(event.endDate)}</td>

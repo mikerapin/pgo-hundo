@@ -102,6 +102,30 @@ describe('Admin', () => {
     );
   });
 
+  it('clicking an event row populates the form with that event', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Test Raid').closest('tr')!);
+    expect(screen.getByLabelText('Name')).toHaveValue('Test Raid');
+    expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
+  });
+
+  it('saving an edited event updates the row without adding a new one', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Test Raid').closest('tr')!);
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Renamed Raid' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'New event' }));
+    expect(screen.getByText('Renamed Raid')).toBeInTheDocument();
+    expect(screen.queryByText('Test Raid')).toBeNull();
+    expect(screen.getByText(/2 events/)).toBeInTheDocument();
+  });
+
+  it('canceling edit returns form to add mode', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getByText('Test Raid').closest('tr')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Add Event' })).toBeInTheDocument();
+  });
+
   it('adds a new event to the table when form is submitted', () => {
     render(<Admin />);
 
