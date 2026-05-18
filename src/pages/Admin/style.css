@@ -1,3 +1,25 @@
 .admin {
   padding: 1rem 0;
 }
+
+.admin-meta {
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.admin-events {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-events th,
+.admin-events td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--pico-muted-border-color, #e0e0e0);
+}
+
+.admin-events th {
+  font-weight: 600;
+}
