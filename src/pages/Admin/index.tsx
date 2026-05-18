@@ -1,7 +1,9 @@
 import { useState } from 'preact/hooks';
 import { EventForm } from '../../components/EventForm';
+import { EventDataObjectSchema } from '../../data/schema';
 import { getEvents } from '../../hooks/getEvents';
 import type { EventData } from '../../types/EventData';
+import { downloadJson } from '../../util/download';
 import './style.css';
 
 const formatDate = (dateStr: string) =>
@@ -15,13 +17,29 @@ const eventType = (event: EventData) =>
 export const Admin = () => {
   const { lastUpdate, events: initial } = getEvents();
   const [events, setEvents] = useState<EventData[]>(initial);
+  const [exportError, setExportError] = useState('');
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, event]);
 
+  const handleExport = () => {
+    const today = new Date().toISOString().split('T')[0];
+    const result = EventDataObjectSchema.safeParse({ lastUpdate: today, events });
+    if (!result.success) {
+      setExportError('Cannot export: one or more events are missing required data.');
+      return;
+    }
+    setExportError('');
+    downloadJson(result.data, 'events.json');
+  };
+
   return (
     <div class="admin">
-      <h1>Event Admin</h1>
+      <div class="admin-header">
+        <h1>Event Admin</h1>
+        <button onClick={handleExport}>Export events.json ↓</button>
+      </div>
       <p class="admin-meta">Last update: {lastUpdate} · {events.length} events</p>
+      {exportError && <p class="event-form-error" role="alert">{exportError}</p>}
       <EventForm onAdd={handleAdd} />
       <table class="admin-events">
         <thead>

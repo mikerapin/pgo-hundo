@@ -1,9 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
 vi.mock('../../util/pokedex', () => ({
   pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
 }));
+
+vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));
 
 vi.mock('../../hooks/getEvents', () => ({
   getEvents: () => ({
@@ -78,6 +81,25 @@ describe('Admin', () => {
   it('renders the event creation form', () => {
     render(<Admin />);
     expect(screen.getByRole('form', { name: 'New event' })).toBeInTheDocument();
+  });
+
+  it('renders the export button', () => {
+    render(<Admin />);
+    expect(screen.getByRole('button', { name: 'Export events.json ↓' })).toBeInTheDocument();
+  });
+
+  it('calls downloadJson with validated data when export is clicked', () => {
+    render(<Admin />);
+    fireEvent.click(screen.getByRole('button', { name: 'Export events.json ↓' }));
+    expect(downloadJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lastUpdate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        events: expect.arrayContaining([
+          expect.objectContaining({ name: 'Test Raid' }),
+        ]),
+      }),
+      'events.json'
+    );
   });
 
   it('adds a new event to the table when form is submitted', () => {
