@@ -11,6 +11,7 @@ const fromDatetimeLocal = (val: string) => val.replace('T', ' ') + ':00';
 const toDatetimeLocal = (val: string) => val.slice(0, 16).replace(' ', 'T');
 
 const pokemonToDraft = (p: EventPokemon): PokemonDraft => ({
+  rowId: crypto.randomUUID(),
   id: String(p.id),
   name: '',
   searchKey: p.searchKey ?? '',
@@ -191,7 +192,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel }: Props) => 
         {pokemonError && <span class="event-form-error" role="alert">{pokemonError}</span>}
         {pokemonRows.map((row, i) => (
           <PokemonRow
-            key={i}
+            key={row.rowId}
             index={i}
             value={row}
             errors={rowErrors[i]}

@@ -4,6 +4,7 @@ import { pokedexPromise } from '../../util/pokedex';
 import './style.css';
 
 export type PokemonDraft = {
+  rowId: string;
   id: string;
   name: string;
   searchKey: string;
@@ -20,6 +21,7 @@ export type PokemonDraft = {
 export type RowError = { id?: string; regularHundo?: string };
 
 export const emptyPokemonDraft = (): PokemonDraft => ({
+  rowId: crypto.randomUUID(),
   id: '',
   name: '',
   searchKey: '',

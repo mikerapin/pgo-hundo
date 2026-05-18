@@ -53,7 +53,11 @@ export const Admin = () => {
 
   const handleDeleteConfirm = () => {
     setEvents((prev) => prev.filter((_, i) => i !== deleteIndex));
-    if (editIndex === deleteIndex) setEditIndex(null);
+    setEditIndex((prev) => {
+      if (prev === null || prev === deleteIndex) return null;
+      if (deleteIndex !== null && prev > deleteIndex) return prev - 1;
+      return prev;
+    });
     setDeleteIndex(null);
   };
 
