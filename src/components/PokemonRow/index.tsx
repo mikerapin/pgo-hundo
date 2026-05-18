@@ -60,14 +60,16 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
     });
   }, []);
 
+  const normalizeQuery = (q: string) => q.toLowerCase().trim().replace(/\s+/g, '-');
+
   const suggestions = query.length >= 2
-    ? allNames.filter((n) => n.startsWith(query.toLowerCase())).slice(0, 8)
+    ? allNames.filter((n) => n.startsWith(normalizeQuery(query))).slice(0, 8)
     : [];
 
   const update = (patch: Partial<PokemonDraft>) => onChange(index, { ...value, ...patch });
 
   const handleSearch = async (nameOverride?: string) => {
-    const term = (nameOverride ?? query).toLowerCase().trim();
+    const term = normalizeQuery(nameOverride ?? query);
     if (!term || searching) return;
     setSearching(true);
     setShowSuggestions(false);

@@ -4,7 +4,9 @@ import { PokemonRow, emptyPokemonDraft } from './index';
 
 const mockGetPokemonByName = vi.hoisted(() => vi.fn());
 const mockGetPokemonsList = vi.hoisted(() =>
-  vi.fn().mockResolvedValue({ results: [{ name: 'articuno' }, { name: 'zapdos' }, { name: 'moltres' }] })
+  vi.fn().mockResolvedValue({
+    results: [{ name: 'articuno' }, { name: 'zapdos' }, { name: 'moltres' }, { name: 'tapu-bulu' }],
+  })
 );
 
 vi.mock('../../util/pokedex', () => ({
@@ -19,6 +21,13 @@ const ARTICUNO_RESULT = [{
   name: 'articuno',
   sprites: { front_default: 'https://example.com/144.png' },
   species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' },
+}];
+
+const TAPU_BULU_RESULT = [{
+  id: 788,
+  name: 'tapu-bulu',
+  sprites: { front_default: 'https://example.com/788.png' },
+  species: { url: 'https://pokeapi.co/api/v2/pokemon-species/788/' },
 }];
 
 describe('PokemonRow', () => {
@@ -140,6 +149,30 @@ describe('PokemonRow', () => {
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ name: 'articuno' }))
     );
+  });
+
+  it('normalizes spaces to hyphens before calling the API', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(TAPU_BULU_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'tapu bulu' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => expect(mockGetPokemonByName).toHaveBeenCalledWith(['tapu-bulu']));
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ name: 'tapu-bulu' }))
+    );
+  });
+
+  it('shows suggestions for space-separated query matching hyphenated names', async () => {
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+    await waitFor(() => expect(mockGetPokemonsList).toHaveBeenCalled());
+
+    const input = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: 'tapu b' } });
+
+    expect(screen.getByRole('option', { name: 'tapu-bulu' })).toBeInTheDocument();
   });
 
   it('sets searchKey when species id differs from pokemon id (regional forms)', async () => {
