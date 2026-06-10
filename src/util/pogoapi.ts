@@ -57,3 +57,11 @@ export function findPokemonStats(stats: PokemonStat[], dexId: number, searchKey:
     stats.find((s) => s.pokemon_id === dexId && s.form === 'Normal')
   );
 }
+
+const BASE = 'https://pogoapi.net/api/v1';
+
+export const pokemonStatsPromise: Promise<PokemonStat[]> =
+  fetch(`${BASE}/pokemon_stats.json`).then((r) => r.json());
+
+export const shinyPokemonPromise: Promise<Record<string, ShinyEntry>> =
+  fetch(`${BASE}/shiny_pokemon.json`).then((r) => r.json());
