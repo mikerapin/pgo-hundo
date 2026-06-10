@@ -31,9 +31,10 @@ type Props = {
   onSave?: (event: EventData) => void;
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
+  onAutoFillError?: () => void;
 };
 
-export const EventForm = ({ onAdd, initialValues, onSave, onCancel, onDirtyChange }: Props) => {
+export const EventForm = ({ onAdd, initialValues, onSave, onCancel, onDirtyChange, onAutoFillError }: Props) => {
   const editMode = !!initialValues;
   const [name, setName] = useState(initialValues?.name ?? '');
   const [startDate, setStartDate] = useState(initialValues ? toDatetimeLocal(initialValues.startDate) : '');
@@ -221,6 +222,7 @@ export const EventForm = ({ onAdd, initialValues, onSave, onCancel, onDirtyChang
             errors={rowErrors[i]}
             onChange={updateRow}
             onRemove={removeRow}
+            onAutoFillError={onAutoFillError}
           />
         ))}
       </div>

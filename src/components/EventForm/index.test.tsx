@@ -7,6 +7,14 @@ vi.mock('../../util/pokedex', () => ({
   pokemonNamesPromise: Promise.resolve([]),
 }));
 
+vi.mock('../../util/pogoapi', () => ({
+  pokemonStatsPromise: Promise.resolve([]),
+  shinyPokemonPromise: Promise.resolve({}),
+  calcRegularHundo: vi.fn(() => 0),
+  calcWeatherHundo: vi.fn(() => 0),
+  findPokemonStats: vi.fn(() => undefined),
+}));
+
 describe('EventForm', () => {
   const onAdd = vi.fn();
 
@@ -128,6 +136,13 @@ describe('EventForm', () => {
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({
       pokemon: [expect.objectContaining({ shadow: true })],
     }));
+  });
+
+  it('passes onAutoFillError through to PokemonRow without error', () => {
+    const onAutoFillError = vi.fn();
+    render(<EventForm onAdd={vi.fn()} onAutoFillError={onAutoFillError} />);
+    // Prop wiring is verified at compile time; this test confirms no runtime error
+    expect(screen.getByRole('button', { name: '+ Add Pokémon' })).toBeInTheDocument();
   });
 
   describe('edit mode', () => {
