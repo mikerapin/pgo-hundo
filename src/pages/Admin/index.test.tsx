@@ -1,17 +1,40 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { downloadJson } from '../../util/download';
 import { Admin } from './index';
 
 const mockGetEvents = vi.hoisted(() => vi.fn());
+const mockAdminGetPokemonByName = vi.hoisted(() => vi.fn().mockResolvedValue([]));
 
 vi.mock('../../util/pokedex', () => ({
-  pokedexPromise: Promise.resolve({ getPokemonByName: vi.fn().mockResolvedValue([]) }),
+  pokedexPromise: Promise.resolve({ getPokemonByName: mockAdminGetPokemonByName }),
   pokemonNamesPromise: Promise.resolve([]),
+}));
+
+let adminRejectStats = false;
+let adminRejectShiny = false;
+
+vi.mock('../../util/pogoapi', () => ({
+  get pokemonStatsPromise() {
+    return adminRejectStats ? Promise.reject(new Error('network')) : Promise.resolve([]);
+  },
+  get shinyPokemonPromise() {
+    return adminRejectShiny ? Promise.reject(new Error('network')) : Promise.resolve({});
+  },
+  calcRegularHundo: vi.fn(() => 0),
+  calcWeatherHundo: vi.fn(() => 0),
+  findPokemonStats: vi.fn(() => undefined),
 }));
 
 vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));
 
 vi.mock('../../hooks/getEvents', () => ({ getEvents: mockGetEvents }));
+
+const ADMIN_ARTICUNO_RESULT = [{
+  id: 144,
+  name: 'articuno',
+  sprites: { front_default: 'https://example.com/144.png' },
+  species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' },
+}];
 
 const DEFAULT_EVENTS = {
   lastUpdate: '2026-01-01',
@@ -44,6 +67,12 @@ const DEFAULT_EVENTS = {
 
 describe('Admin', () => {
   beforeEach(() => mockGetEvents.mockReturnValue(DEFAULT_EVENTS));
+
+  beforeEach(() => {
+    mockAdminGetPokemonByName.mockResolvedValue([]);
+    adminRejectStats = false;
+    adminRejectShiny = false;
+  });
 
   it('renders the page heading', () => {
     render(<Admin />);
@@ -392,5 +421,37 @@ describe('Admin', () => {
     fireEvent.click(screen.getByText('Dmax Event').closest('tr')!);
     expect(screen.getByLabelText('Name')).toHaveValue('Dmax Event');
     vi.restoreAllMocks();
+  });
+
+  it('does not show a toast on initial render', () => {
+    render(<Admin />);
+    expect(screen.queryByText(/Couldn't load Pokémon data/)).toBeNull();
+  });
+
+  it('shows a toast when pogoapi fetch fails during a Pokémon search', async () => {
+    adminRejectStats = true;
+    mockAdminGetPokemonByName.mockResolvedValueOnce(ADMIN_ARTICUNO_RESULT);
+    render(<Admin />);
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    const searchInput = screen.getByPlaceholderText('Search Pokémon…');
+    fireEvent.input(searchInput, { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByText(/Couldn't load Pokémon data from pogoapi\.net/)).toBeInTheDocument();
+  });
+
+  it('dismisses the toast when the Dismiss button is clicked', async () => {
+    adminRejectStats = true;
+    mockAdminGetPokemonByName.mockResolvedValueOnce(ADMIN_ARTICUNO_RESULT);
+    render(<Admin />);
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Pokémon' }));
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await screen.findByRole('button', { name: 'Dismiss' });
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText(/Couldn't load Pokémon data/)).toBeNull();
   });
 });

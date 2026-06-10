@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { EventForm } from '../../components/EventForm';
+import { Toast } from '../../components/Toast';
 import { EventDataObjectSchema } from '../../data/schema';
 import { getEvents } from '../../hooks/getEvents';
 import type { EventData, EventDataObject } from '../../types/EventData';
@@ -26,6 +27,7 @@ export const Admin = () => {
   const [importError, setImportError] = useState('');
   const [importPending, setImportPending] = useState<EventDataObject | null>(null);
   const [formDirty, setFormDirty] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = (event: EventData) => setEvents((prev) => [...prev, withId(event)]);
@@ -101,6 +103,11 @@ export const Admin = () => {
     downloadJson(result.data, 'events.json');
   };
 
+  const handleAutoFillError = () => {
+    setToastMessage("Couldn't load Pokémon data from pogoapi.net — CP and shiny fields need manual entry.");
+    setTimeout(() => setToastMessage(''), 4000);
+  };
+
   return (
     <div class="admin">
       <div class="admin-header">
@@ -128,6 +135,7 @@ export const Admin = () => {
         onSave={handleSave}
         onCancel={() => setEditIndex(null)}
         onDirtyChange={setFormDirty}
+        onAutoFillError={handleAutoFillError}
       />
       <table class="admin-events">
         <thead>
@@ -178,6 +186,9 @@ export const Admin = () => {
           ))}
         </tbody>
       </table>
+      {toastMessage && (
+        <Toast message={toastMessage} onDismiss={() => setToastMessage('')} />
+      )}
     </div>
   );
 };
