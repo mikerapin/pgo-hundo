@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Weather } from '../../const/weather';
 import { pokedexPromise, pokemonNamesPromise } from '../../util/pokedex';
-import { calcRegularHundo, calcWeatherHundo, findPokemonStats, pokemonStatsPromise, shinyPokemonPromise } from '../../util/pogoapi';
+import { calcRegularHundo, calcWeatherHundo, deriveWeatherBoosts, findPokemonStats, pokemonStatsPromise, shinyPokemonPromise, weatherBoostsPromise } from '../../util/pogoapi';
 import './style.css';
 
 export type PokemonDraft = {
@@ -45,7 +45,6 @@ const WEATHER_ICONS: Record<Weather, string> = {
   [Weather.PARTLY_CLOUDY]: '⛅',
   [Weather.RAIN]: '🌧️',
   [Weather.SNOW]: '❄️',
-  [Weather.SUNNY]: '🌤️',
   [Weather.WINDY]: '💨',
 };
 
@@ -112,9 +111,10 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove, onAutoFil
         spriteUrl: result.sprites.front_default ?? '',
       };
 
-      const [statsResult, shinyResult] = await Promise.allSettled([
+      const [statsResult, shinyResult, weatherResult] = await Promise.allSettled([
         pokemonStatsPromise,
         shinyPokemonPromise,
+        weatherBoostsPromise,
       ]);
 
       let autoFillFailed = false;
@@ -131,6 +131,13 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove, onAutoFil
 
       if (shinyResult.status === 'fulfilled') {
         patch.canBeShiny = shinyResult.value[speciesId]?.found_raid ?? false;
+      } else {
+        autoFillFailed = true;
+      }
+
+      if (weatherResult.status === 'fulfilled') {
+        const pokemonTypes = result.types.map((t) => t.type.name);
+        patch.weather = deriveWeatherBoosts(pokemonTypes, weatherResult.value);
       } else {
         autoFillFailed = true;
       }

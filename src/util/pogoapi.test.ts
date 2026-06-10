@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calcHundoCP, calcRegularHundo, calcWeatherHundo, deriveFormName, findPokemonStats } from './pogoapi';
+import { Weather } from '../const/weather';
+import { calcHundoCP, calcRegularHundo, calcWeatherHundo, deriveFormName, deriveWeatherBoosts, findPokemonStats } from './pogoapi';
 import type { PokemonStat } from './pogoapi';
 
 describe('deriveFormName', () => {
@@ -77,5 +78,40 @@ describe('findPokemonStats', () => {
 
   it('returns undefined when the dex ID is not present at all', () => {
     expect(findPokemonStats(stats, 999, '')).toBeUndefined();
+  });
+});
+
+describe('deriveWeatherBoosts', () => {
+  const boosts: Record<string, string[]> = {
+    'Clear': ['Grass', 'Ground', 'Fire'],
+    'Fog': ['Dark', 'Ghost'],
+    'Overcast': ['Fairy', 'Fighting', 'Poison'],
+    'Partly Cloudy': ['Normal', 'Rock'],
+    'Rainy': ['Water', 'Electric', 'Bug'],
+    'Snow': ['Ice', 'Steel'],
+    'Windy': ['Dragon', 'Flying', 'Psychic'],
+  };
+
+  it('returns correct weather for a single-type pokemon', () => {
+    expect(deriveWeatherBoosts(['fire'], boosts)).toEqual([Weather.CLEAR]);
+  });
+
+  it('returns multiple weathers for a dual-type pokemon', () => {
+    const result = deriveWeatherBoosts(['fire', 'flying'], boosts);
+    expect(result).toContain(Weather.CLEAR);
+    expect(result).toContain(Weather.WINDY);
+    expect(result).toHaveLength(2);
+  });
+
+  it('handles uppercase type names (case-insensitive)', () => {
+    expect(deriveWeatherBoosts(['Fire'], boosts)).toEqual([Weather.CLEAR]);
+  });
+
+  it('returns empty array for unknown types', () => {
+    expect(deriveWeatherBoosts(['unknown'], boosts)).toEqual([]);
+  });
+
+  it('returns empty array for empty types array', () => {
+    expect(deriveWeatherBoosts([], boosts)).toEqual([]);
   });
 });

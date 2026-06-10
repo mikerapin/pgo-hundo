@@ -20,9 +20,13 @@ vi.mock('../../util/pogoapi', () => ({
   get shinyPokemonPromise() {
     return adminRejectShiny ? Promise.reject(new Error('network')) : Promise.resolve({});
   },
+  get weatherBoostsPromise() {
+    return Promise.resolve({});
+  },
   calcRegularHundo: vi.fn(() => 0),
   calcWeatherHundo: vi.fn(() => 0),
   findPokemonStats: vi.fn(() => undefined),
+  deriveWeatherBoosts: vi.fn(() => []),
 }));
 
 vi.mock('../../util/download', () => ({ downloadJson: vi.fn() }));
@@ -34,6 +38,7 @@ const ADMIN_ARTICUNO_RESULT = [{
   name: 'articuno',
   sprites: { front_default: 'https://example.com/144.png' },
   species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' },
+  types: [{ slot: 1, type: { name: 'ice', url: '' } }, { slot: 2, type: { name: 'flying', url: '' } }],
 }];
 
 const DEFAULT_EVENTS = {

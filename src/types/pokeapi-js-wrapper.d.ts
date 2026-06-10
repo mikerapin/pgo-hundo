@@ -11,11 +11,17 @@ declare module 'pokeapi-js-wrapper' {
     [property: string]: any;
   }
 
+  interface PokemonType {
+    slot: number;
+    type: { name: string; url: string };
+  }
+
   interface Pokemon {
     id: number;
     name: string;
     species: NamedAPIResource;
     sprites: PokemonSprites;
+    types: PokemonType[];
     [property: string]: any;
   }
 

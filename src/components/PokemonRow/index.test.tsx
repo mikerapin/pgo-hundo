@@ -13,6 +13,7 @@ vi.mock('../../util/pokedex', () => ({
 // without needing vi.doMock or module resets.
 let rejectStats = false;
 let rejectShiny = false;
+let rejectWeatherBoosts = false;
 
 const MOCK_STATS = [
   { pokemon_id: 144, pokemon_name: 'Articuno', form: 'Normal', base_attack: 192, base_defense: 249, base_stamina: 180 },
@@ -22,12 +23,25 @@ const MOCK_SHINY: Record<string, { id: number; name: string; found_raid: boolean
   '144': { id: 144, name: 'Articuno', found_raid: true },
 };
 
+const MOCK_WEATHER_BOOSTS: Record<string, string[]> = {
+  'Clear': ['Grass', 'Ground', 'Fire'],
+  'Fog': ['Dark', 'Ghost'],
+  'Overcast': ['Fairy', 'Fighting', 'Poison'],
+  'Partly Cloudy': ['Normal', 'Rock'],
+  'Rainy': ['Water', 'Electric', 'Bug'],
+  'Snow': ['Ice', 'Steel'],
+  'Windy': ['Dragon', 'Flying', 'Psychic'],
+};
+
 vi.mock('../../util/pogoapi', () => ({
   get pokemonStatsPromise() {
     return rejectStats ? Promise.reject(new Error('network')) : Promise.resolve(MOCK_STATS);
   },
   get shinyPokemonPromise() {
     return rejectShiny ? Promise.reject(new Error('network')) : Promise.resolve(MOCK_SHINY);
+  },
+  get weatherBoostsPromise() {
+    return rejectWeatherBoosts ? Promise.reject(new Error('network')) : Promise.resolve(MOCK_WEATHER_BOOSTS);
   },
   calcRegularHundo: (a: number, d: number, s: number) =>
     Math.floor(((a + 15) * Math.sqrt(d + 15) * Math.sqrt(s + 15) * 0.5974 * 0.5974) / 10),
@@ -44,6 +58,23 @@ vi.mock('../../util/pogoapi', () => ({
       stats.find((s) => s.pokemon_id === dexId && s.form === 'Normal')
     );
   },
+  deriveWeatherBoosts: (types: string[], boosts: Record<string, string[]>) => {
+    const typeToWeather: Record<string, string> = {
+      'fire': 'clear', 'grass': 'clear', 'ground': 'clear',
+      'water': 'rain', 'electric': 'rain', 'bug': 'rain',
+      'dragon': 'windy', 'flying': 'windy', 'psychic': 'windy',
+      'ice': 'snow', 'steel': 'snow',
+      'dark': 'fog', 'ghost': 'fog',
+      'fairy': 'cloudy', 'fighting': 'cloudy', 'poison': 'cloudy',
+      'normal': 'partly cloudy', 'rock': 'partly cloudy',
+    };
+    const result = new Set<string>();
+    for (const type of types) {
+      const w = typeToWeather[type.toLowerCase()];
+      if (w) result.add(w);
+    }
+    return [...result];
+  },
 }));
 
 const ARTICUNO_RESULT = [{
@@ -51,6 +82,7 @@ const ARTICUNO_RESULT = [{
   name: 'articuno',
   sprites: { front_default: 'https://example.com/144.png' },
   species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' },
+  types: [{ slot: 1, type: { name: 'ice', url: '' } }, { slot: 2, type: { name: 'flying', url: '' } }],
 }];
 
 const TAPU_BULU_RESULT = [{
@@ -58,6 +90,7 @@ const TAPU_BULU_RESULT = [{
   name: 'tapu-bulu',
   sprites: { front_default: 'https://example.com/788.png' },
   species: { url: 'https://pokeapi.co/api/v2/pokemon-species/788/' },
+  types: [{ slot: 1, type: { name: 'grass', url: '' } }, { slot: 2, type: { name: 'fairy', url: '' } }],
 }];
 
 describe('PokemonRow', () => {
@@ -71,6 +104,7 @@ describe('PokemonRow', () => {
     mockGetPokemonByName.mockClear();
     rejectStats = false;
     rejectShiny = false;
+    rejectWeatherBoosts = false;
   });
 
   it('renders search input, all fields, and remove button', () => {
@@ -320,6 +354,7 @@ describe('PokemonRow', () => {
       name: 'articuno-galar',
       sprites: { front_default: 'https://example.com/10192.png' },
       species: { url: 'https://pokeapi.co/api/v2/pokemon-species/144/' }, // species id = 144
+      types: [{ slot: 1, type: { name: 'psychic', url: '' } }, { slot: 2, type: { name: 'flying', url: '' } }],
     }]);
     render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
 
@@ -373,6 +408,7 @@ describe('PokemonRow', () => {
       name: 'zapdos',
       sprites: { front_default: 'https://example.com/145.png' },
       species: { url: 'https://pokeapi.co/api/v2/pokemon-species/145/' },
+      types: [{ slot: 1, type: { name: 'electric', url: '' } }, { slot: 2, type: { name: 'flying', url: '' } }],
     }];
     mockGetPokemonByName.mockResolvedValueOnce(ZAPDOS_RESULT);
     render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
@@ -415,6 +451,21 @@ describe('PokemonRow', () => {
         id: '144',
         name: 'articuno',
         spriteUrl: 'https://example.com/144.png',
+      }))
+    );
+  });
+
+  it('auto-fills weather boosts after a successful search', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    // Articuno is Ice/Flying → Snow + Windy
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
+        weather: expect.arrayContaining(['snow', 'windy']),
       }))
     );
   });

@@ -10,9 +10,11 @@ vi.mock('../../util/pokedex', () => ({
 vi.mock('../../util/pogoapi', () => ({
   pokemonStatsPromise: Promise.resolve([]),
   shinyPokemonPromise: Promise.resolve({}),
+  weatherBoostsPromise: Promise.resolve({}),
   calcRegularHundo: vi.fn(() => 0),
   calcWeatherHundo: vi.fn(() => 0),
   findPokemonStats: vi.fn(() => undefined),
+  deriveWeatherBoosts: vi.fn(() => []),
 }));
 
 describe('EventForm', () => {

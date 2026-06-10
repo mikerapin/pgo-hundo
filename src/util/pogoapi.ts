@@ -1,4 +1,5 @@
 // Data sourced from pogoapi.net (https://pogoapi.net) — community-maintained Pokémon GO data
+import { Weather } from '../const/weather';
 
 export type PokemonStat = {
   pokemon_id: number;
@@ -65,3 +66,36 @@ export const pokemonStatsPromise: Promise<PokemonStat[]> =
 
 export const shinyPokemonPromise: Promise<Record<string, ShinyEntry>> =
   fetch(`${BASE}/shiny_pokemon.json`).then((r) => r.json());
+
+const POGOAPI_WEATHER_MAP: Record<string, Weather> = {
+  'Clear': Weather.CLEAR,
+  'Fog': Weather.FOG,
+  'Overcast': Weather.CLOUDY,
+  'Partly Cloudy': Weather.PARTLY_CLOUDY,
+  'Rainy': Weather.RAIN,
+  'Snow': Weather.SNOW,
+  'Windy': Weather.WINDY,
+};
+
+export function deriveWeatherBoosts(
+  pokemonTypes: string[],
+  boosts: Record<string, string[]>,
+): Weather[] {
+  const typeToWeather: Record<string, Weather> = {};
+  for (const [weatherKey, types] of Object.entries(boosts)) {
+    const weather = POGOAPI_WEATHER_MAP[weatherKey];
+    if (!weather) continue;
+    for (const type of types) {
+      typeToWeather[type.toLowerCase()] = weather;
+    }
+  }
+  const result = new Set<Weather>();
+  for (const type of pokemonTypes) {
+    const weather = typeToWeather[type.toLowerCase()];
+    if (weather) result.add(weather);
+  }
+  return [...result];
+}
+
+export const weatherBoostsPromise: Promise<Record<string, string[]>> =
+  fetch(`${BASE}/weather_boosts.json`).then((r) => r.json());
