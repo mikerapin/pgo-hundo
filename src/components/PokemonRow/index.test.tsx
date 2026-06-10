@@ -9,6 +9,43 @@ vi.mock('../../util/pokedex', () => ({
   pokemonNamesPromise: Promise.resolve(['articuno', 'zapdos', 'moltres', 'tapu-bulu']),
 }));
 
+// Getter-based mock so individual tests can flip rejectStats/rejectShiny
+// without needing vi.doMock or module resets.
+let rejectStats = false;
+let rejectShiny = false;
+
+const MOCK_STATS = [
+  { pokemon_id: 144, pokemon_name: 'Articuno', form: 'Normal', base_attack: 192, base_defense: 249, base_stamina: 180 },
+  { pokemon_id: 144, pokemon_name: 'Articuno', form: 'Galarian', base_attack: 198, base_defense: 189, base_stamina: 190 },
+];
+const MOCK_SHINY: Record<string, { id: number; name: string; found_raid: boolean }> = {
+  '144': { id: 144, name: 'Articuno', found_raid: true },
+};
+
+vi.mock('../../util/pogoapi', () => ({
+  get pokemonStatsPromise() {
+    return rejectStats ? Promise.reject(new Error('network')) : Promise.resolve(MOCK_STATS);
+  },
+  get shinyPokemonPromise() {
+    return rejectShiny ? Promise.reject(new Error('network')) : Promise.resolve(MOCK_SHINY);
+  },
+  calcRegularHundo: (a: number, d: number, s: number) =>
+    Math.floor(((a + 15) * Math.sqrt(d + 15) * Math.sqrt(s + 15) * 0.5974 * 0.5974) / 10),
+  calcWeatherHundo: (a: number, d: number, s: number) =>
+    Math.floor(((a + 15) * Math.sqrt(d + 15) * Math.sqrt(s + 15) * 0.667934 * 0.667934) / 10),
+  findPokemonStats: (
+    stats: { pokemon_id: number; form: string; base_attack: number; base_defense: number; base_stamina: number }[],
+    dexId: number,
+    searchKey: string,
+  ) => {
+    const form = searchKey.includes('-galar') ? 'Galarian' : 'Normal';
+    return (
+      stats.find((s) => s.pokemon_id === dexId && s.form === form) ??
+      stats.find((s) => s.pokemon_id === dexId && s.form === 'Normal')
+    );
+  },
+}));
+
 const ARTICUNO_RESULT = [{
   id: 144,
   name: 'articuno',
@@ -32,6 +69,8 @@ describe('PokemonRow', () => {
     onChange.mockClear();
     onRemove.mockClear();
     mockGetPokemonByName.mockClear();
+    rejectStats = false;
+    rejectShiny = false;
   });
 
   it('renders search input, all fields, and remove button', () => {
@@ -291,6 +330,91 @@ describe('PokemonRow', () => {
       expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
         id: '144',
         searchKey: 'articuno-galar',
+      }))
+    );
+  });
+
+  it('auto-fills regularHundo and weatherHundo after a successful search', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    // Articuno GO stats: 192 atk, 249 def, 180 stamina
+    const expectedRegular = Math.floor(((192 + 15) * Math.sqrt(249 + 15) * Math.sqrt(180 + 15) * 0.5974 * 0.5974) / 10);
+    const expectedWeather = Math.floor(((192 + 15) * Math.sqrt(249 + 15) * Math.sqrt(180 + 15) * 0.667934 * 0.667934) / 10);
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
+        regularHundo: String(expectedRegular),
+        weatherHundo: String(expectedWeather),
+      }))
+    );
+  });
+
+  it('sets canBeShiny true when found_raid is true', async () => {
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ canBeShiny: true }))
+    );
+  });
+
+  it('sets canBeShiny false when the species is not in the shiny dataset', async () => {
+    // Zapdos (145) is in MOCK_STATS but NOT in MOCK_SHINY, so shinyResult.value['145'] is
+    // undefined → found_raid ?? false → false
+    const ZAPDOS_RESULT = [{
+      id: 145,
+      name: 'zapdos',
+      sprites: { front_default: 'https://example.com/145.png' },
+      species: { url: 'https://pokeapi.co/api/v2/pokemon-species/145/' },
+    }];
+    mockGetPokemonByName.mockResolvedValueOnce(ZAPDOS_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'zapdos' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ canBeShiny: false }))
+    );
+  });
+
+  it('calls onAutoFillError when pokemonStatsPromise rejects', async () => {
+    rejectStats = true;
+    const onAutoFillError = vi.fn();
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} onAutoFillError={onAutoFillError} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => expect(onAutoFillError).toHaveBeenCalledTimes(1));
+    // sprite/name/ID still populate despite the error
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({ name: 'articuno', id: '144' }))
+    );
+  });
+
+  it('still populates id/name/sprite when both pogoapi promises reject', async () => {
+    rejectStats = true;
+    rejectShiny = true;
+    mockGetPokemonByName.mockResolvedValueOnce(ARTICUNO_RESULT);
+    render(<PokemonRow index={0} value={defaultValue} onChange={onChange} onRemove={onRemove} onAutoFillError={vi.fn()} />);
+
+    fireEvent.input(screen.getByPlaceholderText('Search Pokémon…'), { target: { value: 'articuno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(0, expect.objectContaining({
+        id: '144',
+        name: 'articuno',
+        spriteUrl: 'https://example.com/144.png',
       }))
     );
   });

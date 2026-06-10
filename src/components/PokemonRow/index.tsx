@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Weather } from '../../const/weather';
 import { pokedexPromise, pokemonNamesPromise } from '../../util/pokedex';
+import { calcRegularHundo, calcWeatherHundo, findPokemonStats, pokemonStatsPromise, shinyPokemonPromise } from '../../util/pogoapi';
 import './style.css';
 
 export type PokemonDraft = {
@@ -54,9 +55,10 @@ type Props = {
   errors?: RowError;
   onChange: (index: number, value: PokemonDraft) => void;
   onRemove: (index: number) => void;
+  onAutoFillError?: () => void;
 };
 
-export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) => {
+export const PokemonRow = ({ index, value, errors, onChange, onRemove, onAutoFillError }: Props) => {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
@@ -101,12 +103,40 @@ export const PokemonRow = ({ index, value, errors, onChange, onRemove }: Props) 
       const result = results[0];
       const speciesIdMatch = result.species.url.match(/\/(\d+)\/$/);
       const speciesId = speciesIdMatch ? speciesIdMatch[1] : String(result.id);
-      update({
+      const searchKey = String(result.id) !== speciesId ? result.name : '';
+
+      const patch: Partial<PokemonDraft> = {
         id: speciesId,
         name: result.name,
-        searchKey: String(result.id) !== speciesId ? result.name : '',
+        searchKey,
         spriteUrl: result.sprites.front_default ?? '',
-      });
+      };
+
+      const [statsResult, shinyResult] = await Promise.allSettled([
+        pokemonStatsPromise,
+        shinyPokemonPromise,
+      ]);
+
+      let autoFillFailed = false;
+
+      if (statsResult.status === 'fulfilled') {
+        const entry = findPokemonStats(statsResult.value, parseInt(speciesId), searchKey);
+        if (entry) {
+          patch.regularHundo = String(calcRegularHundo(entry.base_attack, entry.base_defense, entry.base_stamina));
+          patch.weatherHundo = String(calcWeatherHundo(entry.base_attack, entry.base_defense, entry.base_stamina));
+        }
+      } else {
+        autoFillFailed = true;
+      }
+
+      if (shinyResult.status === 'fulfilled') {
+        patch.canBeShiny = shinyResult.value[speciesId]?.found_raid ?? false;
+      } else {
+        autoFillFailed = true;
+      }
+
+      update(patch);
+      if (autoFillFailed) onAutoFillError?.();
     } catch {
       setSearchError('Pokémon not found');
     } finally {
