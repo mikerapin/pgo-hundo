@@ -22,14 +22,16 @@ let failed = 0;
 for (const id of [...ids].sort((a, b) => a - b)) {
   const file = join(out, `${id}.png`);
   if (existsSync(file)) continue;
-  const res = await fetch(`${SRC}${id}.png`);
-  if (!res.ok) {
-    console.error(`sprite ${id}: HTTP ${res.status}`);
+  try {
+    const res = await fetch(`${SRC}${id}.png`, { signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    console.log(`sprite ${id}: saved`);
+  } catch (e) {
+    // A network error or timeout counts as a failure; keep going with the rest.
+    console.error(`sprite ${id}: ${e instanceof Error ? e.message : e}`);
     failed++;
-    continue;
   }
-  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  console.log(`sprite ${id}: saved`);
 }
 console.log(`${ids.size} sprites referenced, ${failed} failed`);
 if (failed) process.exit(1);

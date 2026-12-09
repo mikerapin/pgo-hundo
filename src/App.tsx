@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useErrorBoundary, useMemo, useState } from 'preact/hooks';
 import { BlockTabs } from './components/BlockTabs';
 import { Fold } from './components/Fold';
 import { Footer } from './components/Footer';
@@ -12,6 +13,18 @@ import { useBosses, useNow } from './lib/hooks';
 import { initialTheme, saveTheme, type Theme } from './lib/theme';
 import { clockOffset } from './lib/time';
 import { blockPreview, buildView, filterView, jumpFor, type Section, type View } from './lib/view';
+
+const LoadError = () => (
+  <div class="box now" role="alert">
+    Couldn't load raid data. Check your connection, then reload the page.
+  </div>
+);
+
+// A render that throws shows the load error instead of a blank page.
+export function Boundary({ children }: { children: ComponentChildren }) {
+  const [error] = useErrorBoundary((e) => console.error('Render failed', e));
+  return error ? <div class="app"><LoadError /></div> : <>{children}</>;
+}
 
 // Swaps the live block's sections for a picked block's. With no live block, the preview goes first.
 function withBlock(view: View, preview: Section[]): View {
@@ -67,11 +80,7 @@ export function App() {
       {view?.stale && <StaleBanner updatedAt={view.updatedAt} />}
       <Header now={now} theme={theme} onToggle={toggle} />
       {!view ? (
-        error && (
-          <div class="box now" role="alert">
-            Couldn't load raid data. Check your connection, then reload the page.
-          </div>
-        )
+        error ? <LoadError /> : <p class="note" role="status">Loading raid data.</p>
       ) : (
         <>
           <main>

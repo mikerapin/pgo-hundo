@@ -1,5 +1,10 @@
 import { render } from 'preact';
-import { App } from './App';
+import { App, Boundary } from './App';
 import './style.css';
 
-render(<App />, document.getElementById('app')!);
+render(
+  <Boundary>
+    <App />
+  </Boundary>,
+  document.getElementById('app')!,
+);

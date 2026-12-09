@@ -65,5 +65,8 @@ export const addLocalDays = (d: Date, n: number): Date =>
 // `?now=YYYY-MM-DDTHH:MM` (local, or any time bosses.json allows) → ms to add to the real clock; 0 when absent or invalid.
 export function clockOffset(search: string, realNow: Date): number {
   const v = new URLSearchParams(search).get('now');
-  return v && isWhen(v) ? parseWhen(v).getTime() - realNow.getTime() : 0;
+  if (v === null) return 0;
+  if (isWhen(v)) return parseWhen(v).getTime() - realNow.getTime();
+  console.warn(`Ignoring ?now=${v}: use YYYY-MM-DDTHH:MM.`);
+  return 0;
 }

@@ -71,10 +71,15 @@ describe('clockOffset', () => {
   it('shifts the real clock to the ?now value', () => {
     expect(new Date(real.getTime() + clockOffset('?now=2026-12-09T18:12', real))).toEqual(new Date(2026, 11, 9, 18, 12));
   });
-  it('is 0 when absent or invalid', () => {
+  it('is 0 when absent or invalid, and warns only when invalid', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(clockOffset('', real)).toBe(0);
-    expect(clockOffset('?now=garbage', real)).toBe(0);
     expect(clockOffset('?x=1', real)).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
+    expect(clockOffset('?now=garbage', real)).toBe(0);
     expect(clockOffset('?now=2026-13-45T25:61', real)).toBe(0);
+    expect(clockOffset('?now=', real)).toBe(0);
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
   });
 });

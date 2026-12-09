@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from './App';
+import { App, Boundary } from './App';
 import type { BossesFile } from './data/schema';
 import { dataUrl, loadBosses } from './lib/data';
 import { useBosses } from './lib/hooks';
@@ -36,22 +36,26 @@ afterEach(() => {
 });
 
 describe('dataUrl', () => {
-  it('serves a named fixture, else the live data', () => {
+  it('serves a named fixture, else the live data, and warns when it refuses a name', () => {
     expect(dataUrl('?fixture=go-fest-2026-sunday', '/b/')).toBe('/b/fixtures/go-fest-2026-sunday.json');
-    expect(dataUrl('?fixture=../x', '/b/')).toBe('/b/data/bosses.json');
     expect(dataUrl('', '/b/')).toBe('/b/data/bosses.json');
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(dataUrl('?fixture=../x', '/b/')).toBe('/b/data/bosses.json');
+    expect(console.warn).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('loadBosses', () => {
-  it('skips the cache and rejects an HTTP error or JSON the schema refuses', async () => {
+  it('skips the cache, gives up after 15 s, and rejects an HTTP error or JSON the schema refuses', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
     const f = vi.fn()
       .mockResolvedValueOnce(reply(loadFixture('normal-day')))
       .mockResolvedValueOnce(reply(loadFixture('normal-day'), false))
       .mockResolvedValueOnce(reply({ bosses: 'nope' }));
     vi.stubGlobal('fetch', f);
     expect((await loadBosses('/d.json')).bosses).toHaveLength(14);
-    expect(f).toHaveBeenCalledWith('/d.json', { cache: 'no-cache' });
+    expect(timeout).toHaveBeenCalledWith(15_000);
+    expect(f).toHaveBeenCalledWith('/d.json', { cache: 'no-cache', signal: timeout.mock.results[0].value });
     await expect(loadBosses('/d.json')).rejects.toThrow();
     await expect(loadBosses('/d.json')).rejects.toThrow();
   });
@@ -80,6 +84,17 @@ describe('useBosses', () => {
       expect(container.textContent).toBe('2026-12-09T20:17:00Z false');
     }
   });
+
+  it('refetches every 15 minutes', async () => {
+    vi.useFakeTimers();
+    const f = serve('normal-day');
+    render(<Probe />);
+    await settle();
+    await settle(15 * 60_000 - 1);
+    expect(f).toHaveBeenCalledTimes(1);
+    await settle(1);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('App', () => {
@@ -87,6 +102,36 @@ describe('App', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<App />);
     expect(await screen.findByText("Couldn't load raid data. Check your connection, then reload the page.")).toBeTruthy();
+    expect(screen.queryByText('Loading raid data.')).toBeNull();
+  });
+
+  it('says it is loading until the first data arrives', async () => {
+    let arrive!: (r: Response) => void;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((r) => (arrive = r))));
+    render(<App />);
+    expect(screen.getByText('Loading raid data.')).toBeTruthy();
+    arrive(reply(loadFixture('normal-day')));
+    await waitFor(() => expect(screen.queryByText('Loading raid data.')).toBeNull());
+    expect(screen.getByPlaceholderText('Search...')).toBeTruthy();
+  });
+
+  it('warns once about each URL parameter it refuses', async () => {
+    open('?fixture=Normal_Day&now=2026-13-45T06:00');
+    serve('normal-day');
+    render(<App />);
+    await screen.findByPlaceholderText('Search...');
+    const said = (param: string) => vi.mocked(console.warn).mock.calls.filter((c) => String(c[0]).includes(param)).length;
+    expect([said('?fixture='), said('?now=')]).toEqual([1, 1]);
+  });
+
+  it('falls back to the error copy when rendering throws', () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Boom = () => {
+      throw new Error('boom');
+    };
+    render(<Boundary><Boom /></Boundary>);
+    expect(screen.getByRole('alert').textContent).toBe("Couldn't load raid data. Check your connection, then reload the page.");
+    expect(err).toHaveBeenCalled();
   });
 
   it('catches up at once when the page becomes visible again', async () => {
@@ -97,7 +142,7 @@ describe('App', () => {
     await settle();
     const clock = () => document.querySelector('.clock')?.textContent;
     expect(clock()).toBe('Wed 6:12 PM');
-    expect(f).toHaveBeenCalledWith('/fixtures/normal-day.json', { cache: 'no-cache' });
+    expect(f).toHaveBeenCalledWith('/fixtures/normal-day.json', { cache: 'no-cache', signal: expect.any(AbortSignal) });
     // The phone sleeps for 30 minutes: the clock moves, but no timer has run.
     vi.setSystemTime(Date.now() + 30 * 60_000);
     await act(async () => showPage('hidden'));
