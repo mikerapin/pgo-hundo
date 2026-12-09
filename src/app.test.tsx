@@ -145,6 +145,22 @@ describe('App', () => {
     expect(page()).not.toContain('Regidrago');
   });
 
+  it("finds a boss in another of today's blocks, and says when nothing matches", async () => {
+    open('?fixture=go-tour-kalos&now=2026-02-28T13:20');
+    serve('go-tour-kalos');
+    render(<App />);
+    const search = await screen.findByPlaceholderText('Search...');
+    fireEvent.input(search, { target: { value: 'kangaskhan' } });
+    const fold = document.querySelector<HTMLDetailsElement>('details.fold')!;
+    expect(fold.querySelector('summary')!.textContent).toContain('KangaskhanStarts at 2:00 PM');
+    expect(fold.open).toBe(true);
+    expect(fold.querySelector('section')!.textContent).toContain('Mega Kangaskhan');
+    expect(page()).not.toContain('No bosses match');
+    fireEvent.input(search, { target: { value: ' zzz ' } });
+    expect(screen.getByText('No bosses match "zzz".')).toBeTruthy();
+    expect(document.querySelectorAll('section, details')).toHaveLength(0);
+  });
+
   it('says nothing is live, then shows the first coming-up fold', async () => {
     open('?fixture=normal-day&now=2026-12-09T05:00');
     serve('normal-day');
@@ -170,6 +186,34 @@ describe('App: picking a block', () => {
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
     fireEvent.click(screen.getByRole('button', { name: 'Mega' }));
     expect((spy.mock.contexts[0] as Element | undefined)?.id).toBe('preview-mega-raid');
+  });
+
+  it('lets go of a picked block when a search is typed, so its status never sits over other bosses', async () => {
+    open('?fixture=go-tour-kalos&now=2026-02-28T13:30');
+    serve('go-tour-kalos');
+    render(<App />);
+    await screen.findByRole('button', { name: /^Latias/ });
+    for (const [q, boss] of [['dragonite', 'Mega Dragonite'], ['gardevoir', 'Mega Gardevoir']]) {
+      fireEvent.click(tab(/^Latias/));
+      expect(page()).toContain('Not live yet');
+      fireEvent.input(screen.getByPlaceholderText('Search...'), { target: { value: q } });
+      expect(page()).not.toContain('Not live yet');
+      expect(sections()).toContain(boss);
+      expect(pressed()).toBe('1 to 2 PM');
+    }
+  });
+
+  it('clears the search when a block is picked', async () => {
+    open('?fixture=go-tour-kalos&now=2026-02-28T13:30');
+    serve('go-tour-kalos');
+    render(<App />);
+    await screen.findByRole('button', { name: /^Latias/ });
+    const search = screen.getByPlaceholderText<HTMLInputElement>('Search...');
+    fireEvent.input(search, { target: { value: 'dragonite' } });
+    fireEvent.click(tab(/^Latias/));
+    expect(search.value).toBe('');
+    const note = screen.getByText('Starts at 5:00 PM. Not live yet.');
+    expect(note.nextElementSibling?.querySelector('h4')?.id).toBe('preview-mega-raid');
   });
 
   it('follows the live block again after the live tab is picked', async () => {

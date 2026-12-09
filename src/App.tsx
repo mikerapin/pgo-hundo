@@ -56,7 +56,9 @@ export function App() {
     status = preview.status;
   }
   view = view && filterView(view, query);
-  // The status line sits above the first preview section, or at the top if search hid them all.
+  const q = query.trim();
+  const noMatch = q !== '' && !!view && !view.sections.length && !view.folds.length && !view.tomorrow && !view.comingUp.length;
+  // The status line sits above the first preview section, or at the top if the block has no bosses.
   const statusAt = Math.max(0, view?.sections.findIndex((s) => s.id.startsWith('preview-')) ?? 0);
   const section = (s: Section) => <SectionView key={s.id} section={s} />;
 
@@ -79,7 +81,12 @@ export function App() {
               placeholder="Search..."
               aria-label="Search bosses"
               value={query}
-              onInput={(e) => setQuery(e.currentTarget.value)}
+              onInput={(e) => {
+                const v = e.currentTarget.value;
+                setQuery(v);
+                // A search covers every block, so a picked block's status would sit over unrelated bosses.
+                if (v.trim()) setPicked(null);
+              }}
             />
             {view.empty ? <div class="box now">Nothing is live right now.</div> : <NowBox banner={view.banner} />}
             {view.jump.length > 0 && <JumpButtons jump={view.jump} />}
@@ -87,9 +94,13 @@ export function App() {
               <BlockTabs
                 tabs={view.tabs}
                 selected={sel ?? view.tabs.liveId ?? ''}
-                onSelect={(id) => setPicked(id === tabs?.liveId ? null : id)}
+                onSelect={(id) => {
+                  setQuery('');
+                  setPicked(id === tabs?.liveId ? null : id);
+                }}
               />
             )}
+            {noMatch && <p class="note">No bosses match "{q}".</p>}
             {view.sections.slice(0, statusAt).map(section)}
             {status && <p class="note">{status}</p>}
             {view.sections.slice(statusAt).map(section)}

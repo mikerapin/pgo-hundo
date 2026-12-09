@@ -157,14 +157,32 @@ describe('buildView: GO Tour', () => {
     ]);
   });
 
-  it('folds Sunday under Tomorrow, every boss in normal order, and keeps it out of coming up', () => {
+  it('folds Sunday under Tomorrow: all-day sections, then each block with its hours', () => {
     const v = buildView(data, at(2026, 2, 28, 13, 20));
     expect(v.tomorrow!.what).toBe('GO Tour: Kalos, Sunday');
     expect(v.tomorrow!.when).toBe('Sun Mar 1, 10 AM to 8:30 PM');
-    expect(titles(v.tomorrow!.sections)).toEqual(['5-star raid', 'Mega raid', 'Super Mega raid', 'Primal raid', '1-star raid']);
-    expect(v.tomorrow!.sections.map((s) => [s.id, s.span])[0]).toEqual(['tomorrow-5-star-raid', null]);
-    expect(names(v.tomorrow!.sections)).toHaveLength(data.bosses.filter((b) => b.eventIds.includes('go-tour-kalos-sun')).length);
+    const t = v.tomorrow!.sections;
+    expect(t.map((s) => [s.title, s.span])).toEqual([
+      ['5-star raid', 'all day'], ['Super Mega raid', 'all day'], ['1-star raid', 'all day'],
+      ['Mega raid', '10 to 11 AM'], ['Mega raid', '11 AM to 12 PM'], ['Mega raid', '12 to 1 PM'], ['Mega raid', '1 to 2 PM'],
+      ['Mega raid', '2 to 3 PM'], ['Mega raid', '3 to 4 PM'], ['Mega raid', '4 to 5 PM'], ['Mega raid', '5 to 6 PM'],
+      ['5-star raid', '6 to 8:30 PM'], ['Primal raid', '6 to 8:30 PM'],
+    ]);
+    expect(t[3]).toMatchObject({ id: 'tomorrow-mega-raid', blockId: 'go-tour-kalos-sun-h10' });
+    expect(names([t[3]])).toEqual(['Mega Sceptile', 'Mega Blaziken', 'Mega Swampert']);
+    expect(names(t)).toHaveLength(data.bosses.filter((b) => b.eventIds.includes('go-tour-kalos-sun')).length);
     expect(v.comingUp).toEqual([]);
+    // Blocks go by start time, not file order.
+    const d = loadFixture('go-tour-kalos');
+    d.events.find((e) => e.id === 'go-tour-kalos-sun')!.blocks.reverse();
+    expect(buildView(d, at(2026, 2, 28, 13, 20)).tomorrow!.sections.map((s) => s.span)).toEqual(t.map((s) => s.span));
+  });
+
+  it('gives coming-up events their block hours too', () => {
+    const soon = buildView(data, at(2026, 2, 26, 12)).comingUp[0];
+    expect(soon.what).toBe('GO Tour: Kalos');
+    const h10 = soon.sections.find((s) => s.span === '10 to 11 AM')!;
+    expect([h10.title, names([h10])]).toEqual(['Mega raid', ['Mega Charizard X', 'Mega Charizard Y']]);
   });
 
   it('keeps other blocks out of the main column even when their bosses are live', () => {
@@ -343,9 +361,23 @@ describe('filterView', () => {
     expect(v).toEqual(before);
   });
 
+  it("finds bosses in the featured event's other blocks, under the block's name and status", () => {
+    const v = buildView(loadFixture('go-tour-kalos'), at(2026, 2, 28, 13, 20));
+    const later = filterView(v, 'kangaskhan');
+    expect(later.sections).toEqual([]);
+    expect(later.folds.map(({ what, when, open }) => ({ what, when, open })))
+      .toEqual([{ what: 'Kangaskhan', when: 'Starts at 2:00 PM', open: true }]);
+    expect(later.folds[0].sections.map(({ title, span }) => ({ title, span }))).toEqual([{ title: 'Mega raid', span: '2 to 3 PM' }]);
+    expect(names(later.folds[0].sections)).toEqual(['Mega Kangaskhan']);
+    expect(folds(filterView(v, 'charizard'))).toEqual([{ what: 'Charizard X and Y', when: 'Ended at 11:00 AM' }]);
+    const ids = allSections(filterView(v, 'mega')).map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('keeps jump buttons only for sections that remain', () => {
     const v = filterView(buildView(loadFixture('go-tour-kalos'), at(2026, 2, 28, 13, 20)), 'gallade');
     expect(names(v.sections)).toEqual(['Mega Gallade']);
     expect(v.jump).toEqual([{ sectionId: 'main-mega-raid', label: 'Mega' }]);
+    expect(v.folds).toEqual([]); // the live block isn't repeated as a fold
   });
 });

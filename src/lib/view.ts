@@ -1,4 +1,4 @@
-import type { Boss, BossesFile, PgEvent } from '../data/schema';
+import type { Block, Boss, BossesFile, PgEvent } from '../data/schema';
 import { addLocalDays, fmtClock, fmtDay, fmtDayTime, fmtSpan, fmtWeekday, isLive, parseWhen, sameLocalDay } from './time';
 
 export type Section = { id: string; title: string; span: string | null; bosses: Boss[]; compact: boolean; blockId: string | null };
@@ -12,11 +12,13 @@ export type Banner =
 export type View = {
   banner: Banner; tabs: { eventId: string; label: string; liveId: string | null; items: BlockTab[] } | null;
   jump: { sectionId: string; label: string }[]; sections: Section[]; folds: FoldView[];
+  // The featured event's blocks that aren't live. Only search shows them, as folds.
+  blockFolds: FoldView[];
   tomorrow: FoldView | null; comingUp: FoldView[]; stale: boolean; empty: boolean; updatedAt: Date;
 };
 
 type Draft = Omit<Section, 'id'>;
-type Main = Pick<View, 'banner' | 'tabs' | 'jump' | 'sections' | 'folds'>;
+type Main = Pick<View, 'banner' | 'tabs' | 'jump' | 'sections' | 'folds' | 'blockFolds'>;
 
 const ORDER = [
   '5-star raid', 'Elite raid', 'Mega raid', 'Super Mega raid', 'Primal raid', 'Shadow 5-star raid',
@@ -70,6 +72,25 @@ const count = (n: number) => (n === 1 ? '1 boss' : `${n} bosses`);
 const total = (ss: Section[]) => ss.reduce((n, s) => n + s.bosses.length, 0);
 const joinNames = (bs: Boss[]) => bs.map((b) => b.name).join(' and ');
 const eventBosses = (data: BossesFile, e: PgEvent) => data.bosses.filter((b) => b.eventIds.includes(e.id));
+const byStart = (a: { start: string }, b: { start: string }) => parseWhen(a.start).getTime() - parseWhen(b.start).getTime();
+
+const blockDrafts = (data: BossesFile, eventId: string, bl: Block): Draft[] =>
+  byTier(data.bosses.filter((b) => b.blockId === bl.id && b.eventIds.includes(eventId)), spanOf(bl), bl.id);
+
+// A whole event day: the bosses outside any block, then each block's bosses with its hours.
+const dayDrafts = (data: BossesFile, e: PgEvent): Draft[] => [
+  ...byTier(eventBosses(data, e).filter((b) => !b.blockId), e.blocks.length ? 'all day' : null),
+  ...[...e.blocks].sort(byStart).flatMap((bl) => blockDrafts(data, e.id, bl)),
+];
+
+// null while the block is live.
+function blockStatus(bl: Block, now: Date): { when: string; note: string } | null {
+  const start = parseWhen(bl.start);
+  const end = parseWhen(bl.end);
+  return now < start ? { when: `Starts at ${fmtClock(start)}`, note: 'Not live yet.' }
+    : now >= end ? { when: `Ended at ${fmtClock(end)}`, note: 'No longer live.' }
+      : null;
+}
 
 export function jumpFor(sections: Section[]): View['jump'] {
   const out: View['jump'] = [];
@@ -121,6 +142,10 @@ function featuredMain(data: BossesFile, ev: PgEvent, live: Boss[], now: Date): M
     tabs,
     jump: tabs ? jumpFor(sections) : [],
     sections,
+    blockFolds: ev.blocks.flatMap((bl) => {
+      const st = blockStatus(bl, now);
+      return st ? [{ id: bl.id, what: bl.name ?? spanOf(bl), when: st.when, sections: withIds(`fold-${bl.id}`, blockDrafts(data, ev.id, bl)) }] : [];
+    }),
     folds: [
       ...fold('raids', hasRaids ? 'Other raids' : 'Raids', outside.filter((b) => b.battle === 'raid')),
       ...fold('max', 'Max Battles', outside.filter((b) => b.battle === 'max')),
@@ -129,7 +154,7 @@ function featuredMain(data: BossesFile, ev: PgEvent, live: Boss[], now: Date): M
 }
 
 function plainMain(data: BossesFile, live: Boss[], now: Date): Main {
-  const quiet = { tabs: null, jump: [], folds: [] };
+  const quiet = { tabs: null, jump: [], folds: [], blockFolds: [] };
   const ev = data.events.find((e) => (e.kind === 'raid-hour' || e.kind === 'max-monday') && isLive(e, now));
   if (ev) {
     const inEvent = live.filter((b) => b.eventIds.includes(ev.id));
@@ -163,12 +188,12 @@ export function buildView(data: BossesFile, now: Date): View {
         id: 'tomorrow',
         what: `${next.name}, ${fmtWeekday(parseWhen(next.start), 'long')}`,
         when: `${fmtDay(parseWhen(next.start))}, ${spanOf(next)}`,
-        sections: withIds('tomorrow', byTier(eventBosses(data, next))),
+        sections: withIds('tomorrow', dayDrafts(data, next)),
       }
       : null,
     comingUp: data.events
       .filter((e) => e !== next && now < parseWhen(e.start) && parseWhen(e.start) <= horizon)
-      .sort((a, b) => parseWhen(a.start).getTime() - parseWhen(b.start).getTime())
+      .sort(byStart)
       .map((e) => {
         const bs = eventBosses(data, e);
         const start = parseWhen(e.start);
@@ -176,7 +201,7 @@ export function buildView(data: BossesFile, now: Date): View {
           id: e.id,
           what: bs.length === 1 ? `${e.name}: ${bs[0].name}` : e.name,
           when: `${fmtDay(start)}, ${fmtClock(start)} to ${fmtClock(parseWhen(e.end))}`,
-          sections: withIds(`soon-${e.id}`, byTier(bs)),
+          sections: withIds(`soon-${e.id}`, dayDrafts(data, e)),
         };
       }),
     stale: now.getTime() - updatedAt.getTime() > STALE_MS,
@@ -190,13 +215,8 @@ export function blockPreview(
 ): { status: string | null; sections: Section[] } {
   const block = data.events.find((e) => e.id === eventId)?.blocks.find((b) => b.id === blockId);
   if (!block) return { status: null, sections: [] };
-  const start = parseWhen(block.start);
-  const end = parseWhen(block.end);
-  const status = now < start ? `Starts at ${fmtClock(start)}. Not live yet.`
-    : now >= end ? `Ended at ${fmtClock(end)}. No longer live.`
-      : null;
-  const bosses = data.bosses.filter((b) => b.blockId === blockId && b.eventIds.includes(eventId));
-  return { status, sections: withIds('preview', byTier(bosses, spanOf(block), blockId)) };
+  const st = blockStatus(block, now);
+  return { status: st && `${st.when}. ${st.note}`, sections: withIds('preview', blockDrafts(data, eventId, block)) };
 }
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -218,8 +238,8 @@ export function filterView(view: View, query: string): View {
     ...view,
     sections,
     jump: view.tabs ? jumpFor(sections) : [],
-    // A main fold's `when` is its boss count; a tomorrow or coming-up `when` is a date and stays.
-    folds: view.folds.flatMap(open).map((f) => ({ ...f, when: count(total(f.sections)) })),
+    // A main fold's `when` is its boss count; a block's `when` is its status, and a tomorrow or coming-up `when` is a date.
+    folds: [...view.blockFolds.flatMap(open), ...view.folds.flatMap(open).map((f) => ({ ...f, when: count(total(f.sections)) }))],
     tomorrow: view.tomorrow ? (open(view.tomorrow)[0] ?? null) : null,
     comingUp: view.comingUp.flatMap(open),
   };
