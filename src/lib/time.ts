@@ -56,6 +56,9 @@ export const addLocalDays = (d: Date, n: number): Date =>
 export function clockOffset(search: string, realNow: Date): number {
   const v = new URLSearchParams(search).get('now');
   if (!v || !LOCAL.test(v)) return 0;
-  const t = parseWhen(v).getTime();
-  return Number.isNaN(t) ? 0 : t - realNow.getTime();
+  const d = parseWhen(v);
+  const [, , mo, day, h, mi] = LOCAL.exec(v)!.map(Number);
+  // Out-of-range parts roll over to a real date; reject them.
+  if (d.getMonth() !== mo - 1 || d.getDate() !== day || d.getHours() !== h || d.getMinutes() !== mi) return 0;
+  return d.getTime() - realNow.getTime();
 }
