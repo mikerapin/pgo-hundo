@@ -2,7 +2,7 @@ import type { Block, Boss, BossesFile, PgEvent } from '../data/schema';
 import { addLocalDays, fmtClock, fmtDay, fmtDayTime, fmtSpan, fmtWeekday, isLive, parseWhen, sameLocalDay } from './time';
 
 export type Section = { id: string; title: string; span: string | null; bosses: Boss[]; compact: boolean; blockId: string | null };
-export type FoldView = { id: string; what: string; when: string; sections: Section[]; open?: boolean };
+export type FoldView = { id: string; what: string; when: string; sections: Section[]; open?: true };
 export type BlockTab = { id: string; label: string; time: string; state: 'past' | 'now' | 'future' };
 export type Banner =
   | { kind: 'featured'; event: string; focus: string; until: string }

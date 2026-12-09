@@ -11,7 +11,8 @@ import { NowBox } from './NowBox';
 import { StaleBanner } from './StaleBanner';
 
 const wed = new Date('2026-12-09T23:12:00Z'); // 6:12 PM in New York
-const fold: FoldView = { id: 'f', what: 'Max Monday', when: 'Mon Dec 14', sections: [], open: true };
+const closed: FoldView = { id: 'f', what: 'Max Monday', when: 'Mon Dec 14', sections: [] };
+const fold: FoldView = { ...closed, open: true };
 
 afterEach(() => {
   localStorage.clear();
@@ -66,14 +67,23 @@ describe('NowBox', () => {
 });
 
 describe('Fold', () => {
-  it('renders both pill words and honors open', () => {
-    const { container, rerender } = render(<Fold fold={fold} />);
+  it('renders both pill words, starts closed, and opens for a search match', () => {
+    const { container, rerender } = render(<Fold fold={closed} />);
     const d = container.querySelector('details')!;
-    expect(d.open).toBe(true);
+    expect(d.open).toBe(false);
     expect(d.querySelector('summary')!.textContent).toMatch(/Show.*Hide|Hide.*Show/);
     expect(d.textContent).toContain('Max Monday');
-    rerender(<Fold fold={{ ...fold, open: false }} />);
-    expect(container.querySelector('details')!.open).toBe(false);
+    rerender(<Fold fold={fold} />);
+    expect(d.open).toBe(true);
+  });
+  it('leaves a fold the user opened open when a search that matched it is cleared', () => {
+    const { container, rerender } = render(<Fold fold={closed} />);
+    const d = container.querySelector('details')!;
+    fireEvent.click(d.querySelector('summary')!);
+    expect(d.open).toBe(true);
+    rerender(<Fold fold={fold} />);
+    rerender(<Fold fold={closed} />);
+    expect(d.open).toBe(true);
   });
   it('stays closed after the user closes it and the page rerenders', () => {
     const { container, rerender } = render(<Fold fold={fold} />);
@@ -104,12 +114,25 @@ describe('BlockTabs', () => {
     fireEvent.click(screen.getByRole('button', { name: /Garchomp/ }));
     expect(onSelect).toHaveBeenCalledWith('b');
   });
-  it('scrolls the selected tab into view on mount', () => {
-    const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
+  it('marks each tab past, now, or future, and keeps a past tab\'s text', () => {
     render(<BlockTabs tabs={tabs} selected="b" onSelect={() => {}} />);
-    expect(spy).toHaveBeenCalled();
-    expect((spy.mock.contexts[0] as HTMLElement).textContent).toContain('Garchomp');
-    spy.mockRestore();
+    const past = screen.getByRole('button', { name: /Pidgeot/ });
+    expect([past.dataset.state, screen.getByRole('button', { name: /Garchomp/ }).dataset.state]).toEqual(['past', 'now']);
+    expect(past.textContent).toBe('Pidgeot11 AM to 12 PM');
+  });
+  it('scrolls the row, not the page, to center the pressed tab, and again when it changes', () => {
+    const page = vi.spyOn(Element.prototype, 'scrollIntoView');
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.textContent!.includes('Garchomp') ? 300 : 20;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    const left = vi.spyOn(Element.prototype, 'scrollLeft', 'set');
+    const { rerender } = render(<BlockTabs tabs={tabs} selected="b" onSelect={() => {}} />);
+    expect(left).toHaveBeenLastCalledWith(250);
+    rerender(<BlockTabs tabs={tabs} selected="a" onSelect={() => {}} />);
+    expect(left).toHaveBeenLastCalledWith(-30);
+    expect(page).not.toHaveBeenCalled();
   });
 });
 

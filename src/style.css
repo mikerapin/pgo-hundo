@@ -94,8 +94,9 @@ button, input { font: inherit; color: inherit; }
 
 .blocks { margin: 4px 0 2px; }
 .blocks .lab { margin: 0 0 4px 2px; }
-/* Padding keeps focus rings inside the scroll box; the negative margin keeps the tabs aligned. */
-.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 6px 8px; margin: 0 -6px; }
+/* Padding keeps focus rings inside the scroll box; the negative margin keeps the tabs aligned.
+   position: relative makes each tab's offsetLeft count from the row, for BlockTabs' scroll. */
+.tabs { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 6px 6px 8px; margin: 0 -6px; }
 .tab {
   flex: 0 0 auto;
   font-size: 13px;
@@ -109,6 +110,8 @@ button, input { font: inherit; color: inherit; }
   box-shadow: 0 3px 0 var(--press);
 }
 .tab .t { display: block; font-size: 16px; }
+/* A block that has ended stays readable but steps back. Pressed, it looks like any pressed tab. */
+.tab[data-state='past'] { color: var(--muted); }
 .tab[aria-pressed='true'] { background: var(--ink); color: var(--panel); box-shadow: none; transform: translateY(3px); }
 .nowtag { display: block; font-size: 11px; color: var(--red); }
 .tab[aria-pressed='true'] .nowtag { color: var(--panel); }
@@ -155,7 +158,8 @@ h4 .span { color: var(--muted); }
 .cname { font-size: 15px; font-weight: 600; line-height: 1.1; }
 .cname .shiny, .cname .tag { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; }
 .cname .tag { font-size: 14px; }
-.cnums > div { text-align: right; }
+/* Top-aligned, so the hundo and weather numbers share a line though the weather cell is taller (it adds icons). */
+.cnums > div { text-align: right; align-self: start; }
 .compact .num { font-size: 30px; line-height: 0.85; }
 .compact .lo { display: block; font-size: 14px; }
 .compact .nob { font-size: 12px; margin: 0; }
