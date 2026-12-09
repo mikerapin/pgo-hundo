@@ -1,4 +1,4 @@
-import { render } from '@testing-library/preact';
+import { render, screen } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../test/loadFixture';
 import type { Boss } from '../data/schema';
@@ -35,6 +35,16 @@ describe('BossBox', () => {
   it('normal raids have no floor note', () => {
     expect(text(find('normal-day', 'Regidrago'))).not.toContain('floor');
   });
+  it('is a group named by the boss, with a sized sprite', () => {
+    // A boss can show twice on one page (live now and in a coming-up fold), so name ids must not repeat.
+    const b = find('normal-day', 'Regidrago');
+    render(<><BossBox boss={b} /><BossBox boss={b} /></>);
+    const boxes = screen.getAllByRole('group', { name: 'Regidrago' });
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0].getAttribute('aria-labelledby')).not.toBe(boxes[1].getAttribute('aria-labelledby'));
+    const img = boxes[0].querySelector('img')!;
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['84', '84']);
+  });
 });
 
 describe('CompactList', () => {
@@ -42,6 +52,13 @@ describe('CompactList', () => {
     const { container } = render(<CompactList bosses={[find('go-fest-2026-sunday', 'Kartana')]} />);
     expect(container.textContent).toContain('Northern Hemisphere only');
     expect(container.textContent).toContain('2101');
+  });
+  it('labels each row value for screen readers', () => {
+    const b = find('normal-day', 'Regidrago');
+    const { container } = render(<CompactList bosses={[b]} />);
+    const [hundo, weather] = [...container.querySelectorAll('.crow .cnums > div')].map((d) => d.textContent);
+    expect(hundo).toMatch(/^Hundo\s*1699/);
+    expect(weather).toMatch(/^Weather\s*2124/);
   });
 });
 

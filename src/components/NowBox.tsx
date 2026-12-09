@@ -6,7 +6,7 @@ export function NowBox({ banner }: { banner: Banner }) {
     <div class="box now">
       {banner.kind === 'featured' && (
         <>
-          <span class="ev">{banner.event}</span>
+          <span class="ev">{banner.event}</span>{' '}
           {banner.focus} until <b class="digits">{banner.until}</b>
         </>
       )}

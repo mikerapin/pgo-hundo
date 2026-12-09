@@ -1,3 +1,4 @@
+import { useId } from 'preact/hooks';
 import type { Boss } from '../data/schema';
 import { WEATHER } from './weather';
 
@@ -8,7 +9,7 @@ export function Weathers({ boss }: { boss: Boss }) {
   return (
     <span class="weathers">
       {boss.weather.map((w) => (
-        <span key={w} class="weather"><span aria-hidden="true">{WEATHER[w].icon}</span> {WEATHER[w].label}</span>
+        <span key={w} class="weather"><span aria-hidden="true">{WEATHER[w].icon}</span> <span class="wl">{WEATHER[w].label}</span></span>
       ))}
     </span>
   );
@@ -16,6 +17,7 @@ export function Weathers({ boss }: { boss: Boss }) {
 
 export function BossBox({ boss }: { boss: Boss }) {
   const { cp } = boss;
+  const nameId = useId();
   const tags = [
     boss.shadow ? <span class="tag tag-shadow digits">{`${boss.tier}-star shadow`}</span> : null,
     boss.max ? <span class="tag tag-max digits">{`${boss.tier}-star Max Battle`}</span> : null,
@@ -23,10 +25,10 @@ export function BossBox({ boss }: { boss: Boss }) {
     boss.region ? <span class="tag tag-region">{boss.region}</span> : null,
   ];
   return (
-    <div class="box boss" data-boss-id={boss.id}>
-      <img class={`spr ${glow(boss)}`} src={spriteUrl(boss)} alt="" style={{ imageRendering: 'pixelated' }} />
+    <div class="box boss" data-boss-id={boss.id} role="group" aria-labelledby={nameId}>
+      <img class={`spr ${glow(boss)}`} width={84} height={84} src={spriteUrl(boss)} alt="" style={{ imageRendering: 'pixelated' }} />
       <div>
-        <div class="nm">{boss.name}</div>
+        <div class="nm" id={nameId}>{boss.name}</div>
         <div class="sub">
           {boss.catchName && <div>You catch {boss.catchName}</div>}
           <div class="tags">{tags}</div>

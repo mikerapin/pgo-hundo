@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initialTheme, saveTheme } from '../lib/theme';
 import type { FoldView } from '../lib/view';
 import { BlockTabs } from './BlockTabs';
@@ -13,6 +13,12 @@ import { StaleBanner } from './StaleBanner';
 const wed = new Date('2026-12-09T23:12:00Z'); // 6:12 PM in New York
 const fold: FoldView = { id: 'f', what: 'Max Monday', when: 'Mon Dec 14', sections: [], open: true };
 
+afterEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
+  vi.restoreAllMocks();
+});
+
 describe('theme', () => {
   it('follows the saved value, else the system', () => {
     expect(initialTheme(null, true)).toBe('dark');
@@ -23,6 +29,14 @@ describe('theme', () => {
   it('saveTheme writes storage and the data attribute', () => {
     saveTheme('dark');
     expect(localStorage.getItem('pgo-hundo-theme')).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+  it('saveTheme still applies the theme when storage is blocked', () => {
+    document.documentElement.dataset.theme = 'light';
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    saveTheme('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });
@@ -44,7 +58,7 @@ describe('NowBox', () => {
     const t = (b: Parameters<typeof NowBox>[0]['banner']) => render(<NowBox banner={b} />).container.textContent;
     expect(t({ kind: 'event', event: 'Raid Hour', until: '7:00 PM' })).toBe('Raid Hour ends at 7:00 PM');
     expect(t({ kind: 'featured', event: 'GO Tour', focus: 'Mega Lucario', until: '5:00 PM' })).toBe(
-      'GO TourMega Lucario until 5:00 PM',
+      'GO Tour Mega Lucario until 5:00 PM',
     );
     expect(t({ kind: 'rotation', at: 'Tue Dec 15, 10:00 PM' })).toBe('Raids change Tue Dec 15, 10:00 PM');
     expect(t({ kind: 'none' })).toBe('');
@@ -60,6 +74,15 @@ describe('Fold', () => {
     expect(d.textContent).toContain('Max Monday');
     rerender(<Fold fold={{ ...fold, open: false }} />);
     expect(container.querySelector('details')!.open).toBe(false);
+  });
+  it('stays closed after the user closes it and the page rerenders', () => {
+    const { container, rerender } = render(<Fold fold={fold} />);
+    const d = container.querySelector('details')!;
+    fireEvent.click(d.querySelector('summary')!);
+    expect(d.open).toBe(false);
+    rerender(<Fold fold={{ ...fold }} />);
+    expect(container.querySelector('details')).toBe(d);
+    expect(d.open).toBe(false);
   });
 });
 

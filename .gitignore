@@ -26,8 +26,4 @@ dist-ssr
 # Claude Code
 .claude/settings.local.json
 
-# Oh My ClaudeCode — ephemeral runtime files (keep project-memory.json, plans/, specs/)
-.omc/state
-.omc/sessions
-.omc/notepad.md
 .superpowers/
