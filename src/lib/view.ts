@@ -37,8 +37,8 @@ function rank(t: string): number {
   return i < 0 ? ORDER.length : i;
 }
 const isCompact = (bosses: Boss[]) => bosses.length > 4;
-const draft = (title: string, span: string | null, bosses: Boss[], blockId: string | null = null): Draft =>
-  ({ title, span, bosses, compact: isCompact(bosses), blockId });
+const draft = (heading: string, span: string | null, bosses: Boss[], blockId: string | null = null): Draft =>
+  ({ title: heading, span, bosses, compact: isCompact(bosses), blockId });
 
 // Normal order: one section per battle, tier, and shadow; bosses keep file order.
 function byTier(bosses: Boss[], span: string | null = null, blockId: string | null = null): Draft[] {
@@ -96,9 +96,11 @@ function featuredMain(data: BossesFile, ev: PgEvent, live: Boss[], now: Date): M
   const fold = (id: string, what: string, bs: Boss[]): FoldView[] =>
     bs.length ? [{ id, what, when: count(bs.length), sections: withIds(`fold-${id}`, byTier(bs)) }] : [];
 
-  const focus = !block
-    ? joinNames(sections[0]?.bosses ?? [])
-    : blockBosses.length <= 2 ? joinNames(blockBosses) : (block.name ?? joinNames(blockBosses));
+  // Same blockBosses as the block's sections, so the banner can't name a boss the list doesn't show.
+  const pick = block ? blockBosses : (sections[0]?.bosses ?? []);
+  const focus = !pick.length ? (block?.name ?? ev.name)
+    : pick.length > 2 && block?.name ? block.name
+      : joinNames(pick);
 
   const tabs = ev.blocks.length >= 2
     ? {

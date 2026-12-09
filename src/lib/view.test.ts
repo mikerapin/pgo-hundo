@@ -37,6 +37,14 @@ describe('buildView: normal day', () => {
     expect(v.folds).toEqual([]);
   });
 
+  it('gives the rotation banner the earliest end, or none when no live boss has one', () => {
+    const v = buildView(data, at(2026, 12, 16, 12)); // only the undated 3-star and 1-star are live
+    expect([v.banner, v.empty]).toEqual([{ kind: 'none' }, false]);
+    const d = loadFixture('normal-day');
+    d.bosses.find((b) => b.name === 'Mega Slowbro')!.end = '2026-12-13T22:00';
+    expect(buildView(d, at(2026, 12, 10, 12, 30)).banner).toEqual({ kind: 'rotation', at: 'Sun Dec 13, 10:00 PM' });
+  });
+
   it('drops Raid Hour at 7:00 PM sharp', () => {
     const v = buildView(data, at(2026, 12, 9, 19));
     expect(titles(v.sections)).not.toContain('Raid Hour');
@@ -110,6 +118,27 @@ describe('buildView: GO Tour', () => {
     expect(names([section(v, 'Mega raid')])).toEqual(['Mega Gardevoir', 'Mega Gallade']);
     expect(v.banner).toEqual({ kind: 'featured', event: 'GO Tour: Kalos', focus: 'Mega Gardevoir and Mega Gallade', until: '2:00 PM' });
     expect(v.folds).toEqual([]);
+  });
+
+  it('has no tabs or jump buttons with a single block', () => {
+    const d = loadFixture('go-tour-kalos');
+    const sat = d.events.find((e) => e.id === 'go-tour-kalos-sat')!;
+    sat.blocks = sat.blocks.filter((bl) => bl.id === 'go-tour-kalos-sat-h13');
+    const v = buildView(d, at(2026, 2, 28, 13, 20));
+    expect([v.tabs, v.jump]).toEqual([null, []]);
+    expect(section(v, 'Mega raid').span).toBe('1 to 2 PM');
+  });
+
+  it('falls back to the block or event name when no boss supplies the focus', () => {
+    const d = loadFixture('go-tour-kalos');
+    for (const b of d.bosses.filter((x) => x.blockId === 'go-tour-kalos-sat-h13')) b.start = '2026-02-28T13:30';
+    const v = buildView(d, at(2026, 2, 28, 13, 20));
+    expect(v.banner).toMatchObject({ focus: 'Gardevoir, Gallade', until: '2:00 PM' });
+    expect(titles(v.sections)).not.toContain('Mega raid');
+
+    const m = loadFixture('max-battle-day');
+    for (const b of m.bosses.filter((x) => x.eventIds.length)) b.start = '2026-12-12T15:00';
+    expect(buildView(m, at(2026, 12, 12, 14, 40)).banner).toMatchObject({ focus: 'Max Battle Day' });
   });
 
   it('has block tabs and jump buttons', () => {
@@ -223,6 +252,14 @@ describe('buildView: GO Fest', () => {
 });
 
 describe('buildView: featured days with the rotation folded', () => {
+  it('names every boss of the first section when there are no blocks', () => {
+    const d = loadFixture('max-battle-day');
+    d.bosses.find((b) => b.name === 'Dynamax Sobble')!.tier = 6;
+    const v = buildView(d, at(2026, 12, 12, 14, 40));
+    expect(v.sections[0].bosses).toHaveLength(2);
+    expect(v.banner).toMatchObject({ focus: 'Gigantamax Inteleon and Dynamax Sobble' });
+  });
+
   it('Max Battle Day folds the raids', () => {
     const v = buildView(loadFixture('max-battle-day'), at(2026, 12, 12, 14, 40));
     expect(folds(v)).toEqual([{ what: 'Raids', when: '5 bosses' }]);
