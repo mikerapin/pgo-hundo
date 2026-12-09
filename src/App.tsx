@@ -36,7 +36,8 @@ export function App() {
 
   const base = useMemo(() => data && buildView(data, now), [data, now]);
   const tabs = base?.tabs ?? null;
-  const sel = tabs?.items.some((t) => t.id === picked) ? picked : null;
+  // A pick counts only while it names a tab that isn't live; once its block goes live, follow the live block again.
+  const sel = picked !== tabs?.liveId && tabs?.items.some((t) => t.id === picked) ? picked : null;
   useEffect(() => {
     if (picked !== sel) setPicked(null);
   }, [picked, sel]);

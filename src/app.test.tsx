@@ -185,6 +185,20 @@ describe('App: picking a block', () => {
     expect(page()).not.toContain('No longer live');
   });
 
+  it('lets go of a picked block once it goes live', async () => {
+    vi.useFakeTimers();
+    open('?fixture=go-tour-kalos&now=2026-02-28T13:59');
+    serve('go-tour-kalos');
+    render(<App />);
+    await settle();
+    fireEvent.click(tab(/^Kangaskhan/));
+    expect(pressed()).toBe('2 to 3 PM');
+    await settle(60_000);
+    await settle(60 * 60_000);
+    expect(pressed()).toBe('3 to 4 PM');
+    expect(page()).not.toContain('No longer live');
+  });
+
   it('forgets a picked block that drops out of the data', async () => {
     open('?fixture=go-tour-kalos&now=2026-02-28T13:30');
     const full = loadFixture('go-tour-kalos');
