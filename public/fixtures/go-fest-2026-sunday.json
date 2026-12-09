@@ -1,0 +1,1811 @@
+{
+  "updatedAt": "2026-07-12T16:17:00Z",
+  "sources": {
+    "scrapedduck": {
+      "fetchedAt": "2026-12-09T20:00:00Z"
+    },
+    "pokemon-go-api": {
+      "fetchedAt": "2026-12-09T20:00:00Z",
+      "lastModified": "2026-12-06T00:00:00Z"
+    }
+  },
+  "events": [
+    {
+      "id": "go-fest-2026-sun",
+      "name": "GO Fest 2026: Global",
+      "kind": "go-fest",
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T19:00",
+      "featured": true,
+      "blocks": [
+        {
+          "id": "go-fest-2026-sun-earthforged",
+          "name": "Earthforged Domain",
+          "start": "2026-07-12T10:00",
+          "end": "2026-07-12T13:00"
+        },
+        {
+          "id": "go-fest-2026-sun-verdant",
+          "name": "Verdant Anomaly",
+          "start": "2026-07-12T13:00",
+          "end": "2026-07-12T16:00"
+        },
+        {
+          "id": "go-fest-2026-sun-twilight",
+          "name": "Twilight Battlefield",
+          "start": "2026-07-12T16:00",
+          "end": "2026-07-12T19:00"
+        }
+      ]
+    }
+  ],
+  "bosses": [
+    {
+      "id": "raid:super-mega:MEWTWO_MEGA_Y:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "MEWTWO_MEGA_Y",
+      "catchForm": "MEWTWO",
+      "name": "Mega Mewtwo Y",
+      "catchName": "Mewtwo",
+      "sprite": 10044,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 2387,
+        "boostedMin": null,
+        "boostedMax": 2984
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:PIKACHU:team-hat:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Team Hat Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Team hat"
+    },
+    {
+      "id": "raid:mega:METAGROSS_MEGA:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "METAGROSS_MEGA",
+      "catchForm": "METAGROSS",
+      "name": "Mega Metagross",
+      "catchName": "Metagross",
+      "sprite": 10076,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2078,
+        "max": 2166,
+        "boostedMin": 2598,
+        "boostedMax": 2708
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:GARCHOMP_MEGA:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "GARCHOMP_MEGA",
+      "catchForm": "GARCHOMP",
+      "name": "Mega Garchomp",
+      "catchName": "Garchomp",
+      "sprite": 10058,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "sunny"
+      ],
+      "cp": {
+        "min": 2174,
+        "max": 2264,
+        "boostedMin": 2718,
+        "boostedMax": 2830
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:AUDINO_MEGA:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "AUDINO_MEGA",
+      "catchForm": "AUDINO",
+      "name": "Mega Audino",
+      "catchName": "Audino",
+      "sprite": 10069,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 901,
+        "max": 961,
+        "boostedMin": 1127,
+        "boostedMax": 1201
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGIROCK:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIROCK",
+      "catchForm": "REGIROCK",
+      "name": "Regirock",
+      "catchName": null,
+      "sprite": 377,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 1703,
+        "max": 1784,
+        "boostedMin": 2129,
+        "boostedMax": 2230
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGICE:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGICE",
+      "catchForm": "REGICE",
+      "name": "Regice",
+      "catchName": null,
+      "sprite": 378,
+      "shiny": true,
+      "weather": [
+        "snow"
+      ],
+      "cp": {
+        "min": 1703,
+        "max": 1784,
+        "boostedMin": 2129,
+        "boostedMax": 2230
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGISTEEL:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGISTEEL",
+      "catchForm": "REGISTEEL",
+      "name": "Registeel",
+      "catchName": null,
+      "sprite": 379,
+      "shiny": true,
+      "weather": [
+        "snow"
+      ],
+      "cp": {
+        "min": 1326,
+        "max": 1398,
+        "boostedMin": 1658,
+        "boostedMax": 1748
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DIALGA_ORIGIN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DIALGA_ORIGIN",
+      "catchForm": "DIALGA_ORIGIN",
+      "name": "Origin Dialga",
+      "catchName": null,
+      "sprite": 10245,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2246,
+        "max": 2337,
+        "boostedMin": 2807,
+        "boostedMax": 2921
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:PALKIA_ORIGIN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "PALKIA_ORIGIN",
+      "catchForm": "PALKIA_ORIGIN",
+      "name": "Origin Palkia",
+      "catchName": null,
+      "sprite": 10246,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2274,
+        "max": 2367,
+        "boostedMin": 2843,
+        "boostedMax": 2958
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:HEATRAN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "HEATRAN",
+      "catchForm": "HEATRAN",
+      "name": "Heatran",
+      "catchName": null,
+      "sprite": 485,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 2058,
+        "max": 2145,
+        "boostedMin": 2573,
+        "boostedMax": 2681
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGIGIGAS:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIGIGAS",
+      "catchForm": "REGIGIGAS",
+      "name": "Regigigas",
+      "catchName": null,
+      "sprite": 486,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 2389,
+        "max": 2483,
+        "boostedMin": 2987,
+        "boostedMax": 3104
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TORNADUS_INCARNATE:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TORNADUS_INCARNATE",
+      "catchForm": "TORNADUS_INCARNATE",
+      "name": "Incarnate Tornadus",
+      "catchName": null,
+      "sprite": 641,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1828,
+        "max": 1911,
+        "boostedMin": 2285,
+        "boostedMax": 2389
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TORNADUS_THERIAN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TORNADUS_THERIAN",
+      "catchForm": "TORNADUS_THERIAN",
+      "name": "Therian Tornadus",
+      "catchName": null,
+      "sprite": 10019,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1756,
+        "max": 1837,
+        "boostedMin": 2196,
+        "boostedMax": 2296
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:THUNDURUS_INCARNATE:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "THUNDURUS_INCARNATE",
+      "catchForm": "THUNDURUS_INCARNATE",
+      "name": "Incarnate Thundurus",
+      "catchName": null,
+      "sprite": 642,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1828,
+        "max": 1911,
+        "boostedMin": 2285,
+        "boostedMax": 2389
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:THUNDURUS_THERIAN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "THUNDURUS_THERIAN",
+      "catchForm": "THUNDURUS_THERIAN",
+      "name": "Therian Thundurus",
+      "catchName": null,
+      "sprite": 10020,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2002,
+        "max": 2091,
+        "boostedMin": 2503,
+        "boostedMax": 2614
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LANDORUS_INCARNATE:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LANDORUS_INCARNATE",
+      "catchForm": "LANDORUS_INCARNATE",
+      "name": "Incarnate Landorus",
+      "catchName": null,
+      "sprite": 645,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 1965,
+        "max": 2050,
+        "boostedMin": 2456,
+        "boostedMax": 2563
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LANDORUS_THERIAN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LANDORUS_THERIAN",
+      "catchForm": "LANDORUS_THERIAN",
+      "name": "Therian Landorus",
+      "catchName": null,
+      "sprite": 10021,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2151,
+        "max": 2241,
+        "boostedMin": 2688,
+        "boostedMax": 2801
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGIELEKI:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIELEKI",
+      "catchForm": "REGIELEKI",
+      "name": "Regieleki",
+      "catchName": null,
+      "sprite": 894,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1524,
+        "max": 1602,
+        "boostedMin": 1905,
+        "boostedMax": 2002
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGIDRAGO:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIDRAGO",
+      "catchForm": "REGIDRAGO",
+      "name": "Regidrago",
+      "catchName": null,
+      "sprite": 895,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1614,
+        "max": 1699,
+        "boostedMin": 2017,
+        "boostedMax": 2124
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ENAMORUS_INCARNATE:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ENAMORUS_INCARNATE",
+      "catchForm": "ENAMORUS_INCARNATE",
+      "name": "Incarnate Enamorus",
+      "catchName": null,
+      "sprite": 905,
+      "shiny": false,
+      "weather": [
+        "cloudy",
+        "windy"
+      ],
+      "cp": {
+        "min": 1872,
+        "max": 1957,
+        "boostedMin": 2340,
+        "boostedMax": 2447
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ENAMORUS_THERIAN:2026-07-12T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ENAMORUS_THERIAN",
+      "catchForm": "ENAMORUS_THERIAN",
+      "name": "Therian Enamorus",
+      "catchName": null,
+      "sprite": 10249,
+      "shiny": false,
+      "weather": [
+        "cloudy",
+        "windy"
+      ],
+      "cp": {
+        "min": 1853,
+        "max": 1935,
+        "boostedMin": 2316,
+        "boostedMax": 2420
+      },
+      "start": "2026-07-12T10:00",
+      "end": "2026-07-12T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-earthforged",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:BEEDRILL_MEGA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "BEEDRILL_MEGA",
+      "catchForm": "BEEDRILL",
+      "name": "Mega Beedrill",
+      "catchName": "Beedrill",
+      "sprite": 10090,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 994,
+        "max": 1054,
+        "boostedMin": 1242,
+        "boostedMax": 1318
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:PINSIR_MEGA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "PINSIR_MEGA",
+      "catchForm": "PINSIR",
+      "name": "Mega Pinsir",
+      "catchName": "Pinsir",
+      "sprite": 10040,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1613,
+        "max": 1690,
+        "boostedMin": 2016,
+        "boostedMax": 2113
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SCEPTILE_MEGA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SCEPTILE_MEGA",
+      "catchForm": "SCEPTILE",
+      "name": "Mega Sceptile",
+      "catchName": "Sceptile",
+      "sprite": 10065,
+      "shiny": true,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 1500,
+        "max": 1575,
+        "boostedMin": 1876,
+        "boostedMax": 1969
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DEOXYS_NORMAL:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DEOXYS_NORMAL",
+      "catchForm": "DEOXYS",
+      "name": "Normal Deoxys",
+      "catchName": null,
+      "sprite": 386,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1717,
+        "max": 1806,
+        "boostedMin": 2146,
+        "boostedMax": 2257
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DEOXYS_ATTACK:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DEOXYS_ATTACK",
+      "catchForm": "DEOXYS_ATTACK",
+      "name": "Attack Deoxys",
+      "catchName": null,
+      "sprite": 10001,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1372,
+        "max": 1474,
+        "boostedMin": 1716,
+        "boostedMax": 1842
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DEOXYS_DEFENSE:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DEOXYS_DEFENSE",
+      "catchForm": "DEOXYS_DEFENSE",
+      "name": "Defense Deoxys",
+      "catchName": null,
+      "sprite": 10002,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1228,
+        "max": 1299,
+        "boostedMin": 1535,
+        "boostedMax": 1624
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DEOXYS_SPEED:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DEOXYS_SPEED",
+      "catchForm": "DEOXYS_SPEED",
+      "name": "Speed Deoxys",
+      "catchName": null,
+      "sprite": 10003,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1568,
+        "max": 1645,
+        "boostedMin": 1960,
+        "boostedMax": 2056
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:GENESECT:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "GENESECT",
+      "catchForm": "GENESECT",
+      "name": "Genesect (any drive)",
+      "catchName": null,
+      "sprite": 649,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "snow"
+      ],
+      "cp": {
+        "min": 1833,
+        "max": 1916,
+        "boostedMin": 2292,
+        "boostedMax": 2395
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TAPU_KOKO:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TAPU_KOKO",
+      "catchForm": "TAPU_KOKO",
+      "name": "Tapu Koko",
+      "catchName": null,
+      "sprite": 785,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1730,
+        "max": 1810,
+        "boostedMin": 2162,
+        "boostedMax": 2263
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TAPU_LELE:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TAPU_LELE",
+      "catchForm": "TAPU_LELE",
+      "name": "Tapu Lele",
+      "catchName": null,
+      "sprite": 786,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1912,
+        "max": 1996,
+        "boostedMin": 2390,
+        "boostedMax": 2496
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TAPU_BULU:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TAPU_BULU",
+      "catchForm": "TAPU_BULU",
+      "name": "Tapu Bulu",
+      "catchName": null,
+      "sprite": 787,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1870,
+        "max": 1953,
+        "boostedMin": 2338,
+        "boostedMax": 2442
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TAPU_FINI:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TAPU_FINI",
+      "catchForm": "TAPU_FINI",
+      "name": "Tapu Fini",
+      "catchName": null,
+      "sprite": 788,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1556,
+        "max": 1632,
+        "boostedMin": 1946,
+        "boostedMax": 2041
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:NIHILEGO:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "NIHILEGO",
+      "catchForm": "NIHILEGO",
+      "name": "Nihilego",
+      "catchName": null,
+      "sprite": 793,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2167,
+        "max": 2256,
+        "boostedMin": 2709,
+        "boostedMax": 2821
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:BUZZWOLE:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "BUZZWOLE",
+      "catchForm": "BUZZWOLE",
+      "name": "Buzzwole",
+      "catchName": null,
+      "sprite": 794,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1894,
+        "max": 1977,
+        "boostedMin": 2368,
+        "boostedMax": 2472
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Americas and Greenland only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:PHEROMOSA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "PHEROMOSA",
+      "catchForm": "PHEROMOSA",
+      "name": "Pheromosa",
+      "catchName": null,
+      "sprite": 795,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1538,
+        "max": 1624,
+        "boostedMin": 1922,
+        "boostedMax": 2030
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Europe, Middle East, Africa, and India only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:XURKITREE:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "XURKITREE",
+      "catchForm": "XURKITREE",
+      "name": "Xurkitree",
+      "catchName": null,
+      "sprite": 796,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 2155,
+        "max": 2249,
+        "boostedMin": 2695,
+        "boostedMax": 2812
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Asia-Pacific only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:CELESTEELA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "CELESTEELA",
+      "catchForm": "CELESTEELA",
+      "name": "Celesteela",
+      "catchName": null,
+      "sprite": 797,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 1694,
+        "max": 1772,
+        "boostedMin": 2117,
+        "boostedMax": 2216
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Southern Hemisphere only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:KARTANA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KARTANA",
+      "catchForm": "KARTANA",
+      "name": "Kartana",
+      "catchName": null,
+      "sprite": 798,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 2010,
+        "max": 2101,
+        "boostedMin": 2512,
+        "boostedMax": 2626
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Northern Hemisphere only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:GUZZLORD:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "GUZZLORD",
+      "catchForm": "GUZZLORD",
+      "name": "Guzzlord",
+      "catchName": null,
+      "sprite": 799,
+      "shiny": true,
+      "weather": [
+        "fog",
+        "windy"
+      ],
+      "cp": {
+        "min": 1565,
+        "max": 1650,
+        "boostedMin": 1956,
+        "boostedMax": 2062
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:NECROZMA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "NECROZMA",
+      "catchForm": "NECROZMA",
+      "name": "Necrozma",
+      "catchName": null,
+      "sprite": 800,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2018,
+        "max": 2104,
+        "boostedMin": 2522,
+        "boostedMax": 2630
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:STAKATAKA:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "STAKATAKA",
+      "catchForm": "STAKATAKA",
+      "name": "Stakataka",
+      "catchName": null,
+      "sprite": 805,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1799,
+        "max": 1882,
+        "boostedMin": 2249,
+        "boostedMax": 2353
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Eastern Hemisphere only",
+      "costume": null
+    },
+    {
+      "id": "raid:5:BLACEPHALON:2026-07-12T13:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "BLACEPHALON",
+      "catchForm": "BLACEPHALON",
+      "name": "Blacephalon",
+      "catchName": null,
+      "sprite": 806,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "fog"
+      ],
+      "cp": {
+        "min": 1797,
+        "max": 1884,
+        "boostedMin": 2246,
+        "boostedMax": 2355
+      },
+      "start": "2026-07-12T13:00",
+      "end": "2026-07-12T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-verdant",
+      "region": "Western Hemisphere only",
+      "costume": null
+    },
+    {
+      "id": "raid:mega:TYRANITAR_MEGA:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "TYRANITAR_MEGA",
+      "catchForm": "TYRANITAR",
+      "name": "Mega Tyranitar",
+      "catchName": "Tyranitar",
+      "sprite": 10049,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "fog"
+      ],
+      "cp": {
+        "min": 2103,
+        "max": 2191,
+        "boostedMin": 2629,
+        "boostedMax": 2739
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:GARDEVOIR_MEGA:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "GARDEVOIR_MEGA",
+      "catchForm": "GARDEVOIR",
+      "name": "Mega Gardevoir",
+      "catchName": "Gardevoir",
+      "sprite": 10051,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1688,
+        "max": 1767,
+        "boostedMin": 2110,
+        "boostedMax": 2209
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:LUCARIO_MEGA:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "LUCARIO_MEGA",
+      "catchForm": "LUCARIO",
+      "name": "Mega Lucario",
+      "catchName": "Lucario",
+      "sprite": 10059,
+      "shiny": true,
+      "weather": [
+        "cloudy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1469,
+        "max": 1544,
+        "boostedMin": 1837,
+        "boostedMax": 1930
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LATIAS:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LATIAS",
+      "catchForm": "LATIAS",
+      "name": "Latias",
+      "catchName": null,
+      "sprite": 380,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1921,
+        "max": 2006,
+        "boostedMin": 2402,
+        "boostedMax": 2507
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LATIOS:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LATIOS",
+      "catchForm": "LATIOS",
+      "name": "Latios",
+      "catchName": null,
+      "sprite": 381,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2090,
+        "max": 2178,
+        "boostedMin": 2613,
+        "boostedMax": 2723
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:CRESSELIA:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "CRESSELIA",
+      "catchForm": "CRESSELIA",
+      "name": "Cresselia",
+      "catchName": null,
+      "sprite": 488,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1555,
+        "max": 1633,
+        "boostedMin": 1944,
+        "boostedMax": 2041
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DARKRAI:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DARKRAI",
+      "catchForm": "DARKRAI",
+      "name": "Darkrai",
+      "catchName": null,
+      "sprite": 491,
+      "shiny": true,
+      "weather": [
+        "fog"
+      ],
+      "cp": {
+        "min": 2048,
+        "max": 2136,
+        "boostedMin": 2560,
+        "boostedMax": 2671
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:COBALION:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "COBALION",
+      "catchForm": "COBALION",
+      "name": "Cobalion",
+      "catchName": null,
+      "sprite": 638,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1649,
+        "max": 1727,
+        "boostedMin": 2061,
+        "boostedMax": 2159
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TERRAKION:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TERRAKION",
+      "catchForm": "TERRAKION",
+      "name": "Terrakion",
+      "catchName": null,
+      "sprite": 639,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2026,
+        "max": 2113,
+        "boostedMin": 2533,
+        "boostedMax": 2641
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:VIRIZION:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "VIRIZION",
+      "catchForm": "VIRIZION",
+      "name": "Virizion",
+      "catchName": null,
+      "sprite": 640,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1649,
+        "max": 1727,
+        "boostedMin": 2061,
+        "boostedMax": 2159
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZACIAN:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZACIAN",
+      "catchForm": "ZACIAN_HERO",
+      "name": "Zacian (Hero)",
+      "catchName": null,
+      "sprite": 888,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2100,
+        "max": 2188,
+        "boostedMin": 2625,
+        "boostedMax": 2735
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZAMAZENTA:2026-07-12T16:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZAMAZENTA",
+      "catchForm": "ZAMAZENTA_HERO",
+      "name": "Zamazenta (Hero)",
+      "catchName": null,
+      "sprite": 889,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2100,
+        "max": 2188,
+        "boostedMin": 2625,
+        "boostedMax": 2735
+      },
+      "start": "2026-07-12T16:00",
+      "end": "2026-07-12T19:00",
+      "source": "auto",
+      "eventIds": [
+        "go-fest-2026-sun"
+      ],
+      "blockId": "go-fest-2026-sun-twilight",
+      "region": null,
+      "costume": null
+    }
+  ]
+}

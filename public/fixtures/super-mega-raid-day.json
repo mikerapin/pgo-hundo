@@ -1,0 +1,204 @@
+{
+  "updatedAt": "2026-12-19T20:05:00Z",
+  "sources": {
+    "scrapedduck": {
+      "fetchedAt": "2026-12-09T20:00:00Z"
+    },
+    "pokemon-go-api": {
+      "fetchedAt": "2026-12-09T20:00:00Z",
+      "lastModified": "2026-12-06T00:00:00Z"
+    }
+  },
+  "events": [
+    {
+      "id": "super-mega-raid-day-2026-12-19",
+      "name": "Super Mega Raid Day",
+      "kind": "super-mega-raid-day",
+      "start": "2026-12-19T14:00",
+      "end": "2026-12-19T17:00",
+      "featured": true,
+      "blocks": []
+    }
+  ],
+  "bosses": [
+    {
+      "id": "raid:5:REGIDRAGO:2026-12-16T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIDRAGO",
+      "catchForm": "REGIDRAGO",
+      "name": "Regidrago",
+      "catchName": null,
+      "sprite": 895,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1614,
+        "max": 1699,
+        "boostedMin": 2017,
+        "boostedMax": 2124
+      },
+      "start": "2026-12-16T06:00",
+      "end": "2026-12-22T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SLOWBRO_MEGA:2026-12-16T06:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SLOWBRO_MEGA",
+      "catchForm": "SLOWBRO",
+      "name": "Mega Slowbro",
+      "catchName": "Slowbro",
+      "sprite": 10071,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1382,
+        "max": 1454,
+        "boostedMin": 1728,
+        "boostedMax": 1817
+      },
+      "start": "2026-12-16T06:00",
+      "end": "2026-12-22T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:SHADOW_DIALGA:2026-12-16T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": true,
+      "max": null,
+      "form": "DIALGA",
+      "catchForm": "DIALGA",
+      "name": "Shadow Dialga",
+      "catchName": null,
+      "sprite": 483,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2145,
+        "max": 2307,
+        "boostedMin": 2682,
+        "boostedMax": 2884
+      },
+      "start": "2026-12-16T06:00",
+      "end": "2026-12-22T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:PYUKUMUKU:2026-12-16T06:00",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "PYUKUMUKU",
+      "catchForm": "PYUKUMUKU",
+      "name": "Pyukumuku",
+      "catchName": null,
+      "sprite": 771,
+      "shiny": false,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 729,
+        "max": 784,
+        "boostedMin": 912,
+        "boostedMax": 980
+      },
+      "start": "2026-12-16T06:00",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:DIGLETT_ALOLA:2026-12-16T06:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "DIGLETT_ALOLA",
+      "catchForm": "DIGLETT_ALOLAN",
+      "name": "Alolan Diglett",
+      "catchName": null,
+      "sprite": 10105,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 352,
+        "max": 389,
+        "boostedMin": 440,
+        "boostedMax": 486
+      },
+      "start": "2026-12-16T06:00",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:super-mega:FALINKS_MEGA:2026-12-19T14:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "FALINKS_MEGA",
+      "catchForm": "FALINKS",
+      "name": "Mega Falinks",
+      "catchName": "Falinks",
+      "sprite": 10303,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 1347,
+        "boostedMin": null,
+        "boostedMax": 1683
+      },
+      "start": "2026-12-19T14:00",
+      "end": "2026-12-19T17:00",
+      "source": "auto",
+      "eventIds": [
+        "super-mega-raid-day-2026-12-19"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    }
+  ]
+}

@@ -2,37 +2,44 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8"/>
-        <link rel="icon" type="image/svg+xml" href="/logo-icon.png"/>
-        <link
-                rel="stylesheet"
-                href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        >
+        <script>
+            (function () {
+                var t = null;
+                try { t = localStorage.getItem('pgo-hundo-theme'); } catch (e) {}
+                if (t !== 'light' && t !== 'dark') {
+                    t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.dataset.theme = t;
+            })();
+        </script>
+        <link rel="icon" type="image/png" href="/logo-icon.png"/>
+        <link rel="stylesheet" href="/fonts/fonts.css"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="color-scheme" content="light dark"/>
-        <title>PGO Hundo!</title>
+        <title>PGo Hundo</title>
 
         <meta name="description" content="View the website and see the hundo!" />
 
         <!-- Google / Search Engine Tags -->
-        <meta itemprop="name" content="PGO Hundo!" />
+        <meta itemprop="name" content="PGo Hundo" />
         <meta itemprop="description" content="View the website and see the hundo!" />
-        <meta itemprop="image" content="/logo-large.png" />
+        <meta itemprop="image" content="https://mikerapin.github.io/pgo-hundo/logo-large.png" />
 
         <!-- Facebook Meta Tags -->
         <meta property="og:url" content="https://mikerapin.github.io/pgo-hundo/" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="PGO Hundo!" />
+        <meta property="og:title" content="PGo Hundo" />
         <meta property="og:description" content="View the website and see the hundo!" />
-        <meta property="og:image" content="/logo-large.png" />
+        <meta property="og:image" content="https://mikerapin.github.io/pgo-hundo/logo-large.png" />
 
         <!-- Twitter Meta Tags -->
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="PGO Hundo!" />
+        <meta name="twitter:title" content="PGo Hundo" />
         <meta name="twitter:description" content="View the website and see the hundo!" />
-        <meta name="twitter:image" content="/logo-large.png" />
+        <meta name="twitter:image" content="https://mikerapin.github.io/pgo-hundo/logo-large.png" />
     </head>
     <body>
         <div id="app"></div>
-        <script prerender type="module" src="/src/index.tsx"></script>
+        <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>

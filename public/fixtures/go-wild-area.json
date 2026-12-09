@@ -1,0 +1,352 @@
+{
+  "updatedAt": "2026-11-14T14:17:00Z",
+  "sources": {
+    "scrapedduck": {
+      "fetchedAt": "2026-12-09T20:00:00Z"
+    },
+    "pokemon-go-api": {
+      "fetchedAt": "2026-12-09T20:00:00Z",
+      "lastModified": "2026-12-06T00:00:00Z"
+    }
+  },
+  "events": [
+    {
+      "id": "wild-area-sat",
+      "name": "GO Wild Area: Global",
+      "kind": "wild-area",
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "featured": true,
+      "blocks": []
+    },
+    {
+      "id": "wild-area-sun",
+      "name": "GO Wild Area: Global",
+      "kind": "wild-area",
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "featured": true,
+      "blocks": []
+    }
+  ],
+  "bosses": [
+    {
+      "id": "max:6:DURALUDON_GMAX:2026-11-14T05:00",
+      "battle": "max",
+      "tier": 6,
+      "shadow": false,
+      "max": "gigantamax",
+      "form": "DURALUDON_GMAX",
+      "catchForm": "DURALUDON",
+      "name": "Gigantamax Duraludon",
+      "catchName": null,
+      "sprite": 10225,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 1674,
+        "max": 1753,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:5:DIALGA:2026-11-14T05:00",
+      "battle": "max",
+      "tier": 5,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "DIALGA",
+      "catchForm": "DIALGA",
+      "name": "Dynamax Dialga",
+      "catchName": null,
+      "sprite": 483,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZEKROM:2026-11-14T05:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZEKROM",
+      "catchForm": "ZEKROM",
+      "name": "Zekrom",
+      "catchName": null,
+      "sprite": 644,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "rain"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_WHITE:2026-11-14T05:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_WHITE",
+      "catchForm": "KYUREM_WHITE",
+      "name": "White Kyurem",
+      "catchName": null,
+      "sprite": 10023,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:MACHAMP:modern-jacket:2026-11-14T05:00",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "MACHAMP",
+      "catchForm": "MACHAMP",
+      "name": "Modern Jacket Machamp",
+      "catchName": null,
+      "sprite": 68,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1667,
+        "max": 1746,
+        "boostedMin": 2084,
+        "boostedMax": 2183
+      },
+      "start": "2026-11-14T05:00",
+      "end": "2026-11-14T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Modern Jacket"
+    },
+    {
+      "id": "max:6:DURALUDON_GMAX:2026-11-15T05:00",
+      "battle": "max",
+      "tier": 6,
+      "shadow": false,
+      "max": "gigantamax",
+      "form": "DURALUDON_GMAX",
+      "catchForm": "DURALUDON",
+      "name": "Gigantamax Duraludon",
+      "catchName": null,
+      "sprite": 10225,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 1674,
+        "max": 1753,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:5:PALKIA:2026-11-15T05:00",
+      "battle": "max",
+      "tier": 5,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "PALKIA",
+      "catchForm": "PALKIA",
+      "name": "Dynamax Palkia",
+      "catchName": null,
+      "sprite": 484,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2190,
+        "max": 2280,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:RESHIRAM:2026-11-15T05:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RESHIRAM",
+      "catchForm": "RESHIRAM",
+      "name": "Reshiram",
+      "catchName": null,
+      "sprite": 643,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "sunny"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_BLACK:2026-11-15T05:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_BLACK",
+      "catchForm": "KYUREM_BLACK",
+      "name": "Black Kyurem",
+      "catchName": null,
+      "sprite": 10022,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:MACHAMP:modern-jacket:2026-11-15T05:00",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "MACHAMP",
+      "catchForm": "MACHAMP",
+      "name": "Modern Jacket Machamp",
+      "catchName": null,
+      "sprite": 68,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1667,
+        "max": 1746,
+        "boostedMin": 2084,
+        "boostedMax": 2183
+      },
+      "start": "2026-11-15T05:00",
+      "end": "2026-11-15T18:00",
+      "source": "auto",
+      "eventIds": [
+        "wild-area-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Modern Jacket"
+    }
+  ]
+}

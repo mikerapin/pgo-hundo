@@ -1,0 +1,475 @@
+{
+  "updatedAt": "2026-12-09T20:17:00Z",
+  "sources": {
+    "scrapedduck": {
+      "fetchedAt": "2026-12-09T20:00:00Z"
+    },
+    "pokemon-go-api": {
+      "fetchedAt": "2026-12-09T20:00:00Z",
+      "lastModified": "2026-12-06T00:00:00Z"
+    }
+  },
+  "events": [
+    {
+      "id": "raid-hour-2026-12-09",
+      "name": "Raid Hour",
+      "kind": "raid-hour",
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "max-monday-2026-12-14",
+      "name": "Max Monday",
+      "kind": "max-monday",
+      "start": "2026-12-14T06:00",
+      "end": "2026-12-14T21:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "raid-hour-2026-12-16",
+      "name": "Raid Hour",
+      "kind": "raid-hour",
+      "start": "2026-12-16T18:00",
+      "end": "2026-12-16T19:00",
+      "featured": false,
+      "blocks": []
+    }
+  ],
+  "bosses": [
+    {
+      "id": "raid:5:REGIDRAGO:2026-12-09T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIDRAGO",
+      "catchForm": "REGIDRAGO",
+      "name": "Regidrago",
+      "catchName": null,
+      "sprite": 895,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1614,
+        "max": 1699,
+        "boostedMin": 2017,
+        "boostedMax": 2124
+      },
+      "start": "2026-12-09T06:00",
+      "end": "2026-12-15T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SLOWBRO_MEGA:2026-12-09T06:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SLOWBRO_MEGA",
+      "catchForm": "SLOWBRO",
+      "name": "Mega Slowbro",
+      "catchName": "Slowbro",
+      "sprite": 10071,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1382,
+        "max": 1454,
+        "boostedMin": 1728,
+        "boostedMax": 1817
+      },
+      "start": "2026-12-09T06:00",
+      "end": "2026-12-15T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:SHADOW_DIALGA:2026-12-09T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": true,
+      "max": null,
+      "form": "DIALGA",
+      "catchForm": "DIALGA",
+      "name": "Shadow Dialga",
+      "catchName": null,
+      "sprite": 483,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2145,
+        "max": 2307,
+        "boostedMin": 2682,
+        "boostedMax": 2884
+      },
+      "start": "2026-12-09T06:00",
+      "end": "2026-12-15T22:00",
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:PYUKUMUKU:2026-12-09T06:00",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "PYUKUMUKU",
+      "catchForm": "PYUKUMUKU",
+      "name": "Pyukumuku",
+      "catchName": null,
+      "sprite": 771,
+      "shiny": false,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 729,
+        "max": 784,
+        "boostedMin": 912,
+        "boostedMax": 980
+      },
+      "start": "2026-12-09T06:00",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:DIGLETT_ALOLA:2026-12-09T06:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "DIGLETT_ALOLA",
+      "catchForm": "DIGLETT_ALOLAN",
+      "name": "Alolan Diglett",
+      "catchName": null,
+      "sprite": 10105,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 352,
+        "max": 389,
+        "boostedMin": 440,
+        "boostedMax": 486
+      },
+      "start": "2026-12-09T06:00",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LATIAS:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LATIAS",
+      "catchForm": "LATIAS",
+      "name": "Latias",
+      "catchName": null,
+      "sprite": 380,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1921,
+        "max": 2006,
+        "boostedMin": 2402,
+        "boostedMax": 2507
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LATIOS:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LATIOS",
+      "catchForm": "LATIOS",
+      "name": "Latios",
+      "catchName": null,
+      "sprite": 381,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2090,
+        "max": 2178,
+        "boostedMin": 2613,
+        "boostedMax": 2723
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:HEATRAN:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "HEATRAN",
+      "catchForm": "HEATRAN",
+      "name": "Heatran",
+      "catchName": null,
+      "sprite": 485,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 2058,
+        "max": 2145,
+        "boostedMin": 2573,
+        "boostedMax": 2681
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:COBALION:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "COBALION",
+      "catchForm": "COBALION",
+      "name": "Cobalion",
+      "catchName": null,
+      "sprite": 638,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1649,
+        "max": 1727,
+        "boostedMin": 2061,
+        "boostedMax": 2159
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TERRAKION:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TERRAKION",
+      "catchForm": "TERRAKION",
+      "name": "Terrakion",
+      "catchName": null,
+      "sprite": 639,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2026,
+        "max": 2113,
+        "boostedMin": 2533,
+        "boostedMax": 2641
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:VIRIZION:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "VIRIZION",
+      "catchForm": "VIRIZION",
+      "name": "Virizion",
+      "catchName": null,
+      "sprite": 640,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1649,
+        "max": 1727,
+        "boostedMin": 2061,
+        "boostedMax": 2159
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:REGIELEKI:2026-12-09T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "REGIELEKI",
+      "catchForm": "REGIELEKI",
+      "name": "Regieleki",
+      "catchName": null,
+      "sprite": 894,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1524,
+        "max": 1602,
+        "boostedMin": 1905,
+        "boostedMax": 2002
+      },
+      "start": "2026-12-09T18:00",
+      "end": "2026-12-09T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-09"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:1:EEVEE:2026-12-14T06:00",
+      "battle": "max",
+      "tier": 1,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "EEVEE",
+      "catchForm": "EEVEE",
+      "name": "Dynamax Eevee",
+      "catchName": null,
+      "sprite": 133,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 565,
+        "max": 612,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2026-12-14T06:00",
+      "end": "2026-12-14T21:00",
+      "source": "auto",
+      "eventIds": [
+        "max-monday-2026-12-14"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:HO_OH:2026-12-16T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "HO_OH",
+      "catchForm": "HO_OH",
+      "name": "Ho-Oh",
+      "catchName": null,
+      "sprite": 250,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2119,
+        "max": 2207,
+        "boostedMin": 2649,
+        "boostedMax": 2759
+      },
+      "start": "2026-12-16T18:00",
+      "end": "2026-12-16T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raid-hour-2026-12-16"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    }
+  ]
+}

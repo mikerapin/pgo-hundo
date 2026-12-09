@@ -1,0 +1,2075 @@
+{
+  "updatedAt": "2026-02-28T15:00:00Z",
+  "sources": {
+    "scrapedduck": {
+      "fetchedAt": "2026-12-09T20:00:00Z"
+    },
+    "pokemon-go-api": {
+      "fetchedAt": "2026-12-09T20:00:00Z",
+      "lastModified": "2026-12-06T00:00:00Z"
+    }
+  },
+  "events": [
+    {
+      "id": "go-tour-kalos-sat",
+      "name": "GO Tour: Kalos",
+      "kind": "go-tour",
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T20:30",
+      "featured": true,
+      "blocks": [
+        {
+          "id": "go-tour-kalos-sat-h10",
+          "name": "Charizard X and Y",
+          "start": "2026-02-28T10:00",
+          "end": "2026-02-28T11:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h11",
+          "name": "Pidgeot",
+          "start": "2026-02-28T11:00",
+          "end": "2026-02-28T12:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h12",
+          "name": "Garchomp",
+          "start": "2026-02-28T12:00",
+          "end": "2026-02-28T13:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h13",
+          "name": "Gardevoir, Gallade",
+          "start": "2026-02-28T13:00",
+          "end": "2026-02-28T14:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h14",
+          "name": "Kangaskhan",
+          "start": "2026-02-28T14:00",
+          "end": "2026-02-28T15:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h15",
+          "name": "Venusaur, Blastoise",
+          "start": "2026-02-28T15:00",
+          "end": "2026-02-28T16:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h16",
+          "name": "Lucario",
+          "start": "2026-02-28T16:00",
+          "end": "2026-02-28T17:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-h17",
+          "name": "Latias",
+          "start": "2026-02-28T17:00",
+          "end": "2026-02-28T18:00"
+        },
+        {
+          "id": "go-tour-kalos-sat-evening",
+          "name": "Legendary return",
+          "start": "2026-02-28T18:00",
+          "end": "2026-02-28T20:30"
+        }
+      ]
+    },
+    {
+      "id": "go-tour-kalos-sun",
+      "name": "GO Tour: Kalos",
+      "kind": "go-tour",
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T20:30",
+      "featured": true,
+      "blocks": [
+        {
+          "id": "go-tour-kalos-sun-h10",
+          "name": "Sceptile, Blaziken, Swampert",
+          "start": "2026-03-01T10:00",
+          "end": "2026-03-01T11:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h11",
+          "name": "Scizor",
+          "start": "2026-03-01T11:00",
+          "end": "2026-03-01T12:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h12",
+          "name": "Tyranitar",
+          "start": "2026-03-01T12:00",
+          "end": "2026-03-01T13:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h13",
+          "name": "Absol",
+          "start": "2026-03-01T13:00",
+          "end": "2026-03-01T14:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h14",
+          "name": "Heracross",
+          "start": "2026-03-01T14:00",
+          "end": "2026-03-01T15:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h15",
+          "name": "Metagross",
+          "start": "2026-03-01T15:00",
+          "end": "2026-03-01T16:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h16",
+          "name": "Salamence",
+          "start": "2026-03-01T16:00",
+          "end": "2026-03-01T17:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-h17",
+          "name": "Latios",
+          "start": "2026-03-01T17:00",
+          "end": "2026-03-01T18:00"
+        },
+        {
+          "id": "go-tour-kalos-sun-evening",
+          "name": "Legendary return",
+          "start": "2026-03-01T18:00",
+          "end": "2026-03-01T20:30"
+        }
+      ]
+    }
+  ],
+  "bosses": [
+    {
+      "id": "raid:mega:CHARIZARD_MEGA_X:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "CHARIZARD_MEGA_X",
+      "catchForm": "CHARIZARD",
+      "name": "Mega Charizard X",
+      "catchName": "Charizard",
+      "sprite": 10034,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 1574,
+        "max": 1651,
+        "boostedMin": 1968,
+        "boostedMax": 2064
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T11:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h10",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:CHARIZARD_MEGA_Y:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "CHARIZARD_MEGA_Y",
+      "catchForm": "CHARIZARD",
+      "name": "Mega Charizard Y",
+      "catchName": "Charizard",
+      "sprite": 10035,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 1574,
+        "max": 1651,
+        "boostedMin": 1968,
+        "boostedMax": 2064
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T11:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h10",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:PIDGEOT_MEGA:2026-02-28T11:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "PIDGEOT_MEGA",
+      "catchForm": "PIDGEOT",
+      "name": "Mega Pidgeot",
+      "catchName": "Pidgeot",
+      "sprite": 10073,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "windy"
+      ],
+      "cp": {
+        "min": 1151,
+        "max": 1216,
+        "boostedMin": 1439,
+        "boostedMax": 1521
+      },
+      "start": "2026-02-28T11:00",
+      "end": "2026-02-28T12:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h11",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:GARCHOMP_MEGA:2026-02-28T12:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "GARCHOMP_MEGA",
+      "catchForm": "GARCHOMP",
+      "name": "Mega Garchomp",
+      "catchName": "Garchomp",
+      "sprite": 10058,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "sunny"
+      ],
+      "cp": {
+        "min": 2174,
+        "max": 2264,
+        "boostedMin": 2718,
+        "boostedMax": 2830
+      },
+      "start": "2026-02-28T12:00",
+      "end": "2026-02-28T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h12",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:GARDEVOIR_MEGA:2026-02-28T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "GARDEVOIR_MEGA",
+      "catchForm": "GARDEVOIR",
+      "name": "Mega Gardevoir",
+      "catchName": "Gardevoir",
+      "sprite": 10051,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1688,
+        "max": 1767,
+        "boostedMin": 2110,
+        "boostedMax": 2209
+      },
+      "start": "2026-02-28T13:00",
+      "end": "2026-02-28T14:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h13",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:GALLADE_MEGA:2026-02-28T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "GALLADE_MEGA",
+      "catchForm": "GALLADE",
+      "name": "Mega Gallade",
+      "catchName": "Gallade",
+      "sprite": 10068,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1688,
+        "max": 1767,
+        "boostedMin": 2110,
+        "boostedMax": 2209
+      },
+      "start": "2026-02-28T13:00",
+      "end": "2026-02-28T14:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h13",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:KANGASKHAN_MEGA:2026-02-28T14:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "KANGASKHAN_MEGA",
+      "catchForm": "KANGASKHAN",
+      "name": "Mega Kangaskhan",
+      "catchName": "Kangaskhan",
+      "sprite": 10039,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 1405,
+        "max": 1477,
+        "boostedMin": 1757,
+        "boostedMax": 1847
+      },
+      "start": "2026-02-28T14:00",
+      "end": "2026-02-28T15:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h14",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:VENUSAUR_MEGA:2026-02-28T15:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "VENUSAUR_MEGA",
+      "catchForm": "VENUSAUR",
+      "name": "Mega Venusaur",
+      "catchName": "Venusaur",
+      "sprite": 10033,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1480,
+        "max": 1554,
+        "boostedMin": 1851,
+        "boostedMax": 1943
+      },
+      "start": "2026-02-28T15:00",
+      "end": "2026-02-28T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h15",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:BLASTOISE_MEGA:2026-02-28T15:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "BLASTOISE_MEGA",
+      "catchForm": "BLASTOISE",
+      "name": "Mega Blastoise",
+      "catchName": "Blastoise",
+      "sprite": 10036,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1338,
+        "max": 1409,
+        "boostedMin": 1673,
+        "boostedMax": 1761
+      },
+      "start": "2026-02-28T15:00",
+      "end": "2026-02-28T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h15",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:LUCARIO_MEGA:2026-02-28T16:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "LUCARIO_MEGA",
+      "catchForm": "LUCARIO",
+      "name": "Mega Lucario",
+      "catchName": "Lucario",
+      "sprite": 10059,
+      "shiny": true,
+      "weather": [
+        "cloudy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1469,
+        "max": 1544,
+        "boostedMin": 1837,
+        "boostedMax": 1930
+      },
+      "start": "2026-02-28T16:00",
+      "end": "2026-02-28T17:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h16",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:LATIAS_MEGA:2026-02-28T17:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "LATIAS_MEGA",
+      "catchForm": "LATIAS",
+      "name": "Mega Latias",
+      "catchName": "Latias",
+      "sprite": 10062,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1921,
+        "max": 2006,
+        "boostedMin": 2402,
+        "boostedMax": 2507
+      },
+      "start": "2026-02-28T17:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-h17",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ARTICUNO:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ARTICUNO",
+      "catchForm": "ARTICUNO",
+      "name": "Articuno",
+      "catchName": null,
+      "sprite": 144,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 1665,
+        "max": 1743,
+        "boostedMin": 2082,
+        "boostedMax": 2179
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZAPDOS:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZAPDOS",
+      "catchForm": "ZAPDOS",
+      "name": "Zapdos",
+      "catchName": null,
+      "sprite": 145,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1930,
+        "max": 2015,
+        "boostedMin": 2413,
+        "boostedMax": 2519
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:MOLTRES:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "MOLTRES",
+      "catchForm": "MOLTRES",
+      "name": "Moltres",
+      "catchName": null,
+      "sprite": 146,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 1896,
+        "max": 1980,
+        "boostedMin": 2370,
+        "boostedMax": 2475
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LUGIA:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LUGIA",
+      "catchForm": "LUGIA",
+      "name": "Lugia",
+      "catchName": null,
+      "sprite": 249,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2028,
+        "max": 2115,
+        "boostedMin": 2535,
+        "boostedMax": 2645
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:HO_OH:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "HO_OH",
+      "catchForm": "HO_OH",
+      "name": "Ho-Oh",
+      "catchName": null,
+      "sprite": 250,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2119,
+        "max": 2207,
+        "boostedMin": 2649,
+        "boostedMax": 2759
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DIALGA:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DIALGA",
+      "catchForm": "DIALGA",
+      "name": "Dialga",
+      "catchName": null,
+      "sprite": 483,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:PALKIA:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "PALKIA",
+      "catchForm": "PALKIA",
+      "name": "Palkia",
+      "catchName": null,
+      "sprite": 484,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2190,
+        "max": 2280,
+        "boostedMin": 2737,
+        "boostedMax": 2850
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:RESHIRAM:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RESHIRAM",
+      "catchForm": "RESHIRAM",
+      "name": "Reshiram",
+      "catchName": null,
+      "sprite": 643,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "sunny"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZEKROM:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZEKROM",
+      "catchForm": "ZEKROM",
+      "name": "Zekrom",
+      "catchName": null,
+      "sprite": 644,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "rain"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_BLACK:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_BLACK",
+      "catchForm": "KYUREM_BLACK",
+      "name": "Black Kyurem",
+      "catchName": null,
+      "sprite": 10022,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_WHITE:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_WHITE",
+      "catchForm": "KYUREM_WHITE",
+      "name": "White Kyurem",
+      "catchName": null,
+      "sprite": 10023,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:primal:KYOGRE_PRIMAL:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": "primal",
+      "shadow": false,
+      "max": null,
+      "form": "KYOGRE_PRIMAL",
+      "catchForm": "KYOGRE",
+      "name": "Primal Kyogre",
+      "catchName": "Kyogre",
+      "sprite": 10077,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 2260,
+        "max": 2351,
+        "boostedMin": 2825,
+        "boostedMax": 2939
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:primal:GROUDON_PRIMAL:2026-02-28T18:00",
+      "battle": "raid",
+      "tier": "primal",
+      "shadow": false,
+      "max": null,
+      "form": "GROUDON_PRIMAL",
+      "catchForm": "GROUDON",
+      "name": "Primal Groudon",
+      "catchName": "Groudon",
+      "sprite": 10078,
+      "shiny": true,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 2260,
+        "max": 2351,
+        "boostedMin": 2825,
+        "boostedMax": 2939
+      },
+      "start": "2026-02-28T18:00",
+      "end": "2026-02-28T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": "go-tour-kalos-sat-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:super-mega:VICTREEBEL_MEGA:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "VICTREEBEL_MEGA",
+      "catchForm": "VICTREEBEL",
+      "name": "Mega Victreebel",
+      "catchName": "Victreebel",
+      "sprite": 10279,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 1389,
+        "boostedMin": null,
+        "boostedMax": 1736
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:super-mega:DRAGONITE_MEGA:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "DRAGONITE_MEGA",
+      "catchForm": "DRAGONITE",
+      "name": "Mega Dragonite",
+      "catchName": "Dragonite",
+      "sprite": 10281,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 2167,
+        "boostedMin": null,
+        "boostedMax": 2709
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:XERNEAS:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "XERNEAS",
+      "catchForm": "XERNEAS",
+      "name": "Xerneas",
+      "catchName": null,
+      "sprite": 716,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2073,
+        "max": 2160,
+        "boostedMin": 2591,
+        "boostedMax": 2701
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:YVELTAL:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "YVELTAL",
+      "catchForm": "YVELTAL",
+      "name": "Yveltal",
+      "catchName": null,
+      "sprite": 717,
+      "shiny": true,
+      "weather": [
+        "fog",
+        "windy"
+      ],
+      "cp": {
+        "min": 2073,
+        "max": 2160,
+        "boostedMin": 2591,
+        "boostedMax": 2701
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:HONEDGE:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "HONEDGE",
+      "catchForm": "HONEDGE",
+      "name": "Honedge",
+      "catchName": null,
+      "sprite": 679,
+      "shiny": false,
+      "weather": [
+        "snow",
+        "fog"
+      ],
+      "cp": {
+        "min": 742,
+        "max": 794,
+        "boostedMin": 927,
+        "boostedMax": 993
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:PIKACHU:calem-s-hat:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Calem's Hat Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Calem's hat"
+    },
+    {
+      "id": "raid:1:PIKACHU:serena-s-hat:2026-02-28T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Serena's Hat Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-02-28T10:00",
+      "end": "2026-02-28T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sat"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Serena's hat"
+    },
+    {
+      "id": "raid:mega:SCEPTILE_MEGA:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SCEPTILE_MEGA",
+      "catchForm": "SCEPTILE",
+      "name": "Mega Sceptile",
+      "catchName": "Sceptile",
+      "sprite": 10065,
+      "shiny": true,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 1500,
+        "max": 1575,
+        "boostedMin": 1876,
+        "boostedMax": 1969
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T11:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h10",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:BLAZIKEN_MEGA:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "BLAZIKEN_MEGA",
+      "catchForm": "BLAZIKEN",
+      "name": "Mega Blaziken",
+      "catchName": "Blaziken",
+      "sprite": 10050,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1550,
+        "max": 1627,
+        "boostedMin": 1938,
+        "boostedMax": 2034
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T11:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h10",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SWAMPERT_MEGA:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SWAMPERT_MEGA",
+      "catchForm": "SWAMPERT",
+      "name": "Mega Swampert",
+      "catchName": "Swampert",
+      "sprite": 10064,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "sunny"
+      ],
+      "cp": {
+        "min": 1622,
+        "max": 1699,
+        "boostedMin": 2027,
+        "boostedMax": 2124
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T11:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h10",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SCIZOR_MEGA:2026-03-01T11:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SCIZOR_MEGA",
+      "catchForm": "SCIZOR",
+      "name": "Mega Scizor",
+      "catchName": "Scizor",
+      "sprite": 10046,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "snow"
+      ],
+      "cp": {
+        "min": 1636,
+        "max": 1714,
+        "boostedMin": 2046,
+        "boostedMax": 2143
+      },
+      "start": "2026-03-01T11:00",
+      "end": "2026-03-01T12:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h11",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:TYRANITAR_MEGA:2026-03-01T12:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "TYRANITAR_MEGA",
+      "catchForm": "TYRANITAR",
+      "name": "Mega Tyranitar",
+      "catchName": "Tyranitar",
+      "sprite": 10049,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "fog"
+      ],
+      "cp": {
+        "min": 2103,
+        "max": 2191,
+        "boostedMin": 2629,
+        "boostedMax": 2739
+      },
+      "start": "2026-03-01T12:00",
+      "end": "2026-03-01T13:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h12",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:ABSOL_MEGA:2026-03-01T13:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "ABSOL_MEGA",
+      "catchForm": "ABSOL",
+      "name": "Mega Absol",
+      "catchName": "Absol",
+      "sprite": 10057,
+      "shiny": true,
+      "weather": [
+        "fog"
+      ],
+      "cp": {
+        "min": 1370,
+        "max": 1443,
+        "boostedMin": 1712,
+        "boostedMax": 1805
+      },
+      "start": "2026-03-01T13:00",
+      "end": "2026-03-01T14:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h13",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:HERACROSS_MEGA:2026-03-01T14:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "HERACROSS_MEGA",
+      "catchForm": "HERACROSS",
+      "name": "Mega Heracross",
+      "catchName": "Heracross",
+      "sprite": 10047,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1693,
+        "max": 1772,
+        "boostedMin": 2116,
+        "boostedMax": 2215
+      },
+      "start": "2026-03-01T14:00",
+      "end": "2026-03-01T15:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h14",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:METAGROSS_MEGA:2026-03-01T15:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "METAGROSS_MEGA",
+      "catchForm": "METAGROSS",
+      "name": "Mega Metagross",
+      "catchName": "Metagross",
+      "sprite": 10076,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2078,
+        "max": 2166,
+        "boostedMin": 2598,
+        "boostedMax": 2708
+      },
+      "start": "2026-03-01T15:00",
+      "end": "2026-03-01T16:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h15",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:SALAMENCE_MEGA:2026-03-01T16:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "SALAMENCE_MEGA",
+      "catchForm": "SALAMENCE",
+      "name": "Mega Salamence",
+      "catchName": "Salamence",
+      "sprite": 10089,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2054,
+        "max": 2142,
+        "boostedMin": 2568,
+        "boostedMax": 2678
+      },
+      "start": "2026-03-01T16:00",
+      "end": "2026-03-01T17:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h16",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:LATIOS_MEGA:2026-03-01T17:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "LATIOS_MEGA",
+      "catchForm": "LATIOS",
+      "name": "Mega Latios",
+      "catchName": "Latios",
+      "sprite": 10063,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2090,
+        "max": 2178,
+        "boostedMin": 2613,
+        "boostedMax": 2723
+      },
+      "start": "2026-03-01T17:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-h17",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ARTICUNO:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ARTICUNO",
+      "catchForm": "ARTICUNO",
+      "name": "Articuno",
+      "catchName": null,
+      "sprite": 144,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 1665,
+        "max": 1743,
+        "boostedMin": 2082,
+        "boostedMax": 2179
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZAPDOS:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZAPDOS",
+      "catchForm": "ZAPDOS",
+      "name": "Zapdos",
+      "catchName": null,
+      "sprite": 145,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1930,
+        "max": 2015,
+        "boostedMin": 2413,
+        "boostedMax": 2519
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:MOLTRES:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "MOLTRES",
+      "catchForm": "MOLTRES",
+      "name": "Moltres",
+      "catchName": null,
+      "sprite": 146,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 1896,
+        "max": 1980,
+        "boostedMin": 2370,
+        "boostedMax": 2475
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LUGIA:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LUGIA",
+      "catchForm": "LUGIA",
+      "name": "Lugia",
+      "catchName": null,
+      "sprite": 249,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 2028,
+        "max": 2115,
+        "boostedMin": 2535,
+        "boostedMax": 2645
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:HO_OH:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "HO_OH",
+      "catchForm": "HO_OH",
+      "name": "Ho-Oh",
+      "catchName": null,
+      "sprite": 250,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2119,
+        "max": 2207,
+        "boostedMin": 2649,
+        "boostedMax": 2759
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:DIALGA:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "DIALGA",
+      "catchForm": "DIALGA",
+      "name": "Dialga",
+      "catchName": null,
+      "sprite": 483,
+      "shiny": true,
+      "weather": [
+        "snow",
+        "windy"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:PALKIA:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "PALKIA",
+      "catchForm": "PALKIA",
+      "name": "Palkia",
+      "catchName": null,
+      "sprite": 484,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2190,
+        "max": 2280,
+        "boostedMin": 2737,
+        "boostedMax": 2850
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:RESHIRAM:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RESHIRAM",
+      "catchForm": "RESHIRAM",
+      "name": "Reshiram",
+      "catchName": null,
+      "sprite": 643,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "sunny"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ZEKROM:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ZEKROM",
+      "catchForm": "ZEKROM",
+      "name": "Zekrom",
+      "catchName": null,
+      "sprite": 644,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "rain"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_BLACK:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_BLACK",
+      "catchForm": "KYUREM_BLACK",
+      "name": "Black Kyurem",
+      "catchName": null,
+      "sprite": 10022,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:KYUREM_WHITE:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "KYUREM_WHITE",
+      "catchForm": "KYUREM_WHITE",
+      "name": "White Kyurem",
+      "catchName": null,
+      "sprite": 10023,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 2533,
+        "max": 2631,
+        "boostedMin": 3167,
+        "boostedMax": 3289
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:primal:KYOGRE_PRIMAL:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": "primal",
+      "shadow": false,
+      "max": null,
+      "form": "KYOGRE_PRIMAL",
+      "catchForm": "KYOGRE",
+      "name": "Primal Kyogre",
+      "catchName": "Kyogre",
+      "sprite": 10077,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 2260,
+        "max": 2351,
+        "boostedMin": 2825,
+        "boostedMax": 2939
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:primal:GROUDON_PRIMAL:2026-03-01T18:00",
+      "battle": "raid",
+      "tier": "primal",
+      "shadow": false,
+      "max": null,
+      "form": "GROUDON_PRIMAL",
+      "catchForm": "GROUDON",
+      "name": "Primal Groudon",
+      "catchName": "Groudon",
+      "sprite": 10078,
+      "shiny": true,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 2260,
+        "max": 2351,
+        "boostedMin": 2825,
+        "boostedMax": 2939
+      },
+      "start": "2026-03-01T18:00",
+      "end": "2026-03-01T20:30",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": "go-tour-kalos-sun-evening",
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:super-mega:MALAMAR_MEGA:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "MALAMAR_MEGA",
+      "catchForm": "MALAMAR",
+      "name": "Mega Malamar",
+      "catchName": "Malamar",
+      "sprite": 10297,
+      "shiny": true,
+      "weather": [
+        "fog",
+        "windy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 1347,
+        "boostedMin": null,
+        "boostedMax": 1685
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:super-mega:DRAGONITE_MEGA:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": "super-mega",
+      "shadow": false,
+      "max": null,
+      "form": "DRAGONITE_MEGA",
+      "catchForm": "DRAGONITE",
+      "name": "Mega Dragonite",
+      "catchName": "Dragonite",
+      "sprite": 10281,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": null,
+        "max": 2167,
+        "boostedMin": null,
+        "boostedMax": 2709
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:XERNEAS:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "XERNEAS",
+      "catchForm": "XERNEAS",
+      "name": "Xerneas",
+      "catchName": null,
+      "sprite": 716,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 2073,
+        "max": 2160,
+        "boostedMin": 2591,
+        "boostedMax": 2701
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:YVELTAL:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "YVELTAL",
+      "catchForm": "YVELTAL",
+      "name": "Yveltal",
+      "catchName": null,
+      "sprite": 717,
+      "shiny": true,
+      "weather": [
+        "fog",
+        "windy"
+      ],
+      "cp": {
+        "min": 2073,
+        "max": 2160,
+        "boostedMin": 2591,
+        "boostedMax": 2701
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:HONEDGE:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "HONEDGE",
+      "catchForm": "HONEDGE",
+      "name": "Honedge",
+      "catchName": null,
+      "sprite": 679,
+      "shiny": false,
+      "weather": [
+        "snow",
+        "fog"
+      ],
+      "cp": {
+        "min": 742,
+        "max": 794,
+        "boostedMin": 927,
+        "boostedMax": 993
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:PIKACHU:calem-s-hat:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Calem's Hat Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Calem's hat"
+    },
+    {
+      "id": "raid:1:PIKACHU:serena-s-hat:2026-03-01T10:00",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Serena's Hat Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-03-01T10:00",
+      "end": "2026-03-01T18:00",
+      "source": "auto",
+      "eventIds": [
+        "go-tour-kalos-sun"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": "Serena's hat"
+    }
+  ]
+}

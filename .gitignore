@@ -30,3 +30,4 @@ dist-ssr
 .omc/state
 .omc/sessions
 .omc/notepad.md
+.superpowers/
