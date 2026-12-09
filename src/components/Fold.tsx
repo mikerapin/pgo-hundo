@@ -1,7 +1,7 @@
 import type { FoldView } from '../lib/view';
 import { SectionView } from './SectionView';
 
-// Task 7's CSS hides the default marker and shows .show or .hide by [open].
+// style.css hides the default marker and shows .show or .hide by [open].
 export function Fold({ fold }: { fold: FoldView }) {
   return (
     <details class="fold" open={fold.open}>

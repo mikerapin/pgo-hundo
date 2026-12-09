@@ -7,7 +7,7 @@ export function JumpButtons({ jump }: { jump: View['jump'] }) {
         <button
           type="button"
           key={j.sectionId}
-          onClick={() => document.getElementById(j.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onClick={() => document.getElementById(j.sectionId)?.scrollIntoView({ block: 'start' })}
         >
           {j.label}
         </button>

@@ -2,3 +2,9 @@
 @font-face { font-family: 'Pixelify Sans'; font-weight: 600; font-style: normal; font-display: swap; src: url('./pixelify-sans-600.woff2') format('woff2'); }
 @font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-style: normal; font-display: swap; src: url('./pixelify-sans-700.woff2') format('woff2'); }
 @font-face { font-family: 'VT323'; font-weight: 400; font-style: normal; font-display: swap; src: url('./vt323-400.woff2') format('woff2'); }
+
+/* Pixelify Sans's digits misread (5 as S, 2 as 8), so its family takes 0-9 from VT323, scaled to Pixelify's cap height (700/560).
+   These faces come after the Pixelify faces so they win for digits. */
+@font-face { font-family: 'Pixelify Sans'; font-weight: 400; font-style: normal; font-display: swap; src: url('./vt323-400.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 125%; }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 600; font-style: normal; font-display: swap; src: url('./vt323-400.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 125%; }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-style: normal; font-display: swap; src: url('./vt323-400.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 125%; }

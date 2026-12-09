@@ -71,7 +71,7 @@ const total = (ss: Section[]) => ss.reduce((n, s) => n + s.bosses.length, 0);
 const joinNames = (bs: Boss[]) => bs.map((b) => b.name).join(' and ');
 const eventBosses = (data: BossesFile, e: PgEvent) => data.bosses.filter((b) => b.eventIds.includes(e.id));
 
-function jumpFor(sections: Section[]): View['jump'] {
+export function jumpFor(sections: Section[]): View['jump'] {
   const out: View['jump'] = [];
   for (const s of sections) {
     const label = s.title.startsWith('Shadow') ? 'Shadow' : s.title.replace(/ raid$|,.*$/, '');

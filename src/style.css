@@ -1,0 +1,186 @@
+/* Gen 2 text-box look. Tokens from spec section 5; the head script in index.html sets data-theme before first paint. */
+:root {
+  --bg: #cfe0f2;
+  --panel: #fbfbf4;
+  --ink: #22303a;
+  --muted: #55616b;
+  --blue: #2c5fa8;
+  --red: #c9241b;
+  --gold: #8a6400;
+  --purple: #6b3fa8;
+  --dmax: #e8336b;
+  --dash: #b9c2c8;
+  --press: #8fa6bd;
+  --warn: #fff1c2;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #16202c;
+  --panel: #222e3c;
+  --ink: #e6e9dc;
+  --muted: #a3afbb;
+  --blue: #8dbcff;
+  --red: #ff7f70;
+  --gold: #f2c94c;
+  --purple: #c7a6ff;
+  --dmax: #ff5c8a;
+  --dash: #4a5868;
+  --press: #0b1118;
+  --warn: #3a3320;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'Pixelify Sans', monospace; }
+button, input { font: inherit; color: inherit; }
+.app { max-width: 480px; margin: 0 auto; padding: 14px 12px 22px; }
+
+/* VT323 for numbers, times, headings, and labels with digits. fonts.css also gives Pixelify Sans VT323's digits. */
+.digits, .now, h4, .num, .lo, .tag, .clock, .when, .note, .foot .upd { font-family: VT323, monospace; font-weight: 400; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.vh, .compact .wl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+.top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.top img { display: block; width: 112px; height: auto; }
+.right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.clock { font-size: 19px; }
+.toggle { font-size: 14px; background: var(--panel); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+
+/* The double-bordered text box: a 3 px ink border, then 2 px of panel, then 2 px of ink inside it. */
+.box, .compact, .fold > summary {
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--panel), inset 0 0 0 4px var(--ink);
+}
+.box { padding: 10px 12px; }
+
+.stale { background: var(--warn); font-size: 15px; line-height: 1.35; margin-bottom: 10px; }
+.stale .digits { font-size: 19px; }
+
+.search { display: block; width: 100%; margin-bottom: 10px; font-size: 17px; -webkit-appearance: none; appearance: none; }
+.search::placeholder { color: var(--muted); opacity: 1; }
+
+.now { font-size: 21px; line-height: 1.15; margin-bottom: 10px; }
+.now b { color: var(--red); font-weight: 400; }
+.now .ev { display: block; margin-bottom: 2px; font-family: 'Pixelify Sans', monospace; font-size: 18px; font-weight: 600; }
+
+/* Jump buttons and block tabs: real buttons, no arrows */
+.jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.jump button {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--panel);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  padding: 5px 9px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--press);
+}
+.jump button:active { box-shadow: none; transform: translateY(3px); }
+
+.blocks { margin: 4px 0 2px; }
+.blocks .lab { margin: 0 0 4px 2px; }
+/* Padding keeps focus rings inside the scroll box; the negative margin keeps the tabs aligned. */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 6px 8px; margin: 0 -6px; }
+.tab {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--press);
+}
+.tab .t { display: block; font-size: 16px; }
+.tab[aria-pressed='true'] { background: var(--ink); color: var(--panel); box-shadow: none; transform: translateY(3px); }
+.nowtag { display: block; font-size: 11px; color: var(--red); }
+.tab[aria-pressed='true'] .nowtag { color: var(--panel); }
+
+.note { font-size: 16px; line-height: 1.15; color: var(--muted); margin: 10px 0 6px 2px; }
+.note + section > h4 { margin-top: 4px; }
+
+h4 { font-size: 23px; line-height: 1.1; margin: 16px 0 4px 2px; scroll-margin-top: 8px; }
+h4 .span { color: var(--muted); }
+
+/* One boss box */
+.boss { display: grid; grid-template-columns: 84px 1fr; gap: 4px 8px; align-items: center; margin-bottom: 8px; }
+.spr { display: block; image-rendering: pixelated; }
+.boss .spr { width: 84px; height: 84px; margin: -6px 0 -6px -6px; }
+.glow-shadow { filter: drop-shadow(0 0 3px var(--purple)); }
+.glow-max { filter: drop-shadow(0 0 4px var(--dmax)) drop-shadow(0 0 2px var(--dmax)); }
+.boss .nm { font-size: 18px; font-weight: 600; line-height: 1.1; }
+.sub { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.tags { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.tag { font-size: 17px; }
+.tag-shadow { color: var(--purple); }
+.tag-max { color: var(--dmax); }
+.tag-region { color: var(--red); }
+.shiny { color: var(--gold); }
+.weathers { display: inline-flex; flex-wrap: wrap; gap: 0 6px; }
+.nums { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; border-top: 2px dashed var(--dash); padding-top: 6px; margin-top: 2px; }
+.lab { font-size: 13px; color: var(--muted); }
+.num { font-size: 46px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.num.w { color: var(--blue); }
+.lo { font-size: 17px; color: var(--muted); }
+.nob { font-size: 14px; color: var(--muted); line-height: 1.3; margin-top: 4px; }
+.floor-note { grid-column: 1 / -1; }
+
+/* Compact rows for sections with more than 4 bosses: sprite, name, hundo, weather */
+.compact { padding: 6px 10px; margin-bottom: 8px; }
+.compact-head, .crow { display: grid; grid-template-columns: 44px 1fr 64px 64px; gap: 0 6px; align-items: center; }
+.cmain, .cnums { display: contents; }
+.compact-head { font-size: 12px; color: var(--muted); padding: 2px 0 4px; border-bottom: 2px dashed var(--dash); }
+.compact-head span { text-align: right; }
+.compact-head span:first-child { grid-column: 3; }
+.crow { padding: 5px 0; border-bottom: 2px dashed var(--dash); }
+.crow:last-child { border-bottom: 0; }
+.crow .spr { width: 48px; height: 48px; margin: -4px 0 -4px -4px; }
+.cname { font-size: 15px; font-weight: 600; line-height: 1.1; }
+.cname .shiny, .cname .tag { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; }
+.cname .tag { font-size: 14px; }
+.cnums > div { text-align: right; }
+.compact .num { font-size: 30px; line-height: 0.85; }
+.compact .lo { display: block; font-size: 14px; }
+.compact .nob { font-size: 12px; margin: 0; }
+.compact .weathers { font-size: 14px; }
+/* A lowest value takes its line's size, in boxes and in rows. */
+.lo .num { font-size: inherit; line-height: inherit; }
+
+/* Expandable rows: native details, a filled Show button that reads Hide and looks pressed while open */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.fold { margin-top: 10px; }
+.fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; cursor: pointer; }
+.what { font-size: 16px; font-weight: 600; line-height: 1.2; }
+.when { display: block; font-size: 18px; color: var(--muted); }
+.pill { flex: 0 0 auto; background: var(--ink); color: var(--panel); border-radius: 4px; padding: 6px 12px; font-size: 15px; font-weight: 600; box-shadow: 0 3px 0 var(--press); }
+.pill .hide, .fold[open] > summary .show { display: none; }
+.fold[open] > summary .hide { display: inline; }
+.fold[open] > summary .pill { box-shadow: none; transform: translateY(3px); }
+.fold > .inner { padding-top: 8px; }
+.fold > .inner > section:first-child > h4 { margin-top: 4px; }
+
+.foot { margin-top: 22px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.foot .upd { font-size: 17px; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

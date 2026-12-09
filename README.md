@@ -9,11 +9,12 @@ A static site that shows the 100% IV (hundo) CP values for Pokémon GO raid boss
 - `npm test` runs the Vitest suite.
 - `npm run build` builds to `dist/`.
 - `npm run preview` serves the production build locally.
+- `node scripts/fetch-sprites.mjs` downloads the PokeAPI sprite for every boss in `public/fixtures/` and `public/data/` that `public/sprites/` lacks.
 
 ### URL parameters
 
 - `?fixture=<name>` loads `public/fixtures/<name>.json` instead of the default data in `public/data/bosses.json`.
-- `?now=<ISO timestamp>` pretends it is that moment, so you can check how the page looks at a different time.
+- `?now=YYYY-MM-DDTHH:MM` pretends it is that local time, so you can check how the page looks at a different time. The clock keeps running from there.
 
 ## Credits
 
