@@ -18,10 +18,37 @@ describe('BossesFileSchema', () => {
     expect(BossesFileSchema.safeParse(j).success).toBe(false);
   });
 
-  it('rejects unknown blockId', () => {
+  it('rejects a blockId from an event the boss is not in', () => {
     const j = raw('go-fest-2026-sunday');
-    j.bosses.find((b: { blockId: string | null }) => b.blockId).blockId = 'nope';
+    const block = { id: 'other-b1', name: null, start: '2026-07-13T10:00', end: '2026-07-13T11:00' };
+    j.events.push({ ...j.events[0], id: 'other', blocks: [block] });
+    const boss = j.bosses.find((b: { blockId: string | null }) => b.blockId);
+    boss.blockId = block.id;
     expect(BossesFileSchema.safeParse(j).success).toBe(false);
+    boss.eventIds.push('other');
+    expect(BossesFileSchema.safeParse(j).success).toBe(true);
+  });
+
+  // Each would parse to NaN or roll over to another day, and the render would throw or show the wrong time.
+  it.each(['2026-12-09T25:00Z', '2026-12-09T06:00+25:00', '2026-13-45T06:00Z', '2026-02-30T06:00Z', '2026-12-09T25:00'])(
+    'rejects the time %s',
+    (t) => {
+      const j = raw('normal-day');
+      j.events[0].end = t;
+      expect(BossesFileSchema.safeParse(j).success).toBe(false);
+    },
+  );
+
+  it('rejects an updatedAt that is not a real time', () => {
+    const j = raw('normal-day');
+    j.updatedAt = '2026-12-09T25:00Z';
+    expect(BossesFileSchema.safeParse(j).success).toBe(false);
+  });
+
+  it("accepts a local time in the player's DST gap rather than failing the whole file", () => {
+    const j = raw('normal-day');
+    j.events[0].end = '2026-03-08T02:30'; // New York skips 2:00 to 3:00 AM that day
+    expect(BossesFileSchema.safeParse(j).success).toBe(true);
   });
 
   it('rejects duplicate boss ids', () => {

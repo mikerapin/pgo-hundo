@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { parseWhen } from '../lib/time';
+import { isWhen, parseWhen } from '../lib/time';
 
-const when = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?$/);
+// YYYY-MM-DDTHH:MM[:SS], local unless it ends in Z or ±HH:MM, and a real moment (no 25:00, no Feb 30).
+const when = z.string().refine(isWhen, 'not a valid time');
 
 const Weather = z.enum(['sunny', 'rain', 'partly-cloudy', 'cloudy', 'windy', 'snow', 'fog']);
 const EventKind = z.enum([
