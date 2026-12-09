@@ -1,0 +1,224 @@
+import type { Boss, BossesFile, PgEvent } from '../data/schema';
+import { addLocalDays, fmtClock, fmtDay, fmtDayTime, fmtSpan, fmtWeekday, isLive, parseWhen, sameLocalDay } from './time';
+
+export type Section = { id: string; title: string; span: string | null; bosses: Boss[]; compact: boolean; blockId: string | null };
+export type FoldView = { id: string; what: string; when: string; sections: Section[]; open?: boolean };
+export type BlockTab = { id: string; label: string; time: string; state: 'past' | 'now' | 'future' };
+export type Banner =
+  | { kind: 'featured'; event: string; focus: string; until: string }
+  | { kind: 'event'; event: string; until: string }
+  | { kind: 'rotation'; at: string }
+  | { kind: 'none' };
+export type View = {
+  banner: Banner; tabs: { eventId: string; label: string; liveId: string | null; items: BlockTab[] } | null;
+  jump: { sectionId: string; label: string }[]; sections: Section[]; folds: FoldView[];
+  tomorrow: FoldView | null; comingUp: FoldView[]; stale: boolean; empty: boolean; updatedAt: Date;
+};
+
+type Draft = Omit<Section, 'id'>;
+type Main = Pick<View, 'banner' | 'tabs' | 'jump' | 'sections' | 'folds'>;
+
+const ORDER = [
+  '5-star raid', 'Elite raid', 'Mega raid', 'Super Mega raid', 'Primal raid', 'Shadow 5-star raid',
+  '3-star raid', 'Shadow 3-star raid', '1-star raid', 'Shadow 1-star raid',
+  'Gigantamax, 6-star', 'Dynamax, 5-star', 'Dynamax, 3-star', 'Dynamax, 2-star', 'Dynamax, 1-star',
+];
+const TIER_NAME: Record<string, string> = { mega: 'Mega', 'super-mega': 'Super Mega', primal: 'Primal', elite: 'Elite' };
+const STALE_MS = 48 * 3600_000;
+
+function title(b: Boss): string {
+  if (b.battle === 'max') return `${b.tier === 6 ? 'Gigantamax' : 'Dynamax'}, ${b.tier}-star`;
+  return `${b.shadow ? 'Shadow ' : ''}${TIER_NAME[b.tier] ?? `${b.tier}-star`} raid`;
+}
+
+// Titles outside ORDER (no such boss today) sort last rather than vanish.
+function rank(t: string): number {
+  const i = ORDER.indexOf(t);
+  return i < 0 ? ORDER.length : i;
+}
+const isCompact = (bosses: Boss[]) => bosses.length > 4;
+const draft = (title: string, span: string | null, bosses: Boss[], blockId: string | null = null): Draft =>
+  ({ title, span, bosses, compact: isCompact(bosses), blockId });
+
+// Normal order: one section per battle, tier, and shadow; bosses keep file order.
+function byTier(bosses: Boss[], span: string | null = null, blockId: string | null = null): Draft[] {
+  const groups = new Map<string, Boss[]>();
+  for (const b of bosses) {
+    const t = title(b);
+    const g = groups.get(t);
+    if (g) g.push(b);
+    else groups.set(t, [b]);
+  }
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b)).map(([t, bs]) => draft(t, span, bs, blockId));
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// A live block's section can share a title with an all-day one, so repeats get -2, -3.
+function withIds(container: string, drafts: Draft[]): Section[] {
+  const seen = new Map<string, number>();
+  return drafts.map((d) => {
+    const base = `${container}-${slug(d.title)}`;
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return { id: n > 1 ? `${base}-${n}` : base, ...d };
+  });
+}
+
+const spanOf = (w: { start: string; end: string }) => fmtSpan(parseWhen(w.start), parseWhen(w.end));
+const count = (n: number) => (n === 1 ? '1 boss' : `${n} bosses`);
+const total = (ss: Section[]) => ss.reduce((n, s) => n + s.bosses.length, 0);
+const joinNames = (bs: Boss[]) => bs.map((b) => b.name).join(' and ');
+const eventBosses = (data: BossesFile, e: PgEvent) => data.bosses.filter((b) => b.eventIds.includes(e.id));
+
+function jumpFor(sections: Section[]): View['jump'] {
+  const out: View['jump'] = [];
+  for (const s of sections) {
+    const label = s.title.startsWith('Shadow') ? 'Shadow' : s.title.replace(/ raid$|,.*$/, '');
+    if (!out.some((j) => j.label === label)) out.push({ sectionId: s.id, label });
+  }
+  return out;
+}
+
+function featuredMain(data: BossesFile, ev: PgEvent, live: Boss[], now: Date): Main {
+  const inEvent = live.filter((b) => b.eventIds.includes(ev.id));
+  const outside = live.filter((b) => !b.eventIds.includes(ev.id));
+  const block = ev.blocks.find((bl) => isLive(bl, now));
+  const blockBosses = block ? inEvent.filter((b) => b.blockId === block.id) : [];
+  const headline = inEvent.filter((b) => !b.blockId && (b.tier === 'super-mega' || b.battle === 'max'));
+  const sections = withIds('main', [
+    ...byTier(headline, 'all day'),
+    ...(block ? byTier(blockBosses, spanOf(block), block.id) : []),
+    ...byTier(inEvent.filter((b) => !b.blockId && !headline.includes(b)), 'all day'),
+  ]);
+
+  const hasRaids = eventBosses(data, ev).some((b) => b.battle === 'raid');
+  const fold = (id: string, what: string, bs: Boss[]): FoldView[] =>
+    bs.length ? [{ id, what, when: count(bs.length), sections: withIds(`fold-${id}`, byTier(bs)) }] : [];
+
+  const focus = !block
+    ? joinNames(sections[0]?.bosses ?? [])
+    : blockBosses.length <= 2 ? joinNames(blockBosses) : (block.name ?? joinNames(blockBosses));
+
+  const tabs = ev.blocks.length >= 2
+    ? {
+      eventId: ev.id,
+      label: `Schedule, ${fmtWeekday(parseWhen(ev.start), 'long')}`,
+      liveId: block?.id ?? null,
+      items: ev.blocks.map((bl): BlockTab => ({
+        id: bl.id,
+        label: bl.name ?? spanOf(bl),
+        time: spanOf(bl),
+        state: isLive(bl, now) ? 'now' : parseWhen(bl.end) <= now ? 'past' : 'future',
+      })),
+    }
+    : null;
+
+  return {
+    banner: { kind: 'featured', event: ev.name, focus, until: fmtClock(parseWhen((block ?? ev).end)) },
+    tabs,
+    jump: tabs ? jumpFor(sections) : [],
+    sections,
+    folds: [
+      ...fold('raids', hasRaids ? 'Other raids' : 'Raids', outside.filter((b) => b.battle === 'raid')),
+      ...fold('max', 'Max Battles', outside.filter((b) => b.battle === 'max')),
+    ],
+  };
+}
+
+function plainMain(data: BossesFile, live: Boss[], now: Date): Main {
+  const quiet = { tabs: null, jump: [], folds: [] };
+  const ev = data.events.find((e) => (e.kind === 'raid-hour' || e.kind === 'max-monday') && isLive(e, now));
+  if (ev) {
+    const inEvent = live.filter((b) => b.eventIds.includes(ev.id));
+    return {
+      ...quiet,
+      banner: { kind: 'event', event: ev.name, until: fmtClock(parseWhen(ev.end)) },
+      sections: withIds('main', [draft(ev.name, spanOf(ev), inEvent), ...byTier(live.filter((b) => !inEvent.includes(b)))]),
+    };
+  }
+  const ends = live.flatMap((b) => (b.end ? [parseWhen(b.end).getTime()] : []));
+  return {
+    ...quiet,
+    banner: ends.length ? { kind: 'rotation', at: fmtDayTime(new Date(Math.min(...ends))) } : { kind: 'none' },
+    sections: withIds('main', byTier(live)),
+  };
+}
+
+export function buildView(data: BossesFile, now: Date): View {
+  const live = data.bosses.filter((b) => isLive(b, now));
+  const updatedAt = parseWhen(data.updatedAt);
+  const featured = data.events.find((e) => e.featured && isLive(e, now));
+  const next = featured && data.events.find(
+    (e) => e.featured && e.name === featured.name && sameLocalDay(parseWhen(e.start), addLocalDays(now, 1)),
+  );
+  const horizon = addLocalDays(now, 14);
+
+  return {
+    ...(featured ? featuredMain(data, featured, live, now) : plainMain(data, live, now)),
+    tomorrow: next
+      ? {
+        id: 'tomorrow',
+        what: `${next.name}, ${fmtWeekday(parseWhen(next.start), 'long')}`,
+        when: `${fmtDay(parseWhen(next.start))}, ${spanOf(next)}`,
+        sections: withIds('tomorrow', byTier(eventBosses(data, next))),
+      }
+      : null,
+    comingUp: data.events
+      .filter((e) => e !== next && now < parseWhen(e.start) && parseWhen(e.start) <= horizon)
+      .sort((a, b) => parseWhen(a.start).getTime() - parseWhen(b.start).getTime())
+      .map((e) => {
+        const bs = eventBosses(data, e);
+        const start = parseWhen(e.start);
+        return {
+          id: e.id,
+          what: bs.length === 1 ? `${e.name}: ${bs[0].name}` : e.name,
+          when: `${fmtDay(start)}, ${fmtClock(start)} to ${fmtClock(parseWhen(e.end))}`,
+          sections: withIds(`soon-${e.id}`, byTier(bs)),
+        };
+      }),
+    stale: now.getTime() - updatedAt.getTime() > STALE_MS,
+    empty: live.length === 0,
+    updatedAt,
+  };
+}
+
+export function blockPreview(
+  data: BossesFile, eventId: string, blockId: string, now: Date,
+): { status: string | null; sections: Section[] } {
+  const block = data.events.find((e) => e.id === eventId)?.blocks.find((b) => b.id === blockId);
+  if (!block) return { status: null, sections: [] };
+  const start = parseWhen(block.start);
+  const end = parseWhen(block.end);
+  const status = now < start ? `Starts at ${fmtClock(start)}. Not live yet.`
+    : now >= end ? `Ended at ${fmtClock(end)}. No longer live.`
+      : null;
+  const bosses = data.bosses.filter((b) => b.blockId === blockId && b.eventIds.includes(eventId));
+  return { status, sections: withIds('preview', byTier(bosses, spanOf(block), blockId)) };
+}
+
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+export function filterView(view: View, query: string): View {
+  const q = plain(query.trim());
+  if (!q) return view;
+  const hit = (b: Boss) => plain(b.name).includes(q) || (b.catchName !== null && plain(b.catchName).includes(q));
+  const keep = (ss: Section[]): Section[] => ss.flatMap((s) => {
+    const bosses = s.bosses.filter(hit);
+    return bosses.length ? [{ ...s, bosses, compact: isCompact(bosses) }] : [];
+  });
+  const open = (f: FoldView): FoldView[] => {
+    const sections = keep(f.sections);
+    return sections.length ? [{ ...f, sections, open: true }] : [];
+  };
+  const sections = keep(view.sections);
+  return {
+    ...view,
+    sections,
+    jump: view.tabs ? jumpFor(sections) : [],
+    // A main fold's `when` is its boss count; a tomorrow or coming-up `when` is a date and stays.
+    folds: view.folds.flatMap(open).map((f) => ({ ...f, when: count(total(f.sections)) })),
+    tomorrow: view.tomorrow ? (open(view.tomorrow)[0] ?? null) : null,
+    comingUp: view.comingUp.flatMap(open),
+  };
+}
