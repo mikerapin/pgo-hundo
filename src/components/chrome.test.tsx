@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initialTheme, saveTheme } from '../lib/theme';
+import { loadFixture } from '../test/loadFixture';
 import type { FoldView } from '../lib/view';
 import { BlockTabs } from './BlockTabs';
 import { Fold } from './Fold';
@@ -64,6 +65,10 @@ describe('NowBox', () => {
     expect(t({ kind: 'rotation', at: 'Tue Dec 15, 10:00 PM' })).toBe('Raids change Tue Dec 15, 10:00 PM');
     expect(t({ kind: 'none' })).toBe('');
   });
+  it('says when a featured event has no bosses yet', () => {
+    const { container } = render(<NowBox banner={{ kind: 'event', event: 'Max Battle Day', until: '5:00 PM', tba: true }} />);
+    expect(container.textContent).toBe('Max Battle Day: bosses not announced yet. Ends at 5:00 PM.');
+  });
 });
 
 describe('Fold', () => {
@@ -84,6 +89,15 @@ describe('Fold', () => {
     rerender(<Fold fold={fold} />);
     rerender(<Fold fold={closed} />);
     expect(d.open).toBe(true);
+  });
+  it('says the bosses aren’t announced when an event fold has none, and only then', () => {
+    const empty = render(<Fold fold={closed} />).container.querySelector('.inner')!;
+    expect(empty.textContent).toBe('Bosses not announced yet.');
+    const boss = loadFixture('normal-day').bosses[0];
+    const section = { id: 's', title: '5-star raid', span: null, bosses: [boss], compact: false, blockId: null };
+    const full = render(<Fold fold={{ ...closed, sections: [section] }} />).container.querySelector('.inner')!;
+    expect(full.textContent).not.toContain('announced');
+    expect(full.textContent).toContain(boss.name);
   });
   it('stays closed after the user closes it and the page rerenders', () => {
     const { container, rerender } = render(<Fold fold={fold} />);

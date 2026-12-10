@@ -22,9 +22,10 @@ export function Fold({ fold }: { fold: FoldView }) {
         </span>
       </summary>
       <div class="inner">
-        {fold.sections.map((s) => (
-          <SectionView key={s.id} section={s} />
-        ))}
+        {/* Only an event's fold can be empty: the main folds exist only with bosses, and search drops empty ones. */}
+        {fold.sections.length
+          ? fold.sections.map((s) => <SectionView key={s.id} section={s} />)
+          : <p class="note">Bosses not announced yet.</p>}
       </div>
     </details>
   );

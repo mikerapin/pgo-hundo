@@ -87,6 +87,15 @@ describe('buildView: normal day', () => {
       .toEqual(['Max Monday: Dynamax Eevee', 'Raid Hour: Ho-Oh']);
   });
 
+  it('gives a window that spans days both of its dates', () => {
+    const d = loadFixture('normal-day');
+    d.events.push({ id: 'lugia', name: 'Lugia in 5-star Raid Battles', kind: 'other', start: '2026-12-16T06:00', end: '2026-12-22T22:00', featured: false, blocks: [] });
+    const v = buildView(d, at(2026, 12, 10, 12, 30));
+    expect(v.comingUp.map((f) => f.when)).toEqual([
+      'Mon Dec 14, 6:00 AM to 9:00 PM', 'Wed Dec 16, 6:00 AM to Tue Dec 22, 10:00 PM', 'Wed Dec 16, 6:00 PM to 7:00 PM',
+    ]);
+  });
+
   it('looks 14 days ahead, inclusive', () => {
     const soon = (d: Date) => buildView(data, d).comingUp.map((f) => f.when);
     const dec16 = 'Wed Dec 16, 6:00 PM to 7:00 PM';
@@ -300,6 +309,24 @@ describe('buildView: featured days with the rotation folded', () => {
     const max: Boss = { ...falinks, id: 'max:1:TEST', battle: 'max', tier: 1, max: 'dynamax', name: 'Dynamax Test', eventIds: [] };
     expect(folds(buildView({ ...data, bosses: [...data.bosses, max] }, now)))
       .toEqual([{ what: 'Other raids', when: '5 bosses' }, { what: 'Max Battles', when: '1 boss' }]);
+  });
+});
+
+describe('buildView: a featured event with no bosses yet', () => {
+  const d = loadFixture('max-battle-day');
+  const tbd = { ...d, bosses: d.bosses.filter((b) => !b.eventIds.length) };
+
+  it('keeps the regular raids in front and names the event only in the banner', () => {
+    const v = buildView(tbd, at(2026, 12, 12, 14, 40));
+    expect(v.banner).toEqual({ kind: 'event', event: 'Max Battle Day', until: '5:00 PM', tba: true });
+    expect(titles(v.sections)).toEqual(ROTATION);
+    expect([v.folds, v.blockFolds, v.tabs, v.jump, v.tomorrow, v.empty]).toEqual([[], [], null, [], null, false]);
+  });
+
+  it('lists it in coming up with no sections', () => {
+    expect(buildView(tbd, at(2026, 12, 11, 12)).comingUp).toEqual([
+      { id: 'max-battle-day-2026-12-12', what: 'Max Battle Day', when: 'Sat Dec 12, 2:00 PM to 5:00 PM', sections: [] },
+    ]);
   });
 });
 

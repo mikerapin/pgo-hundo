@@ -6,7 +6,8 @@ export type FoldView = { id: string; what: string; when: string; sections: Secti
 export type BlockTab = { id: string; label: string; time: string; state: 'past' | 'now' | 'future' };
 export type Banner =
   | { kind: 'featured'; event: string; focus: string; until: string }
-  | { kind: 'event'; event: string; until: string }
+  // tba: a featured event that has no bosses yet.
+  | { kind: 'event'; event: string; until: string; tba?: true }
   | { kind: 'rotation'; at: string }
   | { kind: 'none' };
 export type View = {
@@ -175,14 +176,20 @@ function plainMain(data: BossesFile, live: Boss[], now: Date): Main {
 export function buildView(data: BossesFile, now: Date): View {
   const live = data.bosses.filter((b) => isLive(b, now));
   const updatedAt = parseWhen(data.updatedAt);
-  const featured = data.events.find((e) => e.featured && isLive(e, now));
+  const liveFeatured = data.events.filter((e) => e.featured && isLive(e, now));
+  // A featured event with no bosses yet would empty the main column and fold the raids away, so the page stays
+  // normal and only the banner names the event.
+  const featured = liveFeatured.find((e) => data.bosses.some((b) => b.eventIds.includes(e.id)));
+  const tba = featured ? null : liveFeatured[0];
+  const main = featured ? featuredMain(data, featured, live, now) : plainMain(data, live, now);
+  if (tba) main.banner = { kind: 'event', event: tba.name, until: fmtClock(parseWhen(tba.end)), tba: true };
   const next = featured && data.events.find(
     (e) => e.featured && e.name === featured.name && sameLocalDay(parseWhen(e.start), addLocalDays(now, 1)),
   );
   const horizon = addLocalDays(now, 14);
 
   return {
-    ...(featured ? featuredMain(data, featured, live, now) : plainMain(data, live, now)),
+    ...main,
     tomorrow: next
       ? {
         id: 'tomorrow',
@@ -197,10 +204,11 @@ export function buildView(data: BossesFile, now: Date): View {
       .map((e) => {
         const bs = eventBosses(data, e);
         const start = parseWhen(e.start);
+        const end = parseWhen(e.end);
         return {
           id: e.id,
           what: bs.length === 1 ? `${e.name}: ${bs[0].name}` : e.name,
-          when: `${fmtDay(start)}, ${fmtClock(start)} to ${fmtClock(parseWhen(e.end))}`,
+          when: sameLocalDay(start, end) ? `${fmtDay(start)}, ${fmtClock(start)} to ${fmtClock(end)}` : `${fmtDayTime(start)} to ${fmtDayTime(end)}`,
           sections: withIds(`soon-${e.id}`, dayDrafts(data, e)),
         };
       }),

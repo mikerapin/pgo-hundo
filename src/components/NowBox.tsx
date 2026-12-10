@@ -10,11 +10,17 @@ export function NowBox({ banner }: { banner: Banner }) {
           {banner.focus} until <b class="digits">{banner.until}</b>
         </>
       )}
-      {banner.kind === 'event' && (
-        <>
-          {banner.event} ends at <b class="digits">{banner.until}</b>
-        </>
-      )}
+      {banner.kind === 'event' && (banner.tba
+        ? (
+          <>
+            {banner.event}: bosses not announced yet. Ends at <b class="digits">{banner.until}</b>.
+          </>
+        )
+        : (
+          <>
+            {banner.event} ends at <b class="digits">{banner.until}</b>
+          </>
+        ))}
       {banner.kind === 'rotation' && (
         <>
           Raids change <b class="digits">{banner.at}</b>
