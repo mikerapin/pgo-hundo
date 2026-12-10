@@ -7,7 +7,7 @@ import { buildBoard } from './board.ts';
 import { MIN_RECORDS, runChecks, validSource } from './checks.ts';
 import type { SourceName } from './checks.ts';
 import { OverridesSchema, aliasesFrom, applyOverrides } from './overrides.ts';
-import { buildPokedex, crossCheck, spriteProblems } from './pokedex.ts';
+import { buildPokedex, crossCheck, pokedexIssue, spriteProblems, validPokedex } from './pokedex.ts';
 import type { PokedexEntry } from './pokedex.ts';
 import type { Problem } from './problems.ts';
 
@@ -22,7 +22,7 @@ export class OverridesInvalid extends Error {
 
 export class NoPokedex extends Error {
 	constructor() {
-		super("Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing. The site keeps its last data.");
+		super("Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable. The site keeps its last data.");
 		this.name = 'NoPokedex';
 	}
 }
@@ -41,10 +41,11 @@ const DAY = 864e5;
 // Problems that come from building the board; they carry over when ScrapedDuck is down.
 const BOARD_PROBLEMS = ['name:', 'tier:', 'record:', 'override:'];
 
-const attempt = <T>(f: () => T): T | null => {
+const attempt = <T>(label: string, f: () => T): T | null => {
 	try {
 		return f();
-	} catch {
+	} catch (e) {
+		console.warn(`${label} failed: ${e instanceof Error ? e.message : String(e)}`);
 		return null;
 	}
 };
@@ -54,7 +55,8 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	scrapedDuckCommit: string | null;
 	pgaLastModified: string | null;
 	overridesRaw: unknown;
-	prev: { board: BossesFile | null; pokedex: Dex | null; problems: Problem[] };
+	// pokedex is data/pokemon.json as read, so it's checked here like a fresh build.
+	prev: { board: BossesFile | null; pokedex: unknown; problems: Problem[] };
 	now: Date;
 	min?: Partial<Record<SourceName, number>>;
 }): { board: BossesFile; pokedex: Dex; problems: Problem[]; alert: string | null; write: boolean } {
@@ -69,11 +71,16 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 		pokeapi: ok('pokeapi'),
 	};
 
-	let dex = prev.pokedex;
+	const savedIssue = prev.pokedex === null ? null : pokedexIssue(prev.pokedex);
+	if (savedIssue) console.warn(`data/pokemon.json is unusable (${savedIssue}); ignoring it.`);
+	let dex = validPokedex(prev.pokedex) ? prev.pokedex : null;
 	if (fresh['pokemon-go-api'] && fresh.pokeapi) {
-		// validSource counts records only, so a record with a renamed field throws here: both files count as unusable.
-		const built = attempt(() => buildPokedex(fetched['pokemon-go-api'].body, fetched.pokeapi.body));
-		if (built) dex = built;
+		// validSource counts records only, so a renamed field shows up here, as a throw or as an entry that fails
+		// pokedexIssue. Either way both files count as unusable and the saved Pokédex stays in use.
+		const built = attempt('Building the Pokédex', () => buildPokedex(fetched['pokemon-go-api'].body, fetched.pokeapi.body));
+		const issue = built && pokedexIssue(built);
+		if (issue) console.warn(`The new Pokédex is unusable (${issue}); keeping data/pokemon.json.`);
+		if (built && !issue) dex = built;
 		else fresh['pokemon-go-api'] = fresh.pokeapi = false;
 	}
 	if (!dex) throw new NoPokedex();
@@ -96,7 +103,7 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 
 	const lastModified: Record<string, string | null> = { scrapedduck: scrapedDuckCommit, 'pokemon-go-api': pgaLastModified };
 	const keys = [...new Set(bosses.flatMap((b) => [b.form, b.catchForm]))];
-	const stats = fresh.pvpoke ? attempt(() => crossCheck(dex, fetched.pvpoke.body, keys)) : null;
+	const stats = fresh.pvpoke ? attempt('Checking stats against PvPoke', () => crossCheck(dex, fetched.pvpoke.body, keys)) : null;
 	if (!stats) fresh.pvpoke = false;
 	const checked = runChecks({
 		board: {

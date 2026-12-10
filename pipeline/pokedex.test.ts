@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildPokedex, crossCheck, isPokedex, spriteProblems } from './pokedex.ts';
+import { buildPokedex, crossCheck, pokedexIssue, spriteProblems, validPokedex } from './pokedex.ts';
 
 const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
 const pga = load('pokedex.json');
@@ -40,6 +40,35 @@ describe('buildPokedex', () => {
 		expect(e.sprite).toBe(10211);
 		expect(e.ownStats).toEqual(dex.INTELEON.ownStats);
 		expect(dex.PIKACHU_GIGANTAMAX).toBeUndefined();
+	});
+
+	it('catches a Gigantamax boss as the base species, with its stats and types', () => {
+		const e = dex.INTELEON_GIGANTAMAX;
+		expect([e.species, e.dex]).toEqual(['INTELEON', 818]);
+		expect(e.catchStats).toEqual({ atk: 262, def: 142, sta: 172 });
+		expect(e.catchTypes).toEqual(['Water']);
+		expect(e.types).toEqual(['Water']);
+	});
+
+	it('gives a Primal its own stats and the base species catch stats and types', () => {
+		const e = dex.KYOGRE_PRIMAL;
+		expect([e.name, e.species, e.dex, e.sprite, e.pokeapiMatched]).toEqual(['Primal Kyogre', 'KYOGRE', 382, 10077, true]);
+		expect(e.ownStats).toEqual({ atk: 353, def: 268, sta: 218 });
+		expect(e.catchStats).toEqual({ atk: 270, def: 228, sta: 205 });
+		expect(e.catchTypes).toEqual(['Water']);
+	});
+
+	it('keeps Mega X and Mega Y apart, each caught as the base species', () => {
+		const [x, y] = [dex.CHARIZARD_MEGA_X, dex.CHARIZARD_MEGA_Y];
+		expect([x.name, x.sprite, y.name, y.sprite]).toEqual(['Mega Charizard X', 10034, 'Mega Charizard Y', 10035]);
+		expect(x.ownStats).toEqual({ atk: 273, def: 213, sta: 186 });
+		expect(y.ownStats).toEqual({ atk: 319, def: 212, sta: 186 });
+		expect(x.types).toEqual(['Fire', 'Dragon']);
+		expect(y.types).toEqual(['Fire', 'Flying']);
+		for (const e of [x, y]) {
+			expect(e.catchStats).toEqual({ atk: 223, def: 173, sta: 186 });
+			expect(e.catchTypes).toEqual(['Fire', 'Flying']);
+		}
 	});
 
 	it('rewrites parenthetical forme names', () => {
@@ -106,12 +135,24 @@ describe('spriteProblems', () => {
 	});
 });
 
-describe('isPokedex', () => {
+describe('validPokedex', () => {
+	const copy = () => JSON.parse(JSON.stringify(dex));
 	it('accepts a built Pokédex, also after a JSON round trip', () => {
-		expect(isPokedex(dex)).toBe(true);
-		expect(isPokedex(JSON.parse(JSON.stringify(dex)))).toBe(true);
+		expect(validPokedex(dex)).toBe(true);
+		expect(validPokedex(copy())).toBe(true);
 	});
 	it('rejects empty, wrong-shape, and stat-less ones', () => {
-		for (const bad of [null, [], {}, 'x', { A: null }, { A: { ownStats: { atk: '1' } } }, { ...dex, X: {} }]) expect(isPokedex(bad)).toBe(false);
+		for (const bad of [null, [], {}, 'x', { A: null }, { A: { ownStats: { atk: '1' } } }, { ...dex, X: {} }]) expect(validPokedex(bad)).toBe(false);
+	});
+	it('names the first entry with a missing stat, a NaN sprite, or no name', () => {
+		const statless = copy();
+		delete statless.SLOWBRO_MEGA.catchStats.sta;
+		expect(pokedexIssue(statless)).toBe('SLOWBRO_MEGA has no numeric stats');
+		const nan = copy();
+		nan.DIALGA.sprite = Number.NaN;
+		expect(pokedexIssue(nan)).toBe('DIALGA has no sprite number');
+		for (const sprite of [0, 1.5, '6']) expect(validPokedex({ ...dex, CHARIZARD: { ...dex.CHARIZARD, sprite } })).toBe(false);
+		expect(pokedexIssue({ ...dex, CHARIZARD: { ...dex.CHARIZARD, name: undefined } })).toBe('CHARIZARD has no name');
+		expect(pokedexIssue(null)).toBe('no entries');
 	});
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { BoardInvalid, NoPokedex, OverridesInvalid, run } from './run.ts';
 import type { SourceName } from './checks.ts';
@@ -40,6 +40,12 @@ const ids = (ps: { id: string }[]) => ps.map((p) => p.id).sort();
 const undated = (b: BossesFile) => b.bosses.filter((x) => x.end === null).map((x) => [x.id, x.start]);
 
 const first = run(inputs());
+const warned = () => vi.mocked(console.warn).mock.calls.map((c) => c[0]);
+
+beforeEach(() => {
+	vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
 
 describe('run', () => {
 	it('builds a valid board from the snapshots with no previous data', () => {
@@ -118,6 +124,48 @@ describe('run', () => {
 			expect(r.pokedex).toBe(first.pokedex);
 			expect(ids(r.problems)).toContain('source:pokemon-go-api');
 		}
+	});
+
+	it('keeps publishing from the saved Pokédex when a pokemon-go-api record renames its stat keys', () => {
+		const pga = json(snap['pokemon-go-api']) as { id: string; stats: Record<string, number> }[];
+		const slowbro = pga.find((r) => r.id === 'SLOWBRO')!;
+		slowbro.stats = { baseStamina: slowbro.stats.stamina, baseAttack: slowbro.stats.attack, baseDefense: slowbro.stats.defense };
+		const r = run(inputs({ prev: { board: null, pokedex: json(first.pokedex), problems: [] } }, { 'pokemon-go-api': pga }));
+		expect(r.write).toBe(true);
+		expect(r.board.bosses).toEqual(first.board.bosses);
+		expect(r.pokedex).toEqual(first.pokedex);
+		expect(ids(r.problems)).toEqual(expect.arrayContaining(['source:pokemon-go-api', 'source:pokeapi']));
+		expect(warned()).toContain('The new Pokédex is unusable (SLOWBRO has no numeric stats); keeping data/pokemon.json.');
+		expect(() => run(inputs({}, { 'pokemon-go-api': pga }))).toThrow(NoPokedex);
+	});
+
+	it('keeps publishing from the saved Pokédex when a board boss gets a NaN sprite', () => {
+		const list = json(snap.pokeapi) as { results: { name: string; url: string }[] };
+		list.results.find((x) => x.name === 'slowbro-mega')!.url = 'https://pokeapi.co/api/v2/pokemon/mega/';
+		const r = run(inputs({ prev: { board: null, pokedex: json(first.pokedex), problems: [] } }, { pokeapi: list }));
+		expect(r.board.bosses).toEqual(first.board.bosses);
+		expect(ids(r.problems)).toEqual(expect.arrayContaining(['source:pokemon-go-api', 'source:pokeapi']));
+		expect(warned()).toContain('The new Pokédex is unusable (SLOWBRO_MEGA has no sprite number); keeping data/pokemon.json.');
+	});
+
+	it('ignores an unusable saved Pokédex, and throws NoPokedex when the new one is unusable too', () => {
+		const saved = json(first.pokedex);
+		Object.assign(saved.DIALGA, { ownStats: { attack: 1 } });
+		const r = run(inputs({ prev: { board: null, pokedex: saved, problems: [] } }));
+		expect(r.pokedex).toEqual(first.pokedex);
+		expect(warned()).toEqual(['data/pokemon.json is unusable (DIALGA has no numeric stats); ignoring it.']);
+		expect(() => run(inputs({ prev: { board: null, pokedex: saved, problems: [] } }, { 'pokemon-go-api': [] }))).toThrow(
+			"Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable. The site keeps its last data.",
+		);
+	});
+
+	it('says why a build step it skipped failed', () => {
+		run(inputs({ prev: { board: null, pokedex: first.pokedex, problems: [] } }, { 'pokemon-go-api': Array.from({ length: 11 }, () => ({ id: 'X' })) }));
+		expect(warned()).toEqual([expect.stringMatching(/^Building the Pokédex failed: \S/)]);
+		vi.mocked(console.warn).mockClear();
+		const r = run(inputs({}, { pvpoke: { pokemon: Array(11).fill(null) } }));
+		expect(warned()).toEqual([expect.stringMatching(/^Checking stats against PvPoke failed: \S/)]);
+		expect(ids(r.problems)).toContain('source:pvpoke');
 	});
 
 	it('carries stats problems for board forms while PvPoke is down, and drops board problems that rebuilt', () => {

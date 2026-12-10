@@ -8,7 +8,6 @@ import { BossesFileSchema } from '../src/data/schema.ts';
 import { deliver, sendTelegram } from './alerts.ts';
 import type { SourceName } from './checks.ts';
 import { getJson } from './http.ts';
-import { isPokedex } from './pokedex.ts';
 import type { Problem } from './problems.ts';
 import { BoardInvalid, NoPokedex, OverridesInvalid, run } from './run.ts';
 
@@ -73,7 +72,6 @@ const fetched = Object.fromEntries(names.map((n, i) => [n, { ok: results[i].ok, 
 const prevBoard = BossesFileSchema.safeParse(readJson(BOARD));
 if (!prevBoard.success) console.warn("public/data/bosses.json is missing or doesn't match the schema; building without it.");
 const savedDex = readJson(DEX);
-if (savedDex !== null && !isPokedex(savedDex)) console.warn('data/pokemon.json has no usable entries; ignoring it.');
 const prevProblemsRaw = readJson(PROBLEMS);
 const prevProblems = Array.isArray(prevProblemsRaw) ? (prevProblemsRaw as Problem[]) : [];
 
@@ -89,7 +87,7 @@ try {
 		scrapedDuckCommit: commit,
 		pgaLastModified: results[names.indexOf('pokemon-go-api')].lastModified,
 		overridesRaw,
-		prev: { board: prevBoard.success ? prevBoard.data : null, pokedex: isPokedex(savedDex) ? savedDex : null, problems: prevProblems },
+		prev: { board: prevBoard.success ? prevBoard.data : null, pokedex: savedDex, problems: prevProblems },
 		now: new Date(),
 	});
 	if (out.write) {

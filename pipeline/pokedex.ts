@@ -125,7 +125,22 @@ export function spriteProblems(dex: Record<string, PokedexEntry>, keys: string[]
 		.map((k) => ({ id: `sprite:${k}`, message: `No sprite found for ${dex[k].name}; showing the base form.` }));
 }
 
-/** A saved Pokédex is usable when it has entries and every entry has numeric stats. */
-export const isPokedex = (x: unknown): x is Record<string, PokedexEntry> =>
-	typeof x === 'object' && x !== null && !Array.isArray(x) && Object.keys(x).length > 0
-	&& Object.values(x as Record<string, { ownStats?: { atk?: unknown } } | null>).every((e) => typeof e?.ownStats?.atk === 'number');
+type Loose = { name?: unknown; ownStats?: Stats; catchStats?: Stats; sprite?: unknown } | null;
+// Stats from untrusted JSON: any field may be missing or not a number.
+const finite = (s: Stats | undefined) => !!s && [s.atk, s.def, s.sta].every(Number.isFinite);
+
+/**
+ * Why a Pokédex (built or saved) can't be used, or null when it can: it needs entries, and every entry needs a name,
+ * finite stats, and a positive whole-number sprite. A renamed field upstream would otherwise publish NaN CPs.
+ */
+export function pokedexIssue(x: unknown): string | null {
+	if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.keys(x).length) return 'no entries';
+	for (const [key, e] of Object.entries(x as Record<string, Loose>)) {
+		if (typeof e?.name !== 'string') return `${key} has no name`;
+		if (!finite(e.ownStats) || !finite(e.catchStats)) return `${key} has no numeric stats`;
+		if (!Number.isInteger(e.sprite) || Number(e.sprite) <= 0) return `${key} has no sprite number`;
+	}
+	return null;
+}
+
+export const validPokedex = (x: unknown): x is Record<string, PokedexEntry> => pokedexIssue(x) === null;
