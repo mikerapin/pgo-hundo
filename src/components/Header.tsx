@@ -6,6 +6,7 @@ export function Header({ now, theme, onToggle }: { now: Date; theme: Theme; onTo
   return (
     <header class="top">
       <img src={logo} alt="PGo Hundo" />
+      <p class="tagline">See the current hundos!</p>
       <div class="right">
         <span class="clock digits">
           {fmtWeekday(now, 'short')} {fmtClock(now)}

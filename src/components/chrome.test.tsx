@@ -48,6 +48,7 @@ describe('Header', () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(<Header now={wed} theme="light" onToggle={onToggle} />);
     expect(container.textContent).toContain('Wed 6:12 PM');
+    expect(screen.getByText('See the current hundos!')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '☾ Dark' }));
     expect(onToggle).toHaveBeenCalledTimes(1);
     rerender(<Header now={wed} theme="dark" onToggle={onToggle} />);
