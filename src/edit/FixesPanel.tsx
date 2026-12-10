@@ -13,7 +13,7 @@ export function FixesPanel({ entries, pending, problems, nameOf, open, onToggle,
   if (!entries.length) return null;
   return (
     <EditFold what={`Your fixes (${entries.length})`} when="" open={open} onToggle={onToggle}>
-      {entries.map((e, i) => {
+      <div class="box">{entries.map((e, i) => {
         const p = e.action === 'alias' ? undefined : problems.find((x) => problemNames(x, e.action, e.boss));
         const label = describe(e, nameOf);
         return (
@@ -27,7 +27,7 @@ export function FixesPanel({ entries, pending, problems, nameOf, open, onToggle,
             )}
           </div>
         );
-      })}
+      })}</div>
     </EditFold>
   );
 }

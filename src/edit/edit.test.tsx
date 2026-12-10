@@ -41,7 +41,9 @@ const unlock = (token = TOKEN) => {
   fireEvent.input(screen.getByLabelText('GitHub token'), { target: { value: token } });
   fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
 };
-const ready = () => screen.findByText(/bosses on the board/);
+// The board's own Add button: it renders only once the board does.
+const ready = () => screen.findByRole('button', { name: '+ Add a boss' });
+const boardShown = () => screen.queryByRole('button', { name: '+ Add a boss' });
 
 describe('route', () => {
   it('sends /edit and /edit/ to the edit page', () => {
@@ -62,7 +64,7 @@ describe('EditApp', () => {
       'href',
       'https://github.com/mikerapin/pgo-hundo#edit-page',
     );
-    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(boardShown()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -74,8 +76,23 @@ describe('EditApp', () => {
     unlock('github_pat_WRONG');
     expect(await screen.findByText("GitHub didn't accept this token.")).toBeInTheDocument();
     expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
-    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(boardShown()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+    // A rejected token isn't left in the field for the next paste to land on.
+    expect(screen.getByLabelText('GitHub token')).toHaveValue('');
+  });
+
+  it('keeps a typed token in the field after a network failure', async () => {
+    let fail = true;
+    mount(fake({}, async () => {
+      if (fail) throw new GitHubError('network', "Couldn't reach GitHub.");
+    }));
+    unlock();
+    expect(await screen.findByText("Couldn't reach GitHub.")).toBeInTheDocument();
+    expect(screen.getByLabelText('GitHub token')).toHaveValue(TOKEN);
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+    expect(await ready()).toBeInTheDocument();
   });
 
   it('reaches Ready with a good token and shows no board text before verify finishes', async () => {
@@ -85,7 +102,7 @@ describe('EditApp', () => {
     unlock();
     expect(make).toHaveBeenCalledWith(TOKEN);
     expect(await screen.findByText('Checking your token…')).toBeInTheDocument();
-    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(boardShown()).toBeNull();
     release();
     expect(await ready()).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View site' })).toHaveAttribute('href', '/');
@@ -101,6 +118,14 @@ describe('EditApp', () => {
     expect(await screen.findByText('Your saved token no longer works. Paste a new one.')).toBeInTheDocument();
     expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
     expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+  });
+
+  it('sends a token GitHub stops accepting after the check back to the gate, and forgets it', async () => {
+    rememberToken(TOKEN, NOW);
+    mount(fake({ 'data/overrides.json': new GitHubError('auth', "GitHub didn't accept this token.") }));
+    expect(await screen.findByText('Your saved token no longer works. Paste a new one.')).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(screen.getByLabelText('GitHub token')).toHaveValue('');
   });
 
   it('keeps a saved token on a network failure and offers Try again', async () => {
@@ -125,7 +150,7 @@ describe('EditApp', () => {
     expect(s.close).toHaveBeenCalled();
     expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
     expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
-    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(boardShown()).toBeNull();
   });
 
   it('shows the unreadable-overrides copy with a link to the file', async () => {
@@ -133,7 +158,7 @@ describe('EditApp', () => {
     unlock();
     expect(await screen.findByText(/data\/overrides\.json can't be read here \(.+\)\. Fix it on GitHub at a computer; this page can't edit a file it can't read\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /overrides\.json on GitHub/ })).toHaveAttribute('href', OVERRIDES_URL);
-    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(boardShown()).toBeNull();
   });
 
   it('treats overrides that are not JSON as unreadable too', async () => {
@@ -174,6 +199,8 @@ describe('?boss= links', () => {
   it('opens the editor for a known boss, and Cancel closes it', async () => {
     await visit('raid:5:SHADOW_DIALGA:2026-12-02T06:00');
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    // Used once: a reload or a later load doesn't reopen it.
+    expect(location.search).toBe('');
     expect(screen.getByLabelText('Pokémon')).toHaveValue('Shadow Dialga');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();

@@ -49,7 +49,7 @@ export function EditFold({ what, when: w, open, onToggle, children }: {
   what: string; when: string; open?: boolean; onToggle?: (open: boolean) => void; children: ComponentChildren;
 }) {
   return (
-    <details class="box fold" open={open} onToggle={onToggle && ((e) => onToggle((e.currentTarget as HTMLDetailsElement).open))}>
+    <details class="fold" open={open} onToggle={onToggle && ((e) => onToggle((e.currentTarget as HTMLDetailsElement).open))}>
       <summary>
         <span class="what">{what}<span class="when digits">{w}</span></span>
         <span class="pill"><span class="show">Show</span><span class="hide">Hide</span></span>

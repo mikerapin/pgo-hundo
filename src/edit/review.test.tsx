@@ -5,7 +5,7 @@ import { EditApp } from './EditApp';
 import { FixesPanel } from './FixesPanel';
 import { Review } from './Review';
 import { formatOverrides, type Change } from './changes';
-import { GitHubError, type Session } from './github';
+import { GitHubError, githubSession, type Session } from './github';
 import { TOKEN_KEY, rememberToken } from './token';
 
 const TOKEN = 'github_pat_SECRET123';
@@ -35,11 +35,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const mount = (s: Session, session?: () => Session) => {
+const mount = (s: Session, session?: (t: string) => Session) => {
   rememberToken(TOKEN, NOW);
   return render(<EditApp session={session ?? (() => s)} now={() => NOW} />);
 };
-const ready = () => screen.findByText(/bosses on the board/);
+// The board's own Add button: it renders only once the board does.
+const ready = () => screen.findByRole('button', { name: '+ Add a boss' });
+const boardShown = () => screen.queryByRole('button', { name: '+ Add a boss' });
+const FINE_GRAINED = 'Use a fine-grained token made for pgo-hundo only. It starts with github_pat_.';
 const openFixes = async () => {
   await ready();
   fireEvent.click(screen.getByText(/Your fixes/));
@@ -64,7 +67,10 @@ describe('Review', () => {
     fireEvent.click(save);
     fireEvent.click(save);
     expect(onSave).toHaveBeenCalledTimes(1);
+    // A change can't be undone while it's being saved.
+    for (const undo of screen.getAllByRole('button', { name: 'Undo' })) expect(undo).toBeDisabled();
     await act(async () => release());
+    expect(screen.getAllByRole('button', { name: 'Undo' })[0]).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Save 2 changes' })).toBeEnabled();
   });
 });
@@ -75,6 +81,11 @@ describe('Your fixes', () => {
     render(<FixesPanel entries={[ENTRY]} pending={[del]} {...props} />);
     expect(screen.getByText('Deleted when you save')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+  });
+  it('draws one box around the fold summary, not a second box around the whole fold', () => {
+    render(<FixesPanel entries={[ENTRY]} pending={[]} {...props} />);
+    expect(document.querySelector('details.fold')).not.toHaveClass('box');
+    expect(document.querySelector('details.fold .box .fix')).not.toBeNull();
   });
   it('still shows Delete when the pending delete has its keys in another order', () => {
     const reordered = { until: ENTRY.until, boss: ENTRY.boss, action: ENTRY.action };
@@ -121,10 +132,40 @@ describe('saving from the edit page', () => {
     expect(await screen.findByText('Saved. The site updates after the next deploy, usually within a few minutes.')).toBeInTheDocument();
     expect(f.s.writeOverrides).toHaveBeenCalledWith('[]\n', 'sha1', expect.stringContaining('Delete: '));
     expect(screen.queryByText(/not saved/)).toBeNull();
-    expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();
+    // Storage follows the list in an effect, which can land a tick after the notice.
+    await waitFor(() => expect(sessionStorage.getItem(PENDING_KEY)).toBeNull());
     await waitFor(() => expect(f.s.read.mock.calls.length).toBeGreaterThan(reads + 1));
-    await ready();
-    expect(screen.queryByText(/Your fixes/)).toBeNull();
+    await waitFor(() => expect(screen.queryByText(/Your fixes/)).toBeNull());
+  });
+
+  it('keeps the board on screen while it refreshes after a save, then shows the new data', async () => {
+    const f = fake();
+    mount(f.s);
+    await queueDelete();
+    let open = () => {};
+    const held = new Promise<void>((r) => (open = r));
+    f.s.writeOverrides.mockImplementationOnce(async (t: string) => {
+      f.set(t);
+      const read = f.s.read.getMockImplementation()!;
+      f.s.read.mockImplementation(async (path: string) => { await held; return read(path); });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
+    expect(boardShown()).toBeInTheDocument();
+    expect(screen.queryByText('Loading the board…')).toBeNull();
+    expect(screen.getByText(/Your fixes/)).toBeInTheDocument();
+    await act(async () => open());
+    await waitFor(() => expect(screen.queryByText(/Your fixes/)).toBeNull());
+    expect(boardShown()).toBeInTheDocument();
+  });
+
+  it('Dismiss clears the saved notice', async () => {
+    mount(fake().s);
+    await queueDelete();
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText(/^Saved\./)).toBeNull();
   });
 
   it('says nothing to save when the file already has the changes', async () => {
@@ -192,6 +233,57 @@ describe('saving from the edit page', () => {
     expect(fresh.s.writeOverrides).toHaveBeenCalledTimes(1);
   });
 
+  it('refuses a pasted token that is not fine-grained, says why, and stores nothing', async () => {
+    const f = fake();
+    const make = vi.fn((t: string) => githubSession(t)).mockReturnValueOnce(f.s);
+    mount(f.s, make);
+    await queueDelete();
+    f.s.writeOverrides.mockRejectedValueOnce(new GitHubError('auth', "GitHub didn't accept this token."));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText('Your token stopped working. Paste a new one to finish saving.')).toBeInTheDocument();
+    fireEvent.input(screen.getByLabelText('GitHub token'), { target: { value: 'ghp_CLASSIC' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save with this token' }));
+    expect(await screen.findByText(FINE_GRAINED)).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).not.toContain('ghp_');
+    expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).startsWith('https://api.github.com'))).toBe(false);
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+    expect(screen.getByText('1 change not saved')).toBeInTheDocument();
+    // The refused token doesn't take over the Pokédex reads either.
+    fireEvent.click(screen.getByRole('button', { name: '+ Add a boss' }));
+    await screen.findByRole('dialog');
+    await act(async () => {});
+    expect(screen.queryByText(/Couldn't load the Pokémon list/)).toBeNull();
+  });
+
+  it('Sign out during a save stays signed out when the save finishes, and the next save still runs', async () => {
+    const entry2 = { action: 'remove' as const, boss: 'ZZTWO', until: '2099-01-01T00:00' };
+    const f = fake(formatOverrides([ENTRY, entry2]));
+    mount(f.s);
+    await openFixes();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    let release = () => {};
+    f.s.writeOverrides.mockImplementationOnce((t: string) => new Promise<void>((r) => { release = () => { f.set(t); r(); }; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    await waitFor(() => expect(f.s.writeOverrides).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    const reads = f.s.read.mock.calls.length;
+    await act(async () => {
+      release();
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+    expect(boardShown()).toBeNull();
+    expect(f.s.read.mock.calls.length).toBe(reads);
+    // Signing back in, Save isn't stuck behind the abandoned one.
+    rememberToken(TOKEN, NOW);
+    fireEvent.input(screen.getByLabelText('GitHub token'), { target: { value: TOKEN } });
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+    await openFixes();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
+  });
+
   it('keeps a Delete queued while a save is in flight', async () => {
     const entry2 = { action: 'remove' as const, boss: 'ZZTWO', until: '2099-01-01T00:00' };
     const f = fake(formatOverrides([ENTRY, entry2]));
@@ -206,7 +298,7 @@ describe('saving from the edit page', () => {
     await act(async () => release());
     expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
     expect(await screen.findByText('1 change not saved')).toBeInTheDocument();
-    expect(JSON.parse(sessionStorage.getItem(PENDING_KEY)!)).toHaveLength(1);
+    await waitFor(() => expect(JSON.parse(sessionStorage.getItem(PENDING_KEY)!)).toHaveLength(1));
   });
 
   it('keeps the saved copy and adds a refresh line when the reload fails, never "Nothing was saved."', async () => {
@@ -217,7 +309,8 @@ describe('saving from the edit page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
     expect(await screen.findByText(/^Saved\..*Couldn't refresh the board; reload the page to see your changes\./)).toBeInTheDocument();
     expect(screen.queryByText(/Nothing was saved/)).toBeNull();
-    expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();
+    await waitFor(() => expect(sessionStorage.getItem(PENDING_KEY)).toBeNull());
+    expect(boardShown()).toBeInTheDocument();
   });
 
   it('renders with a corrupt stored list', async () => {

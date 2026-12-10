@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 
-export function Gate({ error, onUnlock }: { error: string | null; onUnlock: (token: string) => void }) {
-  const [token, setToken] = useState('');
+export function Gate({ error, initial = '', onUnlock }: { error: string | null; initial?: string; onUnlock: (token: string) => void }) {
+  const [token, setToken] = useState(initial);
   return (
     <main class="box gate">
       <h1>Edit PGo Hundo</h1>

@@ -30,7 +30,7 @@ export function Review({ pending, onUndo, onSave }: Props) {
           {pending.map((c, i) => (
             <li key={i}>
               <span>{c.label}</span>
-              <button type="button" class="toggle" onClick={() => onUndo(i)}>Undo</button>
+              <button type="button" class="toggle" disabled={running} onClick={() => onUndo(i)}>Undo</button>
             </li>
           ))}
         </ul>

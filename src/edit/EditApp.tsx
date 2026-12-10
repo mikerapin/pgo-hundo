@@ -18,6 +18,7 @@ import { MatchName } from './MatchName';
 
 const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
 const LOAD_FAILED = "Couldn't load raid data. Check your connection, then reload the page.";
+const TOKEN_GONE = 'Your saved token no longer works. Paste a new one.';
 
 type State =
   | { at: 'gate'; error: string | null }
@@ -44,45 +45,61 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const [matching, setMatching] = useState<string | null>(null);
   const [loader, setLoader] = useState<DexLoader | null>(null);
   const live = useRef<Session | null>(null);
+  // The gate's token after a network failure, so the field isn't empty on the retry. Memory only.
+  const typed = useRef('');
 
   async function start(t: string, saved: boolean) {
     live.current?.close();
     const s = (live.current = session(t));
+    typed.current = '';
     setLoader(() => dexLoader(s));
     setState({ at: 'checking' });
     try {
       await s.verify();
     } catch (e) {
+      if (live.current !== s) return;
       const err = e instanceof GitHubError ? e : null;
       if (err?.kind === 'auth' || err?.kind === 'forbidden') {
         if (saved) forgetToken();
-        setState({ at: 'gate', error: saved ? 'Your saved token no longer works. Paste a new one.' : err.message });
+        setState({ at: 'gate', error: saved ? TOKEN_GONE : err.message });
       } else if (saved) {
         setState({ at: 'retry', message: err?.message ?? LOAD_FAILED, again: () => void start(t, true) });
       } else {
+        typed.current = t;
         setState({ at: 'gate', error: err?.message ?? LOAD_FAILED });
       }
       return;
     }
-    await load(s);
+    if (live.current === s) await load(s);
   }
 
-  // Resolves true when the board is ready.
-  async function load(s: Session): Promise<boolean> {
+  async function load(s: Session) {
     setState({ at: 'loading' });
     try {
       const data = await loadEditData(s);
+      if (live.current !== s) return;
       setState({ at: 'ready', data });
-      // ?boss=<id> opens that boss's editor.
-      const id = new URLSearchParams(location.search).get('boss');
+      // ?boss=<id> opens that boss's editor, once: dropping it keeps a reload or Try again from reopening it.
+      const q = new URLSearchParams(location.search);
+      const id = q.get('boss');
       const found = id === null ? undefined : data.board.bosses.find((b) => b.id === id);
       setMissing(id !== null && !found);
       if (found) setEditing(found);
-      return true;
+      if (id !== null) {
+        q.delete('boss');
+        const rest = q.toString();
+        history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+      }
     } catch (e) {
+      if (live.current !== s) return;
       if (e instanceof OverridesUnreadable) setState({ at: 'unreadable', issue: e.message });
-      else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
-      return false;
+      else if (e instanceof GitHubError && (e.kind === 'auth' || e.kind === 'forbidden')) {
+        // The token passed the check, then stopped working: the gate is the only way forward.
+        s.close();
+        live.current = null;
+        forgetToken();
+        setState({ at: 'gate', error: TOKEN_GONE });
+      } else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
     }
   }
 
@@ -96,6 +113,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const signOut = () => {
     live.current?.close();
     live.current = null;
+    typed.current = '';
     forgetToken();
     setPending([]);
     clearPending();
@@ -117,42 +135,57 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     else clearPending();
   }, [pending]);
 
-  async function save(s: Session | null = live.current) {
+  // `pasted`: the token was just typed into the save bar, so a refusal says why instead of "stopped working".
+  async function save(s: Session | null = live.current, pasted = false) {
     if (!s || saving.current) return;
     saving.current = true;
-    setNotice(null);
-    const sent = pending;
-    let done: 'saved' | 'unchanged';
     try {
-      done = await saveChanges(s, sent, now());
-    } catch (e) {
-      if (!(e instanceof GitHubError)) console.error(e);
-      const err = e instanceof GitHubError ? e : null;
-      const msg = err?.message ?? 'Something went wrong.';
-      if (err?.kind === 'auth') setNotice({ text: 'Your token stopped working. Paste a new one to finish saving.', token: true });
-      else if (err?.kind === 'conflict') setNotice({ text: 'data/overrides.json keeps changing on GitHub. Reload this page; your changes are kept.' });
-      else if (err?.kind === 'network' && err.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
-      else setNotice({ text: `${msg} Nothing was saved.`, again: true });
+      setNotice(null);
+      const sent = pending;
+      let done: 'saved' | 'unchanged';
+      try {
+        done = await saveChanges(s, sent, now());
+      } catch (e) {
+        if (!(e instanceof GitHubError)) console.error(e);
+        // Signed out (or a new token) meanwhile: this save's result no longer belongs on screen.
+        if (live.current !== s) return;
+        const err = e instanceof GitHubError ? e : null;
+        const msg = err?.message ?? 'Something went wrong.';
+        if (err?.kind === 'auth') setNotice({ text: pasted ? msg : 'Your token stopped working. Paste a new one to finish saving.', token: true });
+        else if (err?.kind === 'conflict') setNotice({ text: 'data/overrides.json keeps changing on GitHub. Reload this page; your changes are kept.' });
+        else if (err?.kind === 'network' && err.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
+        else setNotice({ text: `${msg} Nothing was saved.`, again: true });
+        return;
+      }
+      if (live.current !== s) return;
+      // A pasted token proved itself, so the Pokédex reads go through it from now on.
+      if (pasted) setLoader(() => dexLoader(s));
+      // Only what was saved leaves the list; a change queued meanwhile stays.
+      setPending((p) => p.filter((c) => !sent.some((x) => canon(x) === canon(c))));
+      const text = done === 'saved' ? 'Saved. The site updates after the next deploy, usually within a few minutes.' : 'Nothing to save; the file already has these changes.';
+      setNotice({ text });
+      // Refreshed in place: the board stays up, and its scroll position with it, until the new data arrives.
+      let data: EditData | null = null;
+      try {
+        data = await loadEditData(s);
+      } catch {
+        // Shown below: the save landed, only the refresh didn't.
+      }
+      if (live.current !== s) return;
+      if (data) setState({ at: 'ready', data });
+      else setNotice({ text: `${text} Couldn't refresh the board; reload the page to see your changes.` });
+    } finally {
       saving.current = false;
-      return;
     }
-    // Only what was saved leaves the list; a change queued meanwhile stays.
-    setPending((p) => p.filter((c) => !sent.some((x) => canon(x) === canon(c))));
-    const text = done === 'saved' ? 'Saved. The site updates after the next deploy, usually within a few minutes.' : 'Nothing to save; the file already has these changes.';
-    setNotice({ text });
-    const ok = await load(s);
-    if (!ok) setNotice({ text: `${text} Couldn't refresh the board; reload the page to see your changes.` });
-    saving.current = false;
   }
 
   const retoken = () => {
     const t = newToken.trim();
     if (!t) return;
     live.current?.close();
-    const s = (live.current = session(t));
-    setLoader(() => dexLoader(s));
+    live.current = session(t);
     setNewToken('');
-    void save(s);
+    void save(live.current, true);
   };
 
   const addChange = (c: Change | null) => {
@@ -160,7 +193,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     setAdding(null);
     setMatching(null);
   };
-  if (at === 'gate') return <div class="app"><Gate error={state.error} onUnlock={(t) => void start(t, false)} /></div>;
+  if (at === 'gate') return <div class="app"><Gate error={state.error} initial={typed.current} onUnlock={(t) => void start(t, false)} /></div>;
 
   return (
     <div class="app">
@@ -218,7 +251,6 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       {at === 'ready' && adding && (
         <AddBoss prefill={adding.prefill} events={state.data.board.events} picker={picker} keyOf={keyOf} onDone={addChange} />
       )}
-      {(at === 'ready' || at === 'retry') && (pending.length > 0 || notice) && <div class="savebar-gap" />}
       {(at === 'ready' || at === 'retry') && (pending.length > 0 || notice) && (
         <div class="savebar">
           {notice && (
@@ -234,7 +266,10 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
                   <button type="submit" class="gate-go">Save with this token</button>
                 </form>
               )}
-              {notice.again && <button type="button" class="toggle" onClick={() => void save()}>Try again</button>}
+              <div class="actions">
+                {notice.again && <button type="button" class="toggle" onClick={() => void save()}>Try again</button>}
+                <button type="button" class="toggle" onClick={() => setNotice(null)}>Dismiss</button>
+              </div>
             </div>
           )}
           {pending.length > 0 && (

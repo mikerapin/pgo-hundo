@@ -69,7 +69,6 @@ export function EditBoard({ data, now, pending, keyOf, onEdit, onAdd, onMatch, o
 
   return (
     <main>
-      <p class="note">{board.bosses.length} bosses on the board</p>
       <ProblemsPanel
         problems={problems} board={board} bosses={board.bosses.filter((b) => !ended(b))}
         onEdit={onEdit} onAdd={onAdd} onMatch={onMatch} onShowFixes={() => setFixesOpen(true)}
