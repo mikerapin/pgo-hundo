@@ -91,13 +91,13 @@ describe('deliver', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(save).not.toHaveBeenCalled();
 	});
-	it('skips the save when the send fails, prints a GitHub error, and sets alert_failed', async () => {
+	it('on a failed send, saves the new problems as unsent, prints a GitHub error, and sets alert_failed', async () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
 		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 		const save = vi.fn();
 		const out = outputFile();
 		await expect(deliver([], [p('a')], 0, save, { ...env, GITHUB_OUTPUT: out })).resolves.toBeUndefined();
-		expect(save).not.toHaveBeenCalled();
+		expect(save).toHaveBeenCalledWith([{ ...p('a'), unsent: true }]);
 		expect(log.mock.calls.map((c) => c[0])).toEqual([`msg a\n${LINK}`, '::error::Telegram alert failed: HTTP 500']);
 		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\n');
 	});
@@ -107,7 +107,7 @@ describe('deliver', () => {
 		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 		const save = vi.fn();
 		await deliver([], [p('a')], 0, save, env);
-		expect(save).not.toHaveBeenCalled();
+		expect(save).toHaveBeenCalledWith([{ ...p('a'), unsent: true }]);
 		expect(log).toHaveBeenLastCalledWith('::error::Telegram alert failed: The operation was aborted due to timeout');
 	});
 	it('in CI, counts missing secrets as a failed send', async () => {
@@ -120,12 +120,35 @@ describe('deliver', () => {
 			await deliver([], [p('a')], 0, save, { ...secrets, CI: 'true', GITHUB_OUTPUT: out });
 		}
 		expect(fetch).not.toHaveBeenCalled();
-		expect(save).not.toHaveBeenCalled();
+		expect(save).toHaveBeenLastCalledWith([{ ...p('a'), unsent: true }]);
 		expect(log).toHaveBeenLastCalledWith('::error::Telegram secrets are missing; alerts are not being sent.');
 		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\nalert_failed=true\n');
 		// With nothing to send, there's nothing to fail.
 		await deliver([p('a')], [p('a')], 0, save, { CI: 'true', GITHUB_OUTPUT: out });
 		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\nalert_failed=true\n');
+	});
+	it('keeps a raid drop and its baseline through a failed send, then sends it on the next run', async () => {
+		const drop = { id: 'drop:raids', message: 'Live raid bosses fell from 12 to 2.', baseline: 12 };
+		const kept = p('k');
+		const gone = p('g');
+		vi.spyOn(console, 'log').mockImplementation(() => {});
+		const fetch = vi.fn().mockResolvedValueOnce({ ok: false, status: 500 }).mockResolvedValue({ ok: true, status: 200 });
+		vi.stubGlobal('fetch', fetch);
+		let saved: Problem[] = [];
+		const save = (ps: Problem[]) => (saved = ps);
+
+		await deliver([kept, gone], [kept, drop], 0, save, env);
+		expect(saved).toEqual([kept, gone, { ...drop, unsent: true }]);
+
+		// The next run still sees the drop (checks.ts reads its baseline from here) and sends it, with the fix it missed.
+		await deliver(saved, [kept, drop], 0, save, env);
+		const text = JSON.parse(fetch.mock.calls[1][1].body).text;
+		expect(text).toContain(drop.message);
+		expect(text).toContain(`Fixed: ${gone.message}`);
+		expect(saved).toEqual([kept, drop]);
+	});
+	it('says nothing about an unsent problem that went away', () => {
+		expect(diffProblems([{ ...p('a'), unsent: true }], [])).toEqual({ opened: [], resolved: [] });
 	});
 	it('opens a sprites problem when downloads failed, and resolves it once they work', async () => {
 		const log = vi.spyOn(console, 'log').mockImplementation(() => {});

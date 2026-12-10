@@ -4,10 +4,12 @@ import type { Problem } from './problems.ts';
 const LINK = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
 const LIMIT = 4000;
 
+/** A problem saved as unsent never went out: it opens again, and its going away isn't news. */
 export function diffProblems(prev: Problem[], next: Problem[]): { opened: Problem[]; resolved: Problem[] } {
-	const had = new Set(prev.map((p) => p.id));
+	const sent = prev.filter((p) => !p.unsent);
+	const had = new Set(sent.map((p) => p.id));
 	const has = new Set(next.map((p) => p.id));
-	return { opened: next.filter((p) => !had.has(p.id)), resolved: prev.filter((p) => !has.has(p.id)) };
+	return { opened: next.filter((p) => !had.has(p.id)), resolved: sent.filter((p) => !has.has(p.id)) };
 }
 
 export function formatAlert(opened: Problem[], resolved: Problem[]): string | null {
@@ -47,7 +49,8 @@ export async function sendTelegram(text: string, env: Record<string, string | un
 /**
  * Sends the alert for the change from `prev` to `next`, plus a `sprites` problem when downloads failed, then saves
  * the problems. A failed send prints the text and a GitHub error, sets the step output alert_failed=true (so the job
- * ends red), and skips the save, so the next run sends the alert again.
+ * ends red), and saves the earlier problems plus the new ones marked unsent, so the next run sends the alert again
+ * and a new problem's state (the drop:raids baseline) survives.
  */
 export async function deliver(
 	prev: Problem[],
@@ -68,10 +71,13 @@ export async function deliver(
 			console.log(text);
 			console.log(e instanceof NoSecrets ? `::error::${e.message}` : `::error::Telegram alert failed: ${e instanceof Error ? e.message : e}`);
 			if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, 'alert_failed=true\n');
+			save([...prev.filter((p) => !opened.some((o) => o.id === p.id)), ...opened.map((p) => ({ ...p, unsent: true as const }))]);
 			return;
 		}
 	}
-	if (JSON.stringify(problems) !== JSON.stringify(prev)) save(problems);
+	// Problems carried over from an earlier run can still be marked unsent; they went out with this alert.
+	const saved = problems.map(({ unsent: _, ...p }) => p);
+	if (JSON.stringify(saved) !== JSON.stringify(prev)) save(saved);
 }
 
 /**
