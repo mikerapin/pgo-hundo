@@ -52,6 +52,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check and test
         run: npm run check && npm test
+      - name: Build
+        run: npm run build
       - name: Commit data
         run: |
           if [ -n "$(git status --porcelain -- public/data data public/sprites)" ]; then
@@ -64,8 +66,6 @@ jobs:
               git push origin main
             }
           fi
-      - name: Build
-        run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

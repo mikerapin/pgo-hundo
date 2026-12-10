@@ -28,13 +28,13 @@ A scheduled GitHub Actions job runs it on a regular cadence. Entries the sources
 
 ### The workflow
 
-`.github/workflows/update-and-deploy.yml` runs `npm run update-data`, checks and tests, commits any changed data as `github-actions[bot]`, builds, and deploys to GitHub Pages. It runs:
+`.github/workflows/update-and-deploy.yml` runs `npm run update-data`, checks and tests, builds, commits any changed data as `github-actions[bot]`, and deploys to GitHub Pages. It runs:
 
 - Every 6 hours, at minute 17 (UTC).
 - On every push to `main` except the bot's own data commits. A push that changes `data/overrides.json` runs it.
 - By hand: open the **Actions** tab, pick **Update data and deploy**, and choose **Run workflow**.
 
-If `update-data` fails, the job stops before the build and the live site keeps its last deploy. GitHub emails you about the failed run.
+If `update-data` fails, the job stops before the build, the commit, and the deploy, and the live site keeps its last deploy. GitHub emails you about the failed run.
 
 ### Telegram notifications
 
