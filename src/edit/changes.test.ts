@@ -93,6 +93,10 @@ describe('entriesFor', () => {
     const old: Overrides[number] = { action: 'remove', boss: 'LATIAS', until: '2026-12-09T05:00' };
     expect(entriesFor([byForm, old], boss('raid:5:LATIAS:2026-12-09T06:00'), hoOhKey)).toEqual([byForm]);
   });
+  it('finds a bare-form edit that changes the form, by the boss new form', () => {
+    const e: Overrides[number] = { action: 'edit', boss: 'LATIAS', set: { form: 'LATIOS' }, until: '2026-12-16T22:00' };
+    expect(entriesFor([e], boss('raid:5:LATIOS:2026-12-09T06:00'), hoOhKey)).toEqual([e]);
+  });
   it('does not return a Shadow Ho-Oh add for plain Ho-Oh', () => {
     const ho = { ...boss('raid:5:HO_OH:2026-12-16T06:00'), source: 'override' as const, start: '2026-12-19T10:00', end: '2026-12-19T17:00' };
     expect(entriesFor([add()], ho, hoOhKey)).toEqual([]);
@@ -144,9 +148,10 @@ describe('commitMessage', () => {
     const labels = ['Edit Mega Gengar: shiny on, until Wed Dec 16, 10:00 PM', 'Remove Latias until Wed Dec 16, 10:00 PM'];
     const msg = commitMessage(labels.map((label) => ({ kind: 'remove', bossId: 'x', until: 'y', label }) as Change));
     const [subject, , ...body] = msg.trimEnd().split('\n');
+    expect(subject).toBe('edit: Edit Mega Gengar: shiny on, until Wed Dec 16, 10:00 PM; Remove Latias…'.slice(0, 71) + '…');
     expect(subject).toHaveLength(72);
     expect(subject.endsWith('…')).toBe(true);
     expect(body).toEqual(labels.map((l) => `- ${l}`));
-    expect(commitMessage([{ kind: 'remove', bossId: 'x', until: 'y', label: 'Short' }]).split('\n')[0]).toBe('Short');
+    expect(commitMessage([{ kind: 'remove', bossId: 'x', until: 'y', label: 'Short' }]).split('\n')[0]).toBe('edit: Short');
   });
 });

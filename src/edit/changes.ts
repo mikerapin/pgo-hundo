@@ -64,7 +64,9 @@ export function entriesFor(entries: Overrides, boss: Boss, keyOf: (name: string)
         && ms(e.start) <= ms(boss.start) && ms(boss.end) <= ms(e.end);
     }
     const overlaps = ms(boss.start) < ms(e.until) && (e.start ? ms(e.start) : -Infinity) < ms(boss.end);
-    const names = e.boss.includes(':') ? boss.id === e.boss || (e.action === 'edit' && idAfterEdit(e.boss, e.set) === boss.id) : boss.form === e.boss;
+    const names = e.boss.includes(':')
+      ? boss.id === e.boss || (e.action === 'edit' && idAfterEdit(e.boss, e.set) === boss.id)
+      : boss.form === e.boss || (e.action === 'edit' && e.set.form === boss.form);
     return overlaps && names;
   });
 }
@@ -115,7 +117,7 @@ export const formatOverrides = (entries: Overrides): string =>
   entries.length ? `[\n${entries.map((e) => `  ${JSON.stringify(e)}`).join(',\n')}\n]\n` : '[]\n';
 
 export function commitMessage(changes: Change[]): string {
-  const subject = changes.map((c) => c.label).join('; ');
+  const subject = `edit: ${changes.map((c) => c.label).join('; ')}`;
   const head = subject.length > 72 ? `${subject.slice(0, 71)}…` : subject;
   return `${head}\n\n${changes.map((c) => `- ${c.label}`).join('\n')}\n`;
 }
