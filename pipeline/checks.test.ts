@@ -106,7 +106,10 @@ describe('runChecks', () => {
 			runChecks({ ...base, board: { ...base.board, events: [event('mbd', 'max-battle-day', start, end)] } });
 		const r = run('2026-12-20T10:00', '2026-12-20T17:00');
 		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses listed yet, so the site shows "Full details not announced yet."\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert.' }]);
-		expect(run('2026-12-09T10:00', '2026-12-09T17:00').map((x) => x.id)).toEqual(['tba:mbd', 'tba-live:mbd']);
+		// Found after it started: only the reminder, not a promise of one. Already flagged before it started: both stay open.
+		expect(run('2026-12-09T10:00', '2026-12-09T17:00').map((x) => x.id)).toEqual(['tba-live:mbd']);
+		const flagged = runChecks({ ...base, prevProblems: [{ id: 'tba:mbd', message: 'm' }], board: { ...base.board, events: [event('mbd', 'max-battle-day', '2026-12-09T10:00', '2026-12-09T17:00')] } });
+		expect(flagged.map((x) => x.id)).toEqual(['tba:mbd', 'tba-live:mbd']);
 		expect(r.map((x) => x.id)).toEqual(['tba:mbd']);
 		expect(run('2026-12-24T10:00', '2026-12-24T17:00')).toEqual([]);
 		expect(run('2026-12-01T10:00', '2026-12-01T17:00')).toEqual([]);

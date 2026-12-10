@@ -66,12 +66,14 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 	}
 
 	const withBosses = new Set(board.bosses.flatMap((b) => b.eventIds));
+	const wasOpen = new Set(prevProblems.map((p) => p.id));
 	const featured = board.events.filter((e) => isFeatured(e.kind));
 	for (const e of featured) {
 		const start = parseWhen(e.start).getTime();
 		if (withBosses.has(e.id) || parseWhen(e.end).getTime() <= t || start > t + 14 * DAY) continue;
 		const shows = 'so the site shows "Full details not announced yet."';
-		open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses listed yet, ${shows}\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert.`);
+		// An event first seen after it started gets only the reminder; one already flagged stays open until it has bosses.
+		if (start > t || wasOpen.has(`tba:${e.id}`)) open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses listed yet, ${shows}\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert.`);
 		// The reminder for an event that has started and still lists no bosses.
 		if (start <= t) open(`tba-live:${e.id}`, `${e.name} has started with no bosses listed, ${shows}\nFix at a computer: add the bosses in data/overrides.json.`);
 	}

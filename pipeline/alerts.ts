@@ -14,8 +14,8 @@ export function diffProblems(prev: Problem[], next: Problem[]): { opened: Proble
 }
 
 export function formatAlert(opened: Problem[], resolved: Problem[]): string | null {
-	// A message's first line says what happened and its second what happens next or what to do, so a fix repeats only the first.
-	const lines = [...opened.map((p) => p.message), ...resolved.map((p) => `Fixed: ${p.message.split('\n')[0]}`)];
+	// A message's first line says what happened and its second what happens next or what to do, so a cleared one (fixed, or no longer true) repeats only the first.
+	const lines = [...opened.map((p) => p.message), ...resolved.map((p) => `Cleared: ${p.message.split('\n')[0]}`)];
 	if (!lines.length) return null;
 	const tail = `\n\n${LINK}`;
 	let n = lines.length;

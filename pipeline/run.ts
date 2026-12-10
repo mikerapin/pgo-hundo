@@ -28,7 +28,7 @@ export class NoPokedex extends Error {
 
 export class BoardInvalid extends Error {
 	constructor(issue: string) {
-		super(`The new board failed validation (${issue}), so nothing new was published.\nFix at a computer: the Update data step's log says which boss failed.`);
+		super(`The new board failed validation, so nothing new was published: ${issue}.\nFix at a computer: check that boss's override in data/overrides.json.`);
 		this.name = 'BoardInvalid';
 	}
 }
@@ -147,6 +147,12 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	const board: BossesFile = { updatedAt: write || !p ? stamp : p.updatedAt, sources, bosses, events };
 	// The site parses the whole file, so one bad boss (an override typo, a renamed stat field) would break every page.
 	const valid = BossesFileSchema.safeParse(board);
-	if (!valid.success) throw new BoardInvalid(issueText(valid.error.issues[0]));
+	if (!valid.success) {
+		// Name the boss, since a path like bosses.37.end means nothing without the board in hand.
+		const issue = valid.error.issues[0];
+		const [where, i] = issue.path;
+		const boss = where === 'bosses' && typeof i === 'number' ? board.bosses[i] : undefined;
+		throw new BoardInvalid(boss ? `${boss.name} (${boss.id}): ${issue.message}` : issueText(issue));
+	}
 	return { board, pokedex: dex, problems, write };
 }

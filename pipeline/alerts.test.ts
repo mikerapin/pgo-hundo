@@ -26,11 +26,11 @@ describe('diffProblems', () => {
 describe('formatAlert', () => {
 	it('returns null when nothing changed', () => expect(formatAlert([], [])).toBeNull());
 	it('lists opened, then fixed, then the link', () => {
-		expect(formatAlert([p('a')], [p('b')])).toBe(`msg a\n\nFixed: msg b\n\n${LINK}`);
+		expect(formatAlert([p('a')], [p('b')])).toBe(`msg a\n\nCleared: msg b\n\n${LINK}`);
 	});
 	it('prints only the first line of a resolved problem, both lines of an opened one, and a blank line between problems', () => {
 		const two = (id: string) => p(id, `first ${id}\nsecond ${id}`);
-		expect(formatAlert([two('a'), p('c')], [two('b')])).toBe(`first a\nsecond a\n\nmsg c\n\nFixed: first b\n\n${LINK}`);
+		expect(formatAlert([two('a'), p('c')], [two('b')])).toBe(`first a\nsecond a\n\nmsg c\n\nCleared: first b\n\n${LINK}`);
 		expect(formatAlert([], [two('b')])).not.toContain('second b');
 	});
 	it('stays under 4,000 characters with 500 problems and says how many it dropped', () => {
@@ -149,7 +149,7 @@ describe('deliver', () => {
 		await deliver(saved, [kept, drop], 0, save, env);
 		const text = JSON.parse(fetch.mock.calls[1][1].body).text;
 		expect(text).toContain(drop.message);
-		expect(text).toContain(`Fixed: ${gone.message}`);
+		expect(text).toContain(`Cleared: ${gone.message}`);
 		expect(saved).toEqual([kept, drop]);
 	});
 	it('says nothing about an unsent problem that went away', () => {
@@ -163,7 +163,7 @@ describe('deliver', () => {
 		expect(log).toHaveBeenLastCalledWith(`${sprites.message}\n\n${LINK}`);
 		await deliver([p('a'), sprites], [p('a')], 0, save, {});
 		expect(save).toHaveBeenLastCalledWith([p('a')]);
-		expect(log).toHaveBeenLastCalledWith(`Fixed: Couldn't download 2 sprite(s), so those bosses show no picture.\n\n${LINK}`);
+		expect(log).toHaveBeenLastCalledWith(`Cleared: Couldn't download 2 sprite(s), so those bosses show no picture.\n\n${LINK}`);
 		log.mockRestore();
 	});
 });
@@ -185,7 +185,7 @@ describe('withFatal', () => {
 		expect(sent(fetch)).toEqual([`${err.message}\n\n${LINK}`]);
 		expect(saved).toEqual([p('a'), { id: 'fatal:OverridesInvalid', message: err.message }]);
 		await deliver(saved, [p('a')], 0, save, env);
-		expect(sent(fetch)[1]).toBe(`Fixed: ${err.message.split("\n")[0]}\n\n${LINK}`);
+		expect(sent(fetch)[1]).toBe(`Cleared: ${err.message.split("\n")[0]}\n\n${LINK}`);
 	});
 
 	it('replaces an earlier fatal error with a new one', () => {
