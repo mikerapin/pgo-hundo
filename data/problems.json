@@ -1,6 +1,6 @@
 [
   {
     "id": "tba:clone-special-raid-day-2026",
-    "message": "Clone Special Raid Day on Sat Dec 19 has no bosses yet. Add them in data/overrides.json."
+    "message": "Clone Special Raid Day on Sat Dec 19 has no bosses listed yet, so the site shows \"Full details not announced yet.\"\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert."
   }
 ]
