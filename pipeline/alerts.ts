@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs';
 import type { Problem } from './problems.ts';
 
 // Each alert ends with the live site, to check what players see.
-const LINK = 'https://mikerapin.github.io/pgo-hundo/';
+const LINK = 'https://hundo.confusing.space/';
 const LIMIT = 4000;
 
 /** A problem saved as unsent never went out: it opens again, and its going away isn't news. */

@@ -1,10 +1,10 @@
 # PGo Hundo
 
-A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up.
+A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up. It lives at https://hundo.confusing.space/; the old address, https://mikerapin.github.io/pgo-hundo/, redirects there.
 
 ## Development
 
-- `npm run dev` starts a dev server at http://localhost:5173/pgo-hundo/.
+- `npm run dev` starts a dev server at http://localhost:5173/.
 - `npm run check` type-checks with `tsc --noEmit`.
 - `npm test` runs the Vitest suite.
 - `npm run build` builds to `dist/`.

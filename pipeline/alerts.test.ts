@@ -7,7 +7,7 @@ import type { Problem } from './problems.ts';
 import { NoPokedex, OverridesInvalid } from './run.ts';
 
 const p = (id: string, message = `msg ${id}`) => ({ id, message });
-const LINK = 'https://mikerapin.github.io/pgo-hundo/';
+const LINK = 'https://hundo.confusing.space/';
 afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();

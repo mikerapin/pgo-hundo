@@ -106,7 +106,7 @@ describe('run', () => {
 		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
-			"Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then.\n\nhttps://mikerapin.github.io/pgo-hundo/",
+			"Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then.\n\nhttps://hundo.confusing.space/",
 		);
 		expect(r.write).toBe(false);
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
