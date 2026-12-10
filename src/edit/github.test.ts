@@ -145,26 +145,37 @@ describe('errors', () => {
     expect([e.kind, e.sent, e.message]).toEqual(['network', true, "Couldn't hear back from GitHub, so it may or may not have saved."]);
   });
 
-  it('times out a hung read after 20 seconds', async () => {
-    fetchMock.mockImplementation((_u, init) => new Promise((_res, rej) => {
-      init.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
-    }));
-    const p = fail(read());
+  const hang = () => fetchMock.mockImplementation((_u, init) => new Promise((_res, rej) => {
+    init.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
+  }));
+  const NOREACH = "Couldn't reach GitHub. Check your connection, then try again.";
+  const NOHEAR = "Couldn't hear back from GitHub, so it may or may not have saved.";
+
+  it.each([
+    ['read', read, false, NOREACH],
+    ['write', write, true, NOHEAR],
+  ] as const)('times out a hung %s at exactly 20 seconds', async (_n, call, sent, copy) => {
+    hang();
+    let settled = false;
+    const p = fail(call()).finally(() => { settled = true; });
     await vi.advanceTimersByTimeAsync(19_999);
-    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(settled).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     const e = await p;
-    expect([e.kind, e.sent]).toEqual(['network', false]);
+    expect([e.kind, e.sent, e.message]).toEqual(['network', sent, copy]);
   });
 
-  it('times out a hung write as sent', async () => {
-    fetchMock.mockImplementation((_u, init) => new Promise((_res, rej) => {
-      init.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
-    }));
-    const p = fail(write());
-    await vi.advanceTimersByTimeAsync(20_000);
+  it.each([
+    ['read', read, false, NOREACH],
+  ] as const)('times out a stalled %s body at exactly 20 seconds', async (_n, call, sent, copy) => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: () => new Promise(() => {}) });
+    let settled = false;
+    const p = fail(call()).finally(() => { settled = true; });
+    await vi.advanceTimersByTimeAsync(19_999);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
     const e = await p;
-    expect([e.kind, e.sent]).toEqual(['network', true]);
+    expect([e.kind, e.sent, e.message]).toEqual(['network', sent, copy]);
   });
 
   it('never puts the token in a message or a console call', async () => {
@@ -204,6 +215,14 @@ describe('remembering the token', () => {
     fetchMock.mockResolvedValue(reply(500));
     await fail(s.read('data/overrides.json'));
     expect(stored().savedAt).toBe(T0.getTime());
+  });
+
+  it('still succeeds when storage throws', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+    fetchMock.mockResolvedValue(readOk());
+    expect(await session().read('data/overrides.json')).toMatchObject({ sha: 'abc123' });
+    fetchMock.mockResolvedValue(reply(200));
+    await expect(session().writeOverrides('[]', 's', 'm')).resolves.toBeUndefined();
   });
 
   it('does not store the token when a success lands after close()', async () => {
