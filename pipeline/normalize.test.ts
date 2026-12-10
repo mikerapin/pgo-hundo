@@ -46,6 +46,13 @@ describe('parseName', () => {
 		expect(dex.SLOWBRO_MEGA).toBeDefined();
 		expect(p("Calem's Hat Alolan Diglett")).toBeNull();
 		expect(p('Hat Mega Slowbro')).toBeNull();
+		expect(p('Hat mega Slowbro')).toBeNull();
+		expect(p("calem's hat alolan diglett")).toBeNull();
+	});
+	it('never falls back to the base species on lowercase form words', () => {
+		for (const raw of ['mega Slowbro', 'alolan Diglett', 'shadow Dialga', 'origin forme Dialga', 'white Kyurem'])
+			expect(p(raw), raw).toBeNull();
+		expect(p('Tornadus (therian forme)')?.key).toBe('TORNADUS_THERIAN');
 	});
 	it('matches names with punctuation', () => {
 		expect(p('Ho-Oh')?.key).toBe('HO_OH');

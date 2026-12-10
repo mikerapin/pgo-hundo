@@ -19,7 +19,7 @@ const squash = (s: string) =>
 
 const COSTUME_WORD = /^(Hat|Cap|Jacket|Bow|Crown|Scarf|Shirt|Costume|Outfit|Glasses|Flower)$/i;
 const isCostumeWord = (w: string) => /['’]s/.test(w) || COSTUME_WORD.test(w);
-const FORM_WORD = /^(Shadow|Dynamax|Gigantamax|Mega|Primal|Alolan|Galarian|Hisuian|Paldean|White|Black|Origin|Forme)$/;
+const FORM_WORD = /^(Shadow|Dynamax|Gigantamax|Mega|Primal|Alolan|Galarian|Hisuian|Paldean|White|Black|Origin|Forme)$/i;
 const REGION: Record<string, string> = { Alolan: 'ALOLA', Galarian: 'GALARIAN', Hisuian: 'HISUIAN', Paldean: 'PALDEA' };
 
 /** Top-level species key for an English name, or null. */
@@ -75,7 +75,7 @@ export function parseName(raw: string, dex: Dex, aliases: Record<string, string>
 		let base: string | null;
 		if (paren) {
 			base = speciesKey(paren[1], dex);
-			if (base) suffix += `_${paren[2].replace(/ Forme$/, '').toUpperCase().replace(/\s+/g, '_')}`;
+			if (base) suffix += `_${paren[2].replace(/ Forme$/i, '').toUpperCase().replace(/\s+/g, '_')}`;
 		} else {
 			base = speciesKey(rest, dex);
 			if (!base) {
