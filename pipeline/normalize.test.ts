@@ -41,6 +41,12 @@ describe('parseName', () => {
 		expect(p('Calem’s Hat Pikachu')?.costume).toBe('Calem’s Hat');
 		expect(p('Modern Jacket Machamp')).toMatchObject({ key: 'MACHAMP', costume: 'Modern Jacket' });
 	});
+	it('never lets costume words swallow a form word', () => {
+		expect(dex.DIGLETT_ALOLA).toBeDefined();
+		expect(dex.SLOWBRO_MEGA).toBeDefined();
+		expect(p("Calem's Hat Alolan Diglett")).toBeNull();
+		expect(p('Hat Mega Slowbro')).toBeNull();
+	});
 	it('matches names with punctuation', () => {
 		expect(p('Ho-Oh')?.key).toBe('HO_OH');
 		expect(p('Ting-Lu')?.key).toBe('TINGLU');
