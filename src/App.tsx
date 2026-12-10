@@ -14,7 +14,7 @@ import { initialTheme, saveTheme, type Theme } from './lib/theme';
 import { clockOffset } from './lib/time';
 import { blockPreview, buildView, filterView, jumpFor, type Section, type View } from './lib/view';
 
-const LoadError = () => (
+export const LoadError = () => (
   <div class="box now" role="alert">
     Couldn't load raid data. Check your connection, then reload the page.
   </div>

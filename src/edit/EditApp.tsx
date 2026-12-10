@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import logo from '../assets/logo-med.png';
+import { GitHubError, githubSession, type Session } from './github';
+import { Gate } from './Gate';
+import { loadEditData, OverridesUnreadable, type EditData } from './load';
+import { forgetToken, savedToken } from './token';
+import type { Change } from './changes';
+
+const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
+const LOAD_FAILED = "Couldn't load raid data. Check your connection, then reload the page.";
+
+type State =
+  | { at: 'gate'; error: string | null }
+  | { at: 'checking' }
+  | { at: 'loading' }
+  | { at: 'retry'; message: string; again: () => void }
+  | { at: 'unreadable'; issue: string }
+  | { at: 'ready'; data: EditData };
+
+type Props = { session?: (token: string) => Session; now?: () => Date };
+
+export function EditApp({ session = (t) => githubSession(t), now = () => new Date() }: Props) {
+  const [state, setState] = useState<State>({ at: 'gate', error: null });
+  // Task 4 fills this with the owner's unsaved changes; Task 7 persists it.
+  const [, setPending] = useState<Change[]>([]);
+  const live = useRef<Session | null>(null);
+
+  async function start(t: string, saved: boolean) {
+    live.current?.close();
+    const s = (live.current = session(t));
+    setState({ at: 'checking' });
+    try {
+      await s.verify();
+    } catch (e) {
+      const err = e instanceof GitHubError ? e : null;
+      if (err?.kind === 'auth' || err?.kind === 'forbidden') {
+        if (saved) forgetToken();
+        setState({ at: 'gate', error: saved ? 'Your saved token no longer works. Paste a new one.' : err.message });
+      } else if (saved) {
+        setState({ at: 'retry', message: err?.message ?? LOAD_FAILED, again: () => void start(t, true) });
+      } else {
+        setState({ at: 'gate', error: err?.message ?? LOAD_FAILED });
+      }
+      return;
+    }
+    await load(s);
+  }
+
+  async function load(s: Session) {
+    setState({ at: 'loading' });
+    try {
+      setState({ at: 'ready', data: await loadEditData(s) });
+    } catch (e) {
+      if (e instanceof OverridesUnreadable) setState({ at: 'unreadable', issue: e.message });
+      else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
+    }
+  }
+
+  // A saved token goes straight to the check.
+  useEffect(() => {
+    const t = savedToken(now());
+    if (t) void start(t, true);
+    return () => live.current?.close();
+  }, []);
+
+  const signOut = () => {
+    live.current?.close();
+    live.current = null;
+    forgetToken();
+    setPending([]);
+    setState({ at: 'gate', error: null });
+  };
+
+  const { at } = state;
+  if (at === 'gate') return <div class="app"><Gate error={state.error} onUnlock={(t) => void start(t, false)} /></div>;
+
+  return (
+    <div class="app">
+      {at === 'ready' && (
+        <header class="top">
+          <img src={logo} alt="PGo Hundo" />
+          <p class="tagline">Edit</p>
+          <div class="right">
+            <a class="toggle" href="/">View site</a>
+            <button type="button" class="toggle" onClick={signOut}>Sign out</button>
+          </div>
+        </header>
+      )}
+      {at === 'checking' && <p class="note" role="status">Checking your token…</p>}
+      {at === 'loading' && <p class="note" role="status">Loading the board…</p>}
+      {at === 'retry' && (
+        <div class="box" role="alert">
+          <p>{state.message}</p>
+          <button type="button" class="toggle" onClick={state.again}>
+            Try again
+          </button>
+        </div>
+      )}
+      {at === 'unreadable' && (
+        <div class="box" role="alert">
+          <p>
+            data/overrides.json can't be read here ({state.issue}). Fix it on GitHub at a computer; this page can't edit a file it can't
+            read.
+          </p>
+          <a href={OVERRIDES_URL}>overrides.json on GitHub</a>
+        </div>
+      )}
+      {/* Task 4 renders the board here. */}
+      {at === 'ready' && <main><p class="note">{state.data.board.bosses.length} bosses on the board</p></main>}
+    </div>
+  );
+}

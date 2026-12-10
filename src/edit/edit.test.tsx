@@ -1,0 +1,163 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { route } from '../route';
+import board from './test-board.json';
+import { EditApp } from './EditApp';
+import { GitHubError, type Session } from './github';
+import { TOKEN_KEY, rememberToken } from './token';
+
+const TOKEN = 'github_pat_SECRET123';
+const NOW = new Date(2026, 11, 10, 12, 0);
+const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
+
+type Files = Record<string, string | Error>;
+function fake(files: Files = {}, verify: () => Promise<void> = async () => {}) {
+  const s = {
+    verify: vi.fn(verify),
+    read: vi.fn(async (path: string) => {
+      const f = { 'data/overrides.json': '[]', 'data/problems.json': '[]', ...files }[path];
+      if (typeof f !== 'string') throw f;
+      return { text: f, sha: 'sha1' };
+    }),
+    writeOverrides: vi.fn(),
+    close: vi.fn(),
+  };
+  return s satisfies Session;
+}
+
+const fetchMock = vi.fn();
+beforeEach(() => {
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => board });
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const mount = (s: ReturnType<typeof fake>) => {
+  const make = vi.fn(() => s);
+  render(<EditApp session={make} now={() => NOW} />);
+  return make;
+};
+const unlock = (token = TOKEN) => {
+  fireEvent.input(screen.getByLabelText('GitHub token'), { target: { value: token } });
+  fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+};
+const ready = () => screen.findByText(/bosses on the board/);
+
+describe('route', () => {
+  it('sends /edit and /edit/ to the edit page', () => {
+    expect(route('/edit')).toBe('edit');
+    expect(route('/edit/')).toBe('edit');
+  });
+  it('sends everything else home', () => {
+    for (const p of ['/', '/index.html', '/editor', '/edit/x', '/x/edit']) expect(route(p)).toBe('home');
+  });
+});
+
+describe('EditApp', () => {
+  it('starts at the gate and shows no board text', () => {
+    mount(fake());
+    expect(screen.getByRole('heading', { name: 'Edit PGo Hundo' })).toBeInTheDocument();
+    expect(screen.getByLabelText('GitHub token')).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('link', { name: /how to make a token/i })).toHaveAttribute(
+      'href',
+      'https://github.com/mikerapin/pgo-hundo#edit-page',
+    );
+    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the error under the input for a wrong token and stores nothing', async () => {
+    const s = fake({}, async () => {
+      throw new GitHubError('auth', "GitHub didn't accept this token.");
+    });
+    mount(s);
+    unlock('github_pat_WRONG');
+    expect(await screen.findByText("GitHub didn't accept this token.")).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reaches Ready with a good token and shows no board text before verify finishes', async () => {
+    let release = () => {};
+    const s = fake({}, () => new Promise<void>((r) => (release = r)));
+    const make = mount(s);
+    unlock();
+    expect(make).toHaveBeenCalledWith(TOKEN);
+    expect(await screen.findByText('Checking your token…')).toBeInTheDocument();
+    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+    release();
+    expect(await ready()).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View site' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain(TOKEN);
+  });
+
+  it('forgets a saved token the server rejects and says so', async () => {
+    rememberToken(TOKEN, NOW);
+    mount(fake({}, async () => {
+      throw new GitHubError('forbidden', 'This token cannot read.');
+    }));
+    expect(await screen.findByText('Your saved token no longer works. Paste a new one.')).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+  });
+
+  it('keeps a saved token on a network failure and offers Try again', async () => {
+    rememberToken(TOKEN, NOW);
+    let fail = true;
+    mount(fake({}, async () => {
+      if (fail) throw new GitHubError('network', "Couldn't reach GitHub.");
+    }));
+    expect(await screen.findByText("Couldn't reach GitHub.")).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).not.toBeNull();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await ready()).toBeInTheDocument();
+  });
+
+  it('Sign out closes the session, forgets the token, clears pending changes, and returns to the gate', async () => {
+    rememberToken(TOKEN, NOW);
+    const s = fake();
+    mount(s);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(s.close).toHaveBeenCalled();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+  });
+
+  it('shows the unreadable-overrides copy with a link to the file', async () => {
+    mount(fake({ 'data/overrides.json': '[{"action":"nope"}]' }));
+    unlock();
+    expect(await screen.findByText(/data\/overrides\.json can't be read here \(.+\)\. Fix it on GitHub at a computer; this page can't edit a file it can't read\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /overrides\.json on GitHub/ })).toHaveAttribute('href', OVERRIDES_URL);
+    expect(screen.queryByText(/bosses on the board/)).toBeNull();
+  });
+
+  it('treats overrides that are not JSON as unreadable too', async () => {
+    mount(fake({ 'data/overrides.json': '{oops' }));
+    unlock();
+    expect(await screen.findByText(/can't be read here/)).toBeInTheDocument();
+  });
+
+  it('still reaches Ready when the problems read fails, and warns', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mount(fake({ 'data/problems.json': new GitHubError('other', 'GitHub returned an error (HTTP 500).') }));
+    unlock();
+    expect(await ready()).toBeInTheDocument();
+    expect(warn).toHaveBeenCalled();
+    expect(warn.mock.calls.flat().join(' ')).not.toContain(TOKEN);
+    warn.mockRestore();
+  });
+
+  it('shows a retry when the board fails to load', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) });
+    mount(fake());
+    unlock();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await ready()).toBeInTheDocument();
+  });
+});
