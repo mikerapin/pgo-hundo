@@ -32,6 +32,7 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => board })));
+  vi.stubGlobal('confirm', vi.fn(() => true));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -195,6 +196,34 @@ describe('saving from the edit page', () => {
     expect(f.s.writeOverrides).toHaveBeenCalledTimes(1);
   });
 
+  it('after a 5xx on the save offers Try again without saying nothing was saved', async () => {
+    const f = fake();
+    mount(f.s);
+    await queueDelete();
+    f.s.writeOverrides.mockRejectedValueOnce(new GitHubError('other', 'GitHub returned an error (HTTP 502), so it may or may not have saved.', true));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText(/HTTP 502.* Try again to make sure; it won't add anything twice\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing was saved/)).toBeNull();
+  });
+
+  it('locks Undo and shows Saving… while a save started from Try again runs', async () => {
+    const f = fake();
+    mount(f.s);
+    await queueDelete();
+    f.s.writeOverrides.mockRejectedValueOnce(new GitHubError('forbidden', 'This token can read but not save.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    let release = () => {};
+    f.s.writeOverrides.mockImplementationOnce((t: string) => new Promise<void>((r) => { release = () => { f.set(t); r(); }; }));
+    fireEvent.click(again);
+    await waitFor(() => expect(f.s.writeOverrides).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+    await act(async () => release());
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
+  });
+
   it('shows the conflict copy after a second conflict and keeps the changes in storage', async () => {
     const f = fake();
     mount(f.s);
@@ -318,6 +347,18 @@ describe('saving from the edit page', () => {
     mount(fake().s);
     await ready();
     expect(screen.queryByText(/not saved/)).toBeNull();
+  });
+
+  it('Sign out asks first when changes are unsaved, and Cancel keeps everything', async () => {
+    const f = fake();
+    mount(f.s);
+    await queueDelete();
+    vi.mocked(confirm).mockReturnValueOnce(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(confirm).toHaveBeenCalledWith('Sign out and drop 1 unsaved change?');
+    expect(screen.getByText('1 change not saved')).toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_KEY)).not.toBeNull();
+    expect(f.s.close).not.toHaveBeenCalled();
   });
 
   it('Sign out clears pending changes from state and storage', async () => {

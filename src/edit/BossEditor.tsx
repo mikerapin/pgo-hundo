@@ -139,7 +139,8 @@ export function BossEditor({ boss, entries, bosses, now, keyOf, picker, onDone }
           <button type="button" class="toggle" disabled={!isWhen(until)}
             onClick={() => done([{ kind: 'remove', bossId: boss.id, until, label: `Remove ${boss.name}` }])}>Remove from site</button>
           {mine.length > 0 && (
-            <button type="button" class="toggle" onClick={() => done(mine.map((entry) => ({ kind: 'delete', entry, label: `Reset ${boss.name}` })))}>
+            <button type="button" class="toggle" disabled={boss.source === 'override' && (picker ?? NO_PICKER).names === null}
+              onClick={() => done(mine.map((entry) => ({ kind: 'delete', entry, label: `Reset ${boss.name}` })))}>
               Reset to source{others > 0 && ` (also removes ${others} other ${others === 1 ? 'day' : 'days'})`}
             </button>
           )}

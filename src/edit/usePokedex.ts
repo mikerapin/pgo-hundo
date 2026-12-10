@@ -13,7 +13,10 @@ export function usePokedex(loader: DexLoader | null, entries: Overrides | null) 
     setState({ dex: null, failed: false });
     loader?.().then(
       (dex) => live && setState({ dex, failed: false }),
-      () => live && setState({ dex: null, failed: true }),
+      (e) => {
+        console.error(e);
+        if (live) setState({ dex: null, failed: true });
+      },
     );
     return () => { live = false; };
   }, [loader, tries]);

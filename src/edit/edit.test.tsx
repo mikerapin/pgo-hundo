@@ -185,6 +185,7 @@ describe('EditApp', () => {
     mount(fake({ 'data/problems.json': new GitHubError('other', 'GitHub returned an error (HTTP 500).') }));
     unlock();
     expect(await ready()).toBeInTheDocument();
+    expect(screen.getByText("Couldn't load the open problems. Reload the page to try again.")).toBeInTheDocument();
     expect(warn).toHaveBeenCalled();
     expect(warn.mock.calls.flat().join(' ')).not.toContain(TOKEN);
     warn.mockRestore();

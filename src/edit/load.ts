@@ -4,7 +4,8 @@ import type { BossesFile } from '../data/schema';
 import { loadBosses } from '../lib/data';
 import type { Session } from './github';
 
-export type EditData = { board: BossesFile; entries: Overrides; problems: Problem[] };
+// `problems` is null when data/problems.json couldn't be read.
+export type EditData = { board: BossesFile; entries: Overrides; problems: Problem[] | null };
 
 export class OverridesUnreadable extends Error {
   constructor(issue: string) {
@@ -27,14 +28,14 @@ async function readOverrides(s: Session): Promise<Overrides> {
   throw new OverridesUnreadable(`${i.path.join('.') || 'file'}: ${i.message}`);
 }
 
-async function readProblems(s: Session): Promise<Problem[]> {
+async function readProblems(s: Session): Promise<Problem[] | null> {
   try {
     const json: unknown = JSON.parse((await s.read('data/problems.json')).text);
     if (Array.isArray(json)) return json as Problem[];
     throw new Error('not a list');
   } catch (e) {
     console.warn(`Couldn't read data/problems.json: ${(e as Error).message}`);
-    return [];
+    return null;
   }
 }
 

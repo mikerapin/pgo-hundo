@@ -20,6 +20,14 @@ const hoOhKey = (name: string): Parsed | null =>
   name === 'Shadow Ho-Oh' ? { key: 'HO_OH', catchKey: 'HO_OH', shadow: true, max: null, costume: null } : null;
 
 describe('applyChanges', () => {
+  it('deletes a stored fix even when an edit earlier in the batch would merge into it, and gives the same file twice', () => {
+    const stored: Overrides = [{ action: 'edit', boss: GENGAR, set: { shiny: true }, until: '2026-12-16T22:00' }];
+    const changes: Change[] = [edit({ ivFloor: 12 }), { kind: 'delete', entry: stored[0], label: 'd' }];
+    const out = applyChanges(stored, changes, now);
+    expect(out).toEqual([{ action: 'edit', boss: GENGAR, set: { ivFloor: 12 }, until: '2026-12-16T22:00' }]);
+    expect(applyChanges(out, changes, now)).toEqual(out);
+  });
+
   it('merges two edits on one id into one entry, new keys winning', () => {
     const out = applyChanges([], [edit({ shiny: true, ivFloor: 10 }), edit({ ivFloor: 12 }, '2026-12-17T22:00')], now);
     expect(out).toEqual([{ action: 'edit', boss: GENGAR, set: { shiny: true, ivFloor: 12 }, until: '2026-12-17T22:00' }]);

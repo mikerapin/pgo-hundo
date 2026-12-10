@@ -21,7 +21,8 @@ type Group = { id: string; what: string; when: string; sections: Section[] };
 
 export function EditBoard({ data, now, pending, keyOf, onEdit, onAdd, onMatch, onChange }: Props) {
   const [fixesOpen, setFixesOpen] = useState(false);
-  const { board, entries, problems } = data;
+  const { board, entries } = data;
+  const problems = data.problems ?? [];
 
   const names = new Map<string, string>();
   for (const b of board.bosses) {
@@ -69,6 +70,7 @@ export function EditBoard({ data, now, pending, keyOf, onEdit, onAdd, onMatch, o
 
   return (
     <main>
+      {data.problems === null && <p class="note" role="status">Couldn't load the open problems. Reload the page to try again.</p>}
       <ProblemsPanel
         problems={problems} board={board} bosses={board.bosses.filter((b) => !ended(b))}
         onEdit={onEdit} onAdd={onAdd} onMatch={onMatch} onShowFixes={() => setFixesOpen(true)}

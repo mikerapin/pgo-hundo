@@ -28,7 +28,9 @@ export function prune(entries: Overrides, now: Date): Overrides {
 
 export function applyChanges(entries: Overrides, changes: Change[], now: Date): Overrides {
   let out = entries;
-  for (const c of changes) {
+  // Deletes first: each names a stored entry, which an edit earlier in the batch would otherwise merge into and hide.
+  const ordered = [...changes.filter((c) => c.kind === 'delete'), ...changes.filter((c) => c.kind !== 'delete')];
+  for (const c of ordered) {
     if (c.kind === 'edit') {
       const at = out.findIndex((e) => e.action === 'edit' && e.boss === c.bossId && !e.start);
       if (at < 0) out = [...out, { action: 'edit', boss: c.bossId, set: c.set, until: c.until }];

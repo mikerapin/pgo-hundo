@@ -39,6 +39,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const [notice, setNotice] = useState<Notice | null>(null);
   const [newToken, setNewToken] = useState('');
   const saving = useRef(false);
+  // Shown state of `saving`: Review locks Undo and shows Saving… for a save from any button.
+  const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Boss | null>(null);
   const [missing, setMissing] = useState(false);
   const [adding, setAdding] = useState<{ prefill?: AddPrefill } | null>(null);
@@ -99,7 +101,10 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
         live.current = null;
         forgetToken();
         setState({ at: 'gate', error: TOKEN_GONE });
-      } else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
+      } else {
+        if (!(e instanceof GitHubError)) console.error(e);
+        setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
+      }
     }
   }
 
@@ -111,6 +116,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   }, []);
 
   const signOut = () => {
+    const n = pending.length;
+    if (n && !confirm(`Sign out and drop ${n} unsaved ${n === 1 ? 'change' : 'changes'}?`)) return;
     live.current?.close();
     live.current = null;
     typed.current = '';
@@ -139,6 +146,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   async function save(s: Session | null = live.current, pasted = false) {
     if (!s || saving.current) return;
     saving.current = true;
+    setBusy(true);
     try {
       setNotice(null);
       const sent = pending;
@@ -153,7 +161,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
         const msg = err?.message ?? 'Something went wrong.';
         if (err?.kind === 'auth') setNotice({ text: pasted ? msg : 'Your token stopped working. Paste a new one to finish saving.', token: true });
         else if (err?.kind === 'conflict') setNotice({ text: 'data/overrides.json keeps changing on GitHub. Reload this page; your changes are kept.' });
-        else if (err?.kind === 'network' && err.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
+        else if (err?.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
         else setNotice({ text: `${msg} Nothing was saved.`, again: true });
         return;
       }
@@ -176,6 +184,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       else setNotice({ text: `${text} Couldn't refresh the board; reload the page to see your changes.` });
     } finally {
       saving.current = false;
+      setBusy(false);
     }
   }
 
@@ -273,7 +282,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
             </div>
           )}
           {pending.length > 0 && (
-            <Review pending={pending} onUndo={(i) => setPending((p) => p.filter((_, j) => j !== i))} onSave={() => save()} />
+            <Review pending={pending} busy={busy} onUndo={(i) => setPending((p) => p.filter((_, j) => j !== i))} onSave={() => save()} />
           )}
         </div>
       )}

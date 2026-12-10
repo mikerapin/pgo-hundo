@@ -54,6 +54,7 @@ function httpError(res: Response, write: boolean): GitHubError {
     return new GitHubError('forbidden', "This token can't read pgo-hundo. Give it access to that repository with Contents: Read and write.");
   }
   if (write && status === 409) return new GitHubError('conflict', 'data/overrides.json changed on GitHub since this page loaded.');
+  if (write && status >= 500) return new GitHubError('other', `GitHub returned an error (HTTP ${status}), so it may or may not have saved.`, true);
   return other(status);
 }
 
@@ -75,6 +76,9 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
     // Every call checks, so a token pasted anywhere on the page is held to it.
     if (!token.startsWith('github_pat_')) {
       throw new GitHubError('auth', 'Use a fine-grained token made for pgo-hundo only. It starts with github_pat_.');
+    }
+    if (!/^github_pat_\w+$/.test(token)) {
+      throw new GitHubError('auth', 'This token has a space or another stray character in it. Copy it again.');
     }
     const write = init.method === 'PUT';
     const ctl = new AbortController();

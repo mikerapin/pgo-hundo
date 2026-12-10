@@ -168,5 +168,11 @@ describe('BossEditor', () => {
       click('Reset to source (also removes 1 other day)');
       expect(sent(onDone)).toMatchObject([{ kind: 'delete', entry: add[0] }]);
     });
+
+    it('waits for the Pokédex on an added boss, since its own add only matches by name', () => {
+      const loading = { names: null, failed: false, retry: () => {} };
+      render(<BossEditor boss={day1} entries={add} bosses={[day1]} now={NOW} keyOf={() => RAYQUAZA} picker={loading} onDone={vi.fn()} />);
+      expect(screen.getByRole('button', { name: /Reset to source/ })).toBeDisabled();
+    });
   });
 });

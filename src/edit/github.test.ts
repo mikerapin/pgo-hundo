@@ -100,6 +100,14 @@ describe('verify', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('refuses a token with a pasted stray character, without calling GitHub', async () => {
+    for (const t of ['github_pat_abc\u200bdef', 'github_pat_abc\ndef', 'github_pat_abc def']) {
+      const e = await fail(githubSession(t).verify());
+      expect([e.kind, e.message]).toEqual(['auth', 'This token has a space or another stray character in it. Copy it again.']);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('refuses a token without the prefix on every call, without calling GitHub or storing it', async () => {
     const s = githubSession('ghp_abc');
     for (const p of [s.read('data/overrides.json'), s.writeOverrides('[]', 's', 'm')]) {
@@ -147,6 +155,12 @@ describe('errors', () => {
     fetchMock.mockResolvedValue(reply(status, { message: 'x' }, headers));
     const e = await fail(call());
     expect([e.kind, e.message, e.sent]).toEqual([kind, message, false]);
+  });
+
+  it('marks a write that got a 5xx as sent, since GitHub may have committed it', async () => {
+    fetchMock.mockResolvedValue(reply(502, { message: 'x' }));
+    const e = await fail(write());
+    expect([e.kind, e.sent, e.message]).toEqual(['other', true, 'GitHub returned an error (HTTP 502), so it may or may not have saved.']);
   });
 
   it('marks a thrown write as sent', async () => {
