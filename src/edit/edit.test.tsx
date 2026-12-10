@@ -56,6 +56,19 @@ describe('route', () => {
 });
 
 describe('EditApp', () => {
+  it('reaches the gate and unlocks when the browser blocks storage', async () => {
+    // Safari with all cookies blocked throws on every Storage call, reads included.
+    const blocked = () => { throw new DOMException('blocked', 'SecurityError'); };
+    const store = { getItem: blocked, setItem: blocked, removeItem: blocked, clear: blocked };
+    vi.stubGlobal('localStorage', store);
+    vi.stubGlobal('sessionStorage', store);
+    mount(fake());
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+    unlock();
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(screen.getByLabelText('GitHub token')).toBeInTheDocument();
+  });
   it('starts at the gate and shows no board text', () => {
     mount(fake());
     expect(screen.getByRole('heading', { name: 'Edit PGo Hundo' })).toBeInTheDocument();

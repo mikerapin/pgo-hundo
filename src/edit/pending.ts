@@ -38,4 +38,8 @@ export function storePending(c: Change[]): void {
   } catch { /* storage full or off: the changes stay in memory */ }
 }
 
-export const clearPending = (): void => sessionStorage.removeItem(KEY);
+export function clearPending(): void {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch { /* storage blocked: nothing was stored */ }
+}
