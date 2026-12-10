@@ -13,7 +13,7 @@ export function NowBox({ banner }: { banner: Banner }) {
       {banner.kind === 'event' && (banner.tba
         ? (
           <>
-            {banner.event}: bosses not announced yet. Ends at <b class="digits">{banner.until}</b>.
+            {banner.event}: full details not announced yet. Ends at <b class="digits">{banner.until}</b>.
           </>
         )
         : (

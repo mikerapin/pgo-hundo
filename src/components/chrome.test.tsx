@@ -67,7 +67,7 @@ describe('NowBox', () => {
   });
   it('says when a featured event has no bosses yet', () => {
     const { container } = render(<NowBox banner={{ kind: 'event', event: 'Max Battle Day', until: '5:00 PM', tba: true }} />);
-    expect(container.textContent).toBe('Max Battle Day: bosses not announced yet. Ends at 5:00 PM.');
+    expect(container.textContent).toBe('Max Battle Day: full details not announced yet. Ends at 5:00 PM.');
   });
 });
 
@@ -92,7 +92,7 @@ describe('Fold', () => {
   });
   it('says the bosses aren’t announced when an event fold has none, and only then', () => {
     const empty = render(<Fold fold={closed} />).container.querySelector('.inner')!;
-    expect(empty.textContent).toBe('Bosses not announced yet.');
+    expect(empty.textContent).toBe('Full details not announced yet.');
     const boss = loadFixture('normal-day').bosses[0];
     const section = { id: 's', title: '5-star raid', span: null, bosses: [boss], compact: false, blockId: null };
     const full = render(<Fold fold={{ ...closed, sections: [section] }} />).container.querySelector('.inner')!;
