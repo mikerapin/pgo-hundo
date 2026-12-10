@@ -40,16 +40,20 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 	const t = now.getTime();
 
 	for (const s of sources) {
-		if (!s.ok) open(`source:${s.name}`, `Couldn't fetch ${s.name} (or it returned unusable data). The site keeps its last data until the next run.`);
+		if (!s.ok) {
+			const held = s.name === 'scrapedduck' ? " Changes to data/overrides.json won't publish until it's back." : '';
+			open(`source:${s.name}`, `Couldn't fetch ${s.name} (or it returned unusable data). The site keeps its last data until the next run.${held}`);
+		}
 	}
 
-	const stale = (name: string, label: string, date: string | null, days: number, message: string) => {
-		if (date === null) return;
-		const age = (t - Date.parse(date)) / DAY;
+	// A ScrapedDuck date is required: without it, a frozen feed would look fresh. pokemon-go-api's header may be absent.
+	const stale = (name: string, label: string, date: string | null, days: number, message: string, required = false) => {
+		if (date === null && !required) return;
+		const age = date === null ? NaN : (t - Date.parse(date)) / DAY;
 		if (Number.isNaN(age)) open(`stale:${name}`, `Couldn't read when ${label} last updated, so there's no telling whether its data is stale.`);
 		else if (age > days) open(`stale:${name}`, message);
 	};
-	stale('scrapedduck', 'ScrapedDuck', scrapedDuckCommit, 2, 'ScrapedDuck has no new data in over 2 days. The site keeps its last data.');
+	stale('scrapedduck', 'ScrapedDuck', scrapedDuckCommit, 2, 'ScrapedDuck has no new data in over 2 days. The site keeps its last data.', true);
 	stale('pokemon-go-api', 'pokemon-go-api', pgaLastModified, 45, 'pokemon-go-api has no new data in over 45 days. New Pokémon may be missing.');
 
 	const liveRaids = (bs: Boss[]) => bs.filter((b) => b.battle === 'raid' && isLive(b, now)).length;

@@ -10,7 +10,7 @@ const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, '
 const now = new Date(2026, 11, 9, 12, 0);
 const board = buildBoard(load('scrapedduck-events.json'), load('scrapedduck-raids.json'), buildPokedex(load('pokedex.json'), load('pokeapi-list.json')), {}, null, now);
 const sources = [{ name: 'scrapedduck-events', ok: true }];
-const base = { board: { bosses: [] as Boss[], events: [] as PgEvent[], problems: [] }, prevBoard: null, prevProblems: [] as Problem[], sources, scrapedDuckCommit: null, pgaLastModified: null, now };
+const base = { board: { bosses: [] as Boss[], events: [] as PgEvent[], problems: [] }, prevBoard: null, prevProblems: [] as Problem[], sources, scrapedDuckCommit: now.toISOString(), pgaLastModified: null, now };
 const ids = (r: ReturnType<typeof runChecks>) => r.map((p) => p.id);
 const boss = (id: string, over: Partial<Boss> = {}): Boss => ({ ...board.bosses[0], id, battle: 'raid', start: '2026-12-01T00:00', end: null, eventIds: [], ...over });
 const raids = (n: number) => Array.from({ length: n }, (_, i) => boss(`r${i}`));
@@ -72,6 +72,11 @@ describe('runChecks', () => {
 			{ id: 'stale:scrapedduck', message: "Couldn't read when ScrapedDuck last updated, so there's no telling whether its data is stale." },
 			{ id: 'stale:pokemon-go-api', message: "Couldn't read when pokemon-go-api last updated, so there's no telling whether its data is stale." },
 		]);
+		// Without ScrapedDuck's date a frozen feed would look fresh; pokemon-go-api's header is optional.
+		expect(ids(runChecks({ ...base, scrapedDuckCommit: null, pgaLastModified: null }))).toEqual(['stale:scrapedduck']);
+	});
+	it('says override changes wait while ScrapedDuck is down', () => {
+		expect(runChecks({ ...base, sources: [{ name: 'scrapedduck', ok: false }] })[0].message).toMatch(/Changes to data\/overrides\.json won't publish until it's back\.$/);
 	});
 	it('flags a drop in live raids', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });

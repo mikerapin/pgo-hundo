@@ -106,7 +106,7 @@ describe('run', () => {
 		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
-			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
+			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run. Changes to data/overrides.json won't publish until it's back.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
 		);
 		expect(r.write).toBe(false);
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
@@ -228,6 +228,16 @@ describe('run', () => {
 		const r = run(inputs({ prev: prevOf(first, old), now: later }, { 'scrapedduck-events': [] }));
 		expect(r.write).toBe(false);
 		expect(r.board.updatedAt).toBe(old.updatedAt);
+	});
+
+	it('skips the heartbeat while ScrapedDuck answers but has stopped updating, or its date is unknown', () => {
+		const old = { ...first.board, updatedAt: utcMinute(new Date(later.getTime() - 25 * HOUR)) };
+		for (const commit of ['2026-12-01T10:00:00Z', null]) {
+			const r = run(inputs({ prev: prevOf(first, old), now: later, scrapedDuckCommit: commit }));
+			expect(ids(r.problems)).toContain('stale:scrapedduck');
+			expect(r.write).toBe(false);
+			expect(r.board.updatedAt).toBe(old.updatedAt);
+		}
 	});
 
 	it('keeps a stale problem open while its date is unknown', () => {

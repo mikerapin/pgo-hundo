@@ -34,7 +34,7 @@ A scheduled GitHub Actions job runs it on a regular cadence. Entries the sources
 - On every push to `main` except the bot's own data commits. A push that changes `data/overrides.json` runs it.
 - By hand: open the **Actions** tab, pick **Update data and deploy**, and choose **Run workflow**.
 
-If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable Pokédex, or a board that fails validation), it publishes no new data and the live site keeps its last data. It writes only `data/problems.json`, so the error sends one Telegram alert rather than one every run. The job still builds, commits, and deploys, so code pushes go live. Then it ends red, and GitHub emails you. The job also ends red when a Telegram alert fails to send; the alert text is in the **Update data** step's log, and the next run sends it again.
+If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable Pokédex, a board that fails validation, or a crash), it publishes no new data and the live site keeps its last data. It writes only `data/problems.json`, so the error sends one Telegram alert rather than one every run. The job still builds, commits, and deploys, so code pushes go live. Then it ends red, and GitHub emails you. The job also ends red when a Telegram alert fails to send; the alert text is in the **Update data** step's log, and the next run sends it again.
 
 ### Telegram notifications
 
@@ -54,7 +54,7 @@ Paste values only into those prompts. Without the secrets, a local run prints th
 
 ### Fixing data with overrides
 
-`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. The pipeline reads local times as US Eastern (`npm run update-data` sets `TZ=America/New_York`); the site still shows bosses in each player’s local time. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
+`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. The pipeline reads local times as US Eastern (`npm run update-data` sets `TZ=America/New_York`); the site still shows bosses in each player’s local time. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`. While ScrapedDuck is down, the site keeps its last published data, so override changes wait until it is back; the Telegram alert says so.
 
 Drop a boss that shouldn't show:
 

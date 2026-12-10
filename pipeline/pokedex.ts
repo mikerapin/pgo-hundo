@@ -96,19 +96,54 @@ export function buildPokedex(pga: unknown, pokeapi: unknown): Record<string, Pok
 
 const fmt = (s: Stats) => `${s.atk}/${s.def}/${s.sta}`;
 
-/** Compares the given board keys against PvPoke; keys PvPoke does not list are not checked. */
+type PvpMon = { speciesId?: unknown; baseStats?: { atk?: unknown; def?: unknown; hp?: unknown } } | null;
+const REGIONS: [RegExp, string][] = [
+	[/_alola(?=_|$)/, '_alolan'],
+	[/_galar(?=_|$)/, '_galarian'],
+	[/_hisui(?=_|$)/, '_hisuian'],
+	[/_paldea(?=_|$)/, '_paldean'],
+];
+
+/**
+ * Compares the given board keys against PvPoke. PvPoke names forms its own way, so a key is tried in lower case with
+ * regional adjectives (sandshrew_alolan) and no Gigantamax or female suffix, then with underscores ignored (chien_pao),
+ * and a default forme (GIRATINA) passes if it matches any of PvPoke's formes. Throws when no key matches at all, so a
+ * renamed PvPoke field marks the source unusable instead of reading as "all stats agree."
+ */
 export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys: string[]): Problem[] {
-	const byId = new Map(
-		(pvp as { pokemon: { speciesId: string; baseStats: { atk: number; def: number; hp: number } }[] }).pokemon.map(
-			(p) => [p.speciesId, p.baseStats],
-		),
-	);
+	const byId = new Map<string, Stats>();
+	for (const p of (pvp as { pokemon: PvpMon[] }).pokemon) {
+		const b = p?.baseStats;
+		const s = { atk: Number(b?.atk), def: Number(b?.def), sta: Number(b?.hp) };
+		if (typeof p?.speciesId === 'string' && finite(s)) byId.set(p.speciesId, s);
+	}
+	// Two ids that differ only in underscores are ambiguous, so neither matches that way.
+	const flat = new Map<string, Stats | null>();
+	for (const [id, s] of byId) {
+		const f = id.replace(/_/g, '');
+		flat.set(f, flat.has(f) ? null : s);
+	}
+	const lookup = (key: string): Stats[] => {
+		let k = key.toLowerCase().replace(/_(gigantamax|female)$/, '');
+		for (const [re, to] of REGIONS) k = k.replace(re, to);
+		const hit = byId.get(k) ?? flat.get(k.replace(/_/g, ''));
+		if (hit) return [hit];
+		return [...byId].filter(([id]) => id.startsWith(`${k}_`)).map(([, s]) => s);
+	};
+
 	const problems: Problem[] = [];
+	const unmatched: string[] = [];
+	let matched = 0;
 	for (const key of keys) {
 		const e = dex[key];
-		const b = byId.get(key.toLowerCase());
-		if (!e || !b) continue;
-		const theirs = { atk: b.atk, def: b.def, sta: b.hp };
+		if (!e) continue;
+		const all = lookup(key);
+		if (!all.length) {
+			unmatched.push(key);
+			continue;
+		}
+		matched++;
+		const theirs = all.find((s) => same(e.ownStats, s)) ?? all[0];
 		if (!same(e.ownStats, theirs)) {
 			problems.push({
 				id: `stats:${key}`,
@@ -116,6 +151,8 @@ export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys
 			});
 		}
 	}
+	if (keys.length && !matched) throw new Error("PvPoke matched none of the board's Pokémon; its ids or stats fields may have changed.");
+	if (unmatched.length) console.log(`Not in PvPoke, so not cross-checked: ${unmatched.join(', ')}`);
 	return problems;
 }
 
@@ -125,19 +162,22 @@ export function spriteProblems(dex: Record<string, PokedexEntry>, keys: string[]
 		.map((k) => ({ id: `sprite:${k}`, message: `No sprite found for ${dex[k].name}; showing the base form.` }));
 }
 
-type Loose = { name?: unknown; ownStats?: Stats; catchStats?: Stats; sprite?: unknown } | null;
+type Loose = { name?: unknown; ownStats?: Stats; catchStats?: Stats; types?: unknown; catchTypes?: unknown; sprite?: unknown } | null;
 // Stats from untrusted JSON: any field may be missing or not a number.
 const finite = (s: Stats | undefined) => !!s && [s.atk, s.def, s.sta].every(Number.isFinite);
+const typeList = (t: unknown) => Array.isArray(t) && t.length > 0 && t.every((x) => typeof x === 'string' && x !== '');
 
 /**
  * Why a Pokédex (built or saved) can't be used, or null when it can: it needs entries, and every entry needs a name,
- * finite stats, and a positive whole-number sprite. A renamed field upstream would otherwise publish NaN CPs.
+ * finite stats, types, and a positive whole-number sprite. A renamed field upstream would otherwise publish NaN CPs,
+ * or bosses with no weather boost.
  */
 export function pokedexIssue(x: unknown): string | null {
 	if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.keys(x).length) return 'no entries';
 	for (const [key, e] of Object.entries(x as Record<string, Loose>)) {
 		if (typeof e?.name !== 'string') return `${key} has no name`;
 		if (!finite(e.ownStats) || !finite(e.catchStats)) return `${key} has no numeric stats`;
+		if (!typeList(e.types) || !typeList(e.catchTypes)) return `${key} has no types`;
 		if (!Number.isInteger(e.sprite) || Number(e.sprite) <= 0) return `${key} has no sprite number`;
 	}
 	return null;

@@ -121,6 +121,25 @@ describe('crossCheck', () => {
 	it('does not check keys that are not asked for', () => {
 		expect(crossCheck(dex, pvp, ['DIALGA'])).toEqual([]);
 	});
+
+	it('follows PvPoke’s names for regional forms, ids with underscores, and default formes', () => {
+		const s = (atk: number) => ({ atk, def: 100, sta: 100 });
+		const entry = (key: string, atk: number) => ({ ...dex.DIALGA, key, name: key, ownStats: s(atk) });
+		const d = { SANDSHREW_ALOLA: entry('SANDSHREW_ALOLA', 1), CHIENPAO: entry('CHIENPAO', 2), GIRATINA: entry('GIRATINA', 3), LAPRAS_GIGANTAMAX: entry('LAPRAS_GIGANTAMAX', 4) };
+		const mon = (speciesId: string, atk: number) => ({ speciesId, baseStats: { atk, def: 100, hp: 100 } });
+		const theirs = { pokemon: [mon('sandshrew_alolan', 1), mon('chien_pao', 2), mon('giratina_altered', 3), mon('giratina_origin', 9), mon('lapras', 4)] };
+		expect(crossCheck(d, theirs, Object.keys(d))).toEqual([]);
+		// Each one is really compared: a wrong stat is caught under PvPoke's name too.
+		const off = { pokemon: theirs.pokemon.map((m) => ({ ...m, baseStats: { ...m.baseStats, atk: m.baseStats.atk + 50 } })) };
+		expect(crossCheck(d, off, Object.keys(d)).map((p) => p.id)).toEqual(Object.keys(d).map((k) => `stats:${k}`));
+	});
+
+	it('throws when PvPoke matches none of the keys, so a renamed field marks it unusable', () => {
+		const renamed = { pokemon: pvp.pokemon.map(({ speciesId, ...m }: { speciesId: string }) => ({ ...m, id: speciesId })) };
+		expect(() => crossCheck(dex, renamed, ['DIALGA', 'DUGTRIO'])).toThrow(/PvPoke matched none/);
+		const noStats = { pokemon: pvp.pokemon.map(({ baseStats, ...m }: { baseStats: unknown }) => ({ ...m, stats: baseStats })) };
+		expect(() => crossCheck(dex, noStats, ['DIALGA', 'DUGTRIO'])).toThrow(/PvPoke matched none/);
+	});
 });
 
 describe('spriteProblems', () => {
@@ -154,5 +173,8 @@ describe('validPokedex', () => {
 		for (const sprite of [0, 1.5, '6']) expect(validPokedex({ ...dex, CHARIZARD: { ...dex.CHARIZARD, sprite } })).toBe(false);
 		expect(pokedexIssue({ ...dex, CHARIZARD: { ...dex.CHARIZARD, name: undefined } })).toBe('CHARIZARD has no name');
 		expect(pokedexIssue(null)).toBe('no entries');
+		// A renamed type field would publish bosses with no weather boost.
+		for (const types of [[], [undefined], undefined, ['']]) expect(pokedexIssue({ ...dex, CHARIZARD: { ...dex.CHARIZARD, types } })).toBe('CHARIZARD has no types');
+		expect(pokedexIssue({ ...dex, CHARIZARD: { ...dex.CHARIZARD, catchTypes: [] } })).toBe('CHARIZARD has no types');
 	});
 });

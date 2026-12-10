@@ -138,8 +138,10 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 
 	const p = prev.board;
 	const changed = !p || !isDeepStrictEqual({ bosses, events }, { bosses: p.bosses, events: p.events });
-	// Only a fresh ScrapedDuck refreshes updatedAt, so a long outage still lets the site's stale banner show.
-	const heartbeat = fresh.scrapedduck && !!p && now.getTime() - parseWhen(p.updatedAt).getTime() >= DAY;
+	// Only a ScrapedDuck that answered and is known to be updating refreshes updatedAt, so an outage or a frozen feed
+	// still lets the site's stale banner show.
+	const sdStale = problems.some((x) => x.id === 'stale:scrapedduck');
+	const heartbeat = fresh.scrapedduck && !sdStale && !!p && now.getTime() - parseWhen(p.updatedAt).getTime() >= DAY;
 	// With ScrapedDuck down and nothing published before, there's no board worth publishing.
 	const write = (fresh.scrapedduck || !!p) && (changed || heartbeat);
 	const board: BossesFile = { updatedAt: write || !p ? stamp : p.updatedAt, sources, bosses, events };

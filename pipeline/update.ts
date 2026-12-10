@@ -1,6 +1,7 @@
 // Fetches the sources, runs the pipeline, writes the data files, downloads new sprites, and sends the alert.
-// Usage: npm run update-data. Exits 1 when data/overrides.json is invalid, there's no Pokédex, or the new board fails
-// validation; then it writes only data/problems.json, with a fatal: problem, so that error alerts once.
+// Usage: npm run update-data. Exits 1 when data/overrides.json is invalid, there's no Pokédex, the new board fails
+// validation, or anything else crashes; then it writes only data/problems.json, with a fatal: problem, so that error
+// alerts once.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchSprites } from '../scripts/fetch-sprites.mjs';
@@ -96,13 +97,22 @@ try {
 	}
 	console.log(`${out.write ? 'Wrote' : 'No change to'} public/data/bosses.json: ${out.board.bosses.length} bosses, ${out.board.events.length} events, ${out.problems.length} open problems.`);
 
-	// A failed sprite opens a problem rather than failing the run, which would freeze every data update.
-	const failed = await fetchSprites();
-	// Sends the alert (sprite failures included), then saves data/problems.json only if the send worked.
+	// A failed sprite opens a problem rather than failing the run, which would freeze every data update. A crash in the
+	// sprite step counts as a failure too, so the board already written still gets its alert.
+	let failed: unknown[];
+	try {
+		failed = await fetchSprites();
+	} catch (e) {
+		console.error(`Sprite download crashed: ${errText(e)}`);
+		failed = [e];
+	}
+	// Sends the alert (sprite failures included) and saves data/problems.json; deliver() says what a failed send keeps.
 	await deliver(prevProblems, out.problems, failed.length, (problems) => writeJson(PROBLEMS, problems));
 } catch (e) {
-	if (!(e instanceof OverridesInvalid || e instanceof NoPokedex || e instanceof BoardInvalid)) throw e;
-	console.error(e.message);
-	await deliver(prevProblems, withFatal(prevProblems, e), 0, (problems) => writeJson(PROBLEMS, problems));
+	// Any other throw is a crash: it alerts once like the known errors, instead of only turning the run red.
+	const known = e instanceof OverridesInvalid || e instanceof NoPokedex || e instanceof BoardInvalid;
+	const err = known ? e : new Error(`The data update crashed: ${errText(e)}. The site keeps its last data; see the Update data step's log.`);
+	console.error(known ? e.message : e);
+	await deliver(prevProblems, withFatal(prevProblems, err), 0, (problems) => writeJson(PROBLEMS, problems));
 	process.exit(1);
 }
