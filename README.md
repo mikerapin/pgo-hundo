@@ -86,6 +86,16 @@ Teach the matcher a name it can't resolve. `name` is the raw ScrapedDuck name, a
 
 Hundo CP is `floor((Atk+15)·√(Def+15)·√(Sta+15)·CPM²/10)`, with CPM 0.5974 at level 20 and 0.667934 at level 25 (weather boosted).
 
+## Releases
+
+Code releases get semantic version tags, `vMAJOR.MINOR.PATCH`, on `main`:
+
+- Major: a redesign, or a change to the `bosses.json` format.
+- Minor: a new feature.
+- Patch: a fix.
+
+The bot's data commits aren't tagged. `v2.0.0` is this rewrite; `v1-final` marks the last version of the original hand-edited site.
+
 ## Credits
 
 Data: ScrapedDuck, PvPoke, the Pokémon GO game master, and PokeAPI.
