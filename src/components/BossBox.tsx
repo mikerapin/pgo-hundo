@@ -9,7 +9,7 @@ export function Weathers({ boss }: { boss: Boss }) {
   return (
     <span class="weathers">
       {boss.weather.map((w) => (
-        <span key={w} class="weather"><span aria-hidden="true">{WEATHER[w].icon}</span> <span class="wl">{WEATHER[w].label}</span></span>
+        <span key={w} class="weather"><span class="wi" aria-hidden="true">{WEATHER[w].icon}</span> <span class="wl">{WEATHER[w].label}</span></span>
       ))}
     </span>
   );

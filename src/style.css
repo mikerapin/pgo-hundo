@@ -136,9 +136,15 @@ h4 .span { color: var(--muted); }
 .tag-max { color: var(--dmax); }
 .tag-region { color: var(--red); }
 .shiny { color: var(--gold); }
-.weathers { display: inline-flex; flex-wrap: wrap; gap: 0 6px; }
-.nums { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; border-top: 2px dashed var(--dash); padding-top: 6px; margin-top: 2px; }
+.weathers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+/* Emoji come from fallback fonts of different heights, so each icon gets a fixed box centered on its label. */
+.weather { display: inline-flex; align-items: center; gap: 0.25em; }
+.wi { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.nums { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; gap: 0 8px; border-top: 2px dashed var(--dash); padding-top: 6px; margin-top: 2px; }
 .lab { font-size: 13px; color: var(--muted); }
+/* Both value columns share the label, number, and lowest rows, so the hundo and weather numbers line up. */
+.nums > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.nums .lab { align-self: end; }
 .num { font-size: 46px; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .num.w { color: var(--blue); }
 .lo { font-size: 17px; color: var(--muted); }
