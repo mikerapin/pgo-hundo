@@ -36,7 +36,7 @@ export function applyOverrides(
 		if (e.action === 'add') {
 			const p = parseName(e.boss, dex, aliases);
 			if (!p) {
-				problem(`Couldn't match "${e.boss}" in an override to a Pokémon, so that override does nothing.\nFix at a computer: correct the name or add an alias in data/overrides.json.`);
+				problem(`Couldn't match "${e.boss}" in an override to a Pokémon, so that override does nothing.\nFix on the edit page: correct or delete it under Your fixes.`);
 				return;
 			}
 			// Like a ScrapedDuck event, a featured one with daily hours becomes one event, and one boss, per day.
@@ -60,7 +60,7 @@ export function applyOverrides(
 			if (e.block) {
 				const bl = e.block;
 				blockEv = windows.find(({ ev }) => ev && ms(bl.start) >= ms(ev.start) && ms(bl.end) <= ms(ev.end))?.ev;
-				if (!blockEv) problem(`Override #${i + 1} puts block "${bl.name}" outside its event's hours, so the block isn't shown.\nFix at a computer: correct its times in data/overrides.json.`);
+				if (!blockEv) problem(`Override #${i + 1} puts block "${bl.name}" outside its event's hours, so the block isn't shown.\nFix on the edit page: correct or delete it under Your fixes.`);
 				else {
 					blockId = `${blockEv.id}-${slug(bl.name)}`;
 					if (!blockEv.blocks.some((x) => x.id === blockId)) blockEv.blocks.push({ id: blockId, ...bl });
@@ -90,7 +90,7 @@ export function applyOverrides(
 			(e.boss.includes(':') ? b.id === e.boss : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
 		const hits = bosses.filter(hit);
 		if (!hits.length) {
-			problem(`Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board, so it does nothing.\nFix at a computer: check the form or id in data/overrides.json.`);
+			problem(`Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board, so it does nothing.\nFix on the edit page: correct or delete it under Your fixes.`);
 			return;
 		}
 		if (e.action === 'remove') {
@@ -102,17 +102,17 @@ export function applyOverrides(
 			// The next run finds an undated boss again by its form and open end, so changing those would restart it.
 			const locked = b.end === null ? (['end', 'form', 'catchForm'] as const).filter((k) => rest[k] != null) : [];
 			if (locked.length) {
-				problem(`Override #${i + 1} can't change ${locked.join(' and ')} on ${b.name} while its end date is open, so that change wasn't made.\nFix at a computer: remove the boss and add it again, or use an alias, in data/overrides.json.`);
+				problem(`Override #${i + 1} can't change ${locked.join(' and ')} on ${b.name} while its end date is open, so that change wasn't made.\nFix on the edit page: correct or delete it under Your fixes.`);
 				continue;
 			}
 			if ((rest.form !== undefined || rest.catchForm !== undefined) && (!dex[rest.form ?? b.form] || !dex[rest.catchForm ?? b.catchForm])) {
-				problem(`Unknown form "${rest.form ?? b.form}" or "${rest.catchForm ?? b.catchForm}" in override #${i + 1}, so the boss was left unchanged.\nFix at a computer: correct the form in data/overrides.json.`);
+				problem(`Unknown form "${rest.form ?? b.form}" or "${rest.catchForm ?? b.catchForm}" in override #${i + 1}, so the boss was left unchanged.\nFix on the edit page: correct or delete it under Your fixes.`);
 				continue;
 			}
 			Object.assign(b, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), { source: 'override' });
 			if (rest.form !== undefined || rest.catchForm !== undefined || rest.tier !== undefined || rest.start !== undefined) {
 				if (!dex[b.form] || !dex[b.catchForm]) {
-					problem(`Unknown form "${b.form}" or "${b.catchForm}" in override #${i + 1}, so the boss was not rebuilt.\nFix at a computer: correct the form in data/overrides.json.`);
+					problem(`Unknown form "${b.form}" or "${b.catchForm}" in override #${i + 1}, so the boss was not rebuilt.\nFix on the edit page: correct or delete it under Your fixes.`);
 				} else {
 					// Same formula as a new boss, so a later `add` of it replaces this one.
 					const r = makeBoss(
@@ -121,7 +121,7 @@ export function applyOverrides(
 						dex,
 					);
 					if (bosses.some((x) => x !== b && x.id === r.id)) {
-						problem(`Override #${i + 1} would give ${r.name} the same id as another boss, so it kept its old id.\nFix at a computer: look for a duplicate in data/overrides.json.`);
+						problem(`Override #${i + 1} would give ${r.name} the same id as another boss, so it kept its old id.\nFix on the edit page: correct or delete it under Your fixes.`);
 					} else b.id = r.id;
 					if (rest.form !== undefined || rest.catchForm !== undefined) Object.assign(b, { name: r.name, catchName: r.catchName, sprite: r.sprite, weather: r.weather, cp: r.cp });
 				}
@@ -131,7 +131,7 @@ export function applyOverrides(
 				if (stats) {
 					b.cp.min = cpAt(stats, ivFloor, 20);
 					b.cp.boostedMin = b.battle === 'max' ? null : cpAt(stats, ivFloor, 25);
-				} else problem(`Unknown form "${b.form}" in an override, so ivFloor was not applied.\nFix at a computer: correct the form in data/overrides.json.`);
+				} else problem(`Unknown form "${b.form}" in an override, so ivFloor was not applied.\nFix on the edit page: correct or delete it under Your fixes.`);
 			}
 			if (cp) b.cp = { ...cp };
 		}

@@ -113,7 +113,7 @@ describe('crossCheck', () => {
 			{
 				id: 'stats:DUGTRIO',
 				message:
-					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111), and the site uses pokemon-go-api's, so its CP may be off.\nCheck another source; if pokemon-go-api is wrong, fix at a computer: set cp in data/overrides.json.",
+					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111), and the site uses pokemon-go-api's, so its CP may be off.\nCheck another source; if pokemon-go-api is wrong, fix on the edit page: override the boss's CP.",
 			},
 		]);
 	});

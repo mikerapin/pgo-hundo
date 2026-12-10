@@ -38,7 +38,7 @@ If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable
 
 ### Telegram notifications
 
-The pipeline sends a Telegram message when a problem opens and again when it clears, not on every run. Each problem takes two lines: what happened and what the site shows, then what happens next. That second line says the problem clears by itself, that it's cosmetic, or "Fix at a computer:" and what to change. When a problem clears, because it was fixed or no longer applies, the message repeats only its first line, after "Cleared:". An event with no bosses listed alerts once when it's found and again if it starts with none. Each message ends with a link to the live site. To set it up:
+The pipeline sends a Telegram message when a problem opens and again when it clears, not on every run. Each problem takes two lines: what happened and what the site shows, then what happens next. That second line says the problem clears by itself, that it's cosmetic, "Fix on the edit page:" and what to change there, or "Fix at a computer:" for the few problems the edit page can't fix. When a problem clears, because it was fixed or no longer applies, the message repeats only its first line, after "Cleared:". An event with no bosses listed alerts once when it's found and again if it starts with none. Each message ends with a link to the edit page. To set it up:
 
 1. Create a bot with @BotFather and note the bot token.
 2. Send the bot any message. Then run this in a terminal. It asks for the token and prints your chat id:
@@ -85,6 +85,24 @@ Teach the matcher a name it can't resolve. `name` is the raw ScrapedDuck name, a
 ```
 
 Hundo CP is `floor((Atk+15)·√(Def+15)·√(Sta+15)·CPM²/10)`, with CPM 0.5974 at level 20 and 0.667934 at level 25 (weather boosted).
+
+## Edit page
+
+`https://hundo.confusing.space/edit` fixes data from your phone. It lists the open problems, shows each boss with its **Your fix** or **From source** label, and saves changes to `data/overrides.json`. Each Telegram alert links to it.
+
+To set it up, make a token the page uses to save:
+
+1. On GitHub, go to **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, then **Generate new token**.
+2. Under **Repository access**, choose **Only select repositories** and pick `pgo-hundo`.
+3. Under **Permissions**, set **Contents** to **Read and write**.
+4. Set the expiration to 30 days.
+5. Generate the token and paste it into the edit page when it asks.
+
+Open the page in Safari or Chrome. Telegram's in-app browser keeps its own storage and doesn't remember the token. In Telegram, set links to open in your browser.
+
+A save makes one commit to `main`. The workflow publishes it in a few minutes.
+
+The token stays in your browser. Anyone who has it can change any file in the repo except the workflow files, and that includes the pipeline code the Action runs, which has access to the Telegram secrets. Treat it like a password. To revoke it, go to **Settings**, **Developer settings**, **Fine-grained tokens**, then choose **Revoke**.
 
 ## Releases
 

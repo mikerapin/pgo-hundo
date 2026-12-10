@@ -106,7 +106,7 @@ describe('run', () => {
 		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
-			"Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then.\n\nhttps://hundo.confusing.space/",
+			"Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then.\n\nhttps://hundo.confusing.space/edit",
 		);
 		expect(r.write).toBe(false);
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
@@ -199,7 +199,7 @@ describe('run', () => {
 		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
 		const bad = () => run(inputs({ overridesRaw: typo }));
 		expect(bad).toThrow(BoardInvalid);
-		expect(bad).toThrow(/^The new board failed validation, so nothing new was published: Mega Slowbro \(raid:mega:SLOWBRO_MEGA:[^)]+\) end: end must be after start\.\nFix at a computer: check that boss's override in data\/overrides\.json\.$/);
+		expect(bad).toThrow(/^The new board failed validation, so nothing new was published: Mega Slowbro \(raid:mega:SLOWBRO_MEGA:[^)]+\) end: end must be after start\.\nFix on the edit page: delete that boss's fix under Your fixes\.$/);
 		// Not a boss: no promise about a boss's override.
 		expect(new BoardInvalid('events.0.start: not a valid time').message).toBe(
 			"The new board failed validation, so nothing new was published: events.0.start: not a valid time.\nFix at a computer: check data/overrides.json, then the Update data step's log.",

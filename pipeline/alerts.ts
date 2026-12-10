@@ -1,8 +1,8 @@
 import { appendFileSync } from 'node:fs';
 import type { Problem } from './problems.ts';
 
-// Each alert ends with the live site, to check what players see.
-const LINK = 'https://hundo.confusing.space/';
+// Each alert ends with the edit page, where its problem can be fixed.
+const LINK = 'https://hundo.confusing.space/edit';
 const LIMIT = 4000;
 
 /** A problem saved as unsent never went out: it opens again, and its going away isn't news. */

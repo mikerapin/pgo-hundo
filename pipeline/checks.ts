@@ -62,7 +62,7 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 	// the next run compares against the already-low board.
 	const was = prevProblems.find((p) => p.id === 'drop:raids')?.baseline ?? (prevBoard ? liveRaids(prevBoard.bosses) : 0);
 	if (was > 0 && (cur === 0 || cur < was / 2)) {
-		out.push({ id: 'drop:raids', message: `Live raid bosses fell from ${was} to ${cur}.\nCompare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.`, baseline: was });
+		out.push({ id: 'drop:raids', message: `Live raid bosses fell from ${was} to ${cur}.\nCompare the site with Leek Duck; if bosses are missing, fix on the edit page: add them with Add a boss.`, baseline: was });
 	}
 
 	const withBosses = new Set(board.bosses.flatMap((b) => b.eventIds));
@@ -75,7 +75,7 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 		// An event first seen after it started gets only the reminder; one already flagged stays open until it has bosses.
 		if (start > t || wasOpen.has(`tba:${e.id}`)) open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses listed yet, ${shows}\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert.`);
 		// The reminder for an event that has started and still lists no bosses.
-		if (start <= t) open(`tba-live:${e.id}`, `${e.name} has started with no bosses listed, ${shows}\nFix at a computer: add the bosses in data/overrides.json.`);
+		if (start <= t) open(`tba-live:${e.id}`, `${e.name} has started with no bosses listed, ${shows}\nFix on the edit page: Add bosses.`);
 	}
 
 	const unended = featured.filter((e) => parseWhen(e.end).getTime() > t);

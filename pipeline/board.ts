@@ -160,14 +160,14 @@ export function buildBoard(
 	const problems = new Map<string, Problem>();
 	const open = (id: string, message: string) => problems.set(id, { id, message });
 	const noMatch = (raw: string) =>
-		open(`name:${raw}`, `Couldn't match "${raw}" to a Pokémon, so it's missing from the site.\nFix at a computer: add an alias in data/overrides.json.`);
+		open(`name:${raw}`, `Couldn't match "${raw}" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon.`);
 	const parse = (raw: string) => {
 		const p = parseName(raw, dex, aliases);
 		if (!p) noMatch(raw);
 		return p;
 	};
 	const noTier = (raw: string) =>
-		open(`tier:${raw}`, `Couldn't tell which raid tier "${raw}" is, so it's missing from the site.\nFix at a computer: add it with an override in data/overrides.json.`);
+		open(`tier:${raw}`, `Couldn't tell which raid tier "${raw}" is, so it's missing from the site.\nFix on the edit page: add it with Add a boss.`);
 
 	const bosses = new Map<string, Boss>();
 	const add = (b: Boss) => {
@@ -203,7 +203,7 @@ export function buildBoard(
 			const label = isStr(e?.name) ? e.name : id;
 			open(
 				`record:${id}`,
-				`Skipped a ScrapedDuck event with unusable data ("${label}"), so it's missing from the site.\nFix at a computer if it matters: add it in data/overrides.json.`,
+				`Skipped a ScrapedDuck event with unusable data ("${label}"), so it's missing from the site.\nFix on the edit page if it matters: add its bosses with Add a boss.`,
 			);
 			continue;
 		}

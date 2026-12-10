@@ -89,7 +89,7 @@ describe('runChecks', () => {
 	it('keeps a raid drop open, with its count from before the drop, until half the raids are back', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
 		const [opened] = runChecks({ ...base, board: cur(3), prevBoard: prevOf(14) });
-		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3.\nCompare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.', baseline: 14 });
+		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3.\nCompare the site with Leek Duck; if bosses are missing, fix on the edit page: add them with Add a boss.', baseline: 14 });
 		// The next run compares against a board that's already low; the drop stays open.
 		const prevProblems = JSON.parse(JSON.stringify([opened]));
 		expect(runChecks({ ...base, board: cur(3), prevBoard: prevOf(3), prevProblems })).toEqual([opened]);

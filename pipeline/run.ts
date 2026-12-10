@@ -29,8 +29,8 @@ export class NoPokedex extends Error {
 export class BoardInvalid extends Error {
 	/** onBoss: the issue names a boss, so its override is the likely cause. */
 	constructor(issue: string, onBoss = false) {
-		const fix = onBoss ? "check that boss's override in data/overrides.json." : "check data/overrides.json, then the Update data step's log.";
-		super(`The new board failed validation, so nothing new was published: ${issue}.\nFix at a computer: ${fix}`);
+		const fix = onBoss ? "Fix on the edit page: delete that boss's fix under Your fixes." : "Fix at a computer: check data/overrides.json, then the Update data step's log.";
+		super(`The new board failed validation, so nothing new was published: ${issue}.\n${fix}`);
 		this.name = 'BoardInvalid';
 	}
 }
