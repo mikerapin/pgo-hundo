@@ -26,6 +26,55 @@ A static site that shows the 100% IV (hundo) CP values for Pokémon GO raid boss
 
 A scheduled GitHub Actions job runs it on a regular cadence. Entries the sources get wrong are fixed in `data/overrides.json`, and anything the pipeline can't resolve is written to `data/problems.json`.
 
+### The workflow
+
+`.github/workflows/update-and-deploy.yml` runs `npm run update-data`, checks and tests, commits any changed data as `github-actions[bot]`, builds, and deploys to GitHub Pages. It runs:
+
+- Every 6 hours, at minute 17 (UTC).
+- On every push to `main` except the bot's own data commits. A push that changes `data/overrides.json` runs it.
+- By hand: open the **Actions** tab, pick **Update data and deploy**, and choose **Run workflow**.
+
+If `update-data` fails, the job stops before the build and the live site keeps its last deploy. GitHub emails you about the failed run.
+
+### Telegram notifications
+
+The pipeline sends new problems to a Telegram chat. To set it up:
+
+1. Create a bot with @BotFather and note the bot token.
+2. Message the bot, then find your chat id.
+3. Run `gh secret set TELEGRAM_BOT_TOKEN` and paste the token at the prompt.
+4. Run `gh secret set TELEGRAM_CHAT_ID` and paste the chat id at the prompt.
+
+Paste values only into those prompts. Without the secrets, the pipeline prints the message to the job log instead.
+
+### Fixing data with overrides
+
+`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
+
+Drop a boss that shouldn't show:
+
+```json
+{ "action": "remove", "boss": "SNORLAX", "until": "2026-12-20T10:00", "note": "Not in this raid." }
+```
+
+Change fields on a boss (`shiny`, `tier`, `start`, `end`, `form`, `catchForm`, `ivFloor`, `cp`):
+
+```json
+{ "action": "edit", "boss": "SNORLAX", "set": { "shiny": true }, "until": "2026-12-20T10:00" }
+```
+
+Add a boss the sources missed:
+
+```json
+{ "action": "add", "boss": "Snorlax", "battle": "raid", "tier": 5, "start": "2026-12-18T10:00", "end": "2026-12-18T11:00", "shiny": true }
+```
+
+Teach the matcher a name it can't resolve:
+
+```json
+{ "action": "alias", "source": "Hisuian Zorua", "name": "Zorua (Hisui)", "boss": "ZORUA_HISUIAN" }
+```
+
 Hundo CP is `floor((Atk+15)·√(Def+15)·√(Sta+15)·CPM²/10)`, with CPM 0.5974 at level 20 and 0.667934 at level 25 (weather boosted).
 
 ## Credits

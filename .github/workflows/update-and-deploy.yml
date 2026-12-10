@@ -1,0 +1,77 @@
+# Refreshes the data every 6 hours, commits changes, and deploys to GitHub Pages.
+name: Update data and deploy
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  # Pushes to main, except the bot's own data commits, so they don't retrigger.
+  push:
+    branches: ['main']
+    paths-ignore:
+      - 'public/data/**'
+      - 'data/pokemon.json'
+      - 'data/problems.json'
+      - 'public/sprites/**'
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Queue runs instead of cancelling a deploy in progress.
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          # A queued run starts from the latest data, not the commit that triggered it.
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Update data
+        run: npm run update-data
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check and test
+        run: npm run check && npm test
+      - name: Commit data
+        run: |
+          if [ -n "$(git status --porcelain -- public/data data public/sprites)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add public/data data public/sprites
+            git commit -m "data: update $(date -u '+%Y-%m-%d %H:%M') UTC"
+            git push origin main || {
+              git pull --rebase -X theirs origin main
+              git push origin main
+            }
+          fi
+      - name: Build
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
