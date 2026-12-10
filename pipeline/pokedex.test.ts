@@ -113,7 +113,7 @@ describe('crossCheck', () => {
 			{
 				id: 'stats:DUGTRIO',
 				message:
-					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111). The site uses pokemon-go-api's, so its CP may be off.",
+					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111), and the site uses pokemon-go-api's, so its CP may be off.\nCheck another source; if pokemon-go-api is wrong, fix at a computer: set cp in data/overrides.json.",
 			},
 		]);
 	});
@@ -153,7 +153,7 @@ describe('spriteProblems', () => {
 		const slim = { results: pokeapi.results.filter((r: { name: string }) => r.name !== 'diglett-alola') };
 		const d = buildPokedex(pga, slim);
 		expect(spriteProblems(d, ['DIGLETT_ALOLA'])).toEqual([
-			{ id: 'sprite:DIGLETT_ALOLA', message: 'No sprite found for Alolan Diglett; showing the base form.' },
+			{ id: 'sprite:DIGLETT_ALOLA', message: "No sprite found for Alolan Diglett, so the site shows the base form's picture.\nCosmetic: the numbers are right." },
 		]);
 		expect(spriteProblems(d, ['DIGLETT'])).toEqual([]);
 		expect(spriteProblems(dex, ['DIGLETT_ALOLA'])).toEqual([]);

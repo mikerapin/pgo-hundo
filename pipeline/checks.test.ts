@@ -58,7 +58,7 @@ describe('runChecks', () => {
 	});
 	it('reports a failed source', () => {
 		const r = runChecks({ ...base, sources: [{ name: 'pvpoke', ok: false }] });
-		expect(r).toEqual([{ id: 'source:pvpoke', message: "Couldn't fetch pvpoke (or it returned unusable data). The site keeps its last data until the next run." }]);
+		expect(r).toEqual([{ id: 'source:pvpoke', message: "Couldn't fetch pvpoke (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back." }]);
 	});
 	it('flags stale sources past their limits only', () => {
 		expect(ids(runChecks({ ...base, scrapedDuckCommit: days(3) }))).toEqual(['stale:scrapedduck']);
@@ -69,14 +69,14 @@ describe('runChecks', () => {
 	it('flags a freshness date it can’t read', () => {
 		const r = runChecks({ ...base, scrapedDuckCommit: 'yesterday', pgaLastModified: 'Not a date' });
 		expect(r).toEqual([
-			{ id: 'stale:scrapedduck', message: "Couldn't read when ScrapedDuck last updated, so there's no telling whether its data is stale." },
-			{ id: 'stale:pokemon-go-api', message: "Couldn't read when pokemon-go-api last updated, so there's no telling whether its data is stale." },
+			{ id: 'stale:scrapedduck', message: "Couldn't read when ScrapedDuck last updated, so there's no telling whether its data is stale.\nClears by itself once the date can be read." },
+			{ id: 'stale:pokemon-go-api', message: "Couldn't read when pokemon-go-api last updated, so there's no telling whether its data is stale.\nClears by itself once the date can be read." },
 		]);
 		// Without ScrapedDuck's date a frozen feed would look fresh; pokemon-go-api's header is optional.
 		expect(ids(runChecks({ ...base, scrapedDuckCommit: null, pgaLastModified: null }))).toEqual(['stale:scrapedduck']);
 	});
 	it('says override changes wait while ScrapedDuck is down', () => {
-		expect(runChecks({ ...base, sources: [{ name: 'scrapedduck', ok: false }] })[0].message).toMatch(/Changes to data\/overrides\.json won't publish until it's back\.$/);
+		expect(runChecks({ ...base, sources: [{ name: 'scrapedduck', ok: false }] })[0].message).toMatch(/; changes to data\/overrides\.json wait until then\.$/);
 	});
 	it('flags a drop in live raids', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
@@ -89,7 +89,7 @@ describe('runChecks', () => {
 	it('keeps a raid drop open, with its count from before the drop, until half the raids are back', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
 		const [opened] = runChecks({ ...base, board: cur(3), prevBoard: prevOf(14) });
-		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3. Compare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.', baseline: 14 });
+		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3.\nCompare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.', baseline: 14 });
 		// The next run compares against a board that's already low; the drop stays open.
 		const prevProblems = JSON.parse(JSON.stringify([opened]));
 		expect(runChecks({ ...base, board: cur(3), prevBoard: prevOf(3), prevProblems })).toEqual([opened]);
@@ -105,7 +105,9 @@ describe('runChecks', () => {
 		const run = (start: string, end: string) =>
 			runChecks({ ...base, board: { ...base.board, events: [event('mbd', 'max-battle-day', start, end)] } });
 		const r = run('2026-12-20T10:00', '2026-12-20T17:00');
-		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses listed yet, so the site shows "Full details not announced yet." This clears by itself once ScrapedDuck lists them; act only if it\'s still empty on the day.' }]);
+		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses listed yet, so the site shows "Full details not announced yet."\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert.' }]);
+		expect(run('2026-12-09T10:00', '2026-12-09T17:00').map((x) => x.id)).toEqual(['tba:mbd', 'tba-live:mbd']);
+		expect(r.map((x) => x.id)).toEqual(['tba:mbd']);
 		expect(run('2026-12-24T10:00', '2026-12-24T17:00')).toEqual([]);
 		expect(run('2026-12-01T10:00', '2026-12-01T17:00')).toEqual([]);
 	});

@@ -26,7 +26,12 @@ describe('diffProblems', () => {
 describe('formatAlert', () => {
 	it('returns null when nothing changed', () => expect(formatAlert([], [])).toBeNull());
 	it('lists opened, then fixed, then the link', () => {
-		expect(formatAlert([p('a')], [p('b')])).toBe(`msg a\nFixed: msg b\n${LINK}`);
+		expect(formatAlert([p('a')], [p('b')])).toBe(`msg a\n\nFixed: msg b\n\n${LINK}`);
+	});
+	it('prints only the first line of a resolved problem, both lines of an opened one, and a blank line between problems', () => {
+		const two = (id: string) => p(id, `first ${id}\nsecond ${id}`);
+		expect(formatAlert([two('a'), p('c')], [two('b')])).toBe(`first a\nsecond a\n\nmsg c\n\nFixed: first b\n\n${LINK}`);
+		expect(formatAlert([], [two('b')])).not.toContain('second b');
 	});
 	it('stays under 4,000 characters with 500 problems and says how many it dropped', () => {
 		const many = Array.from({ length: 500 }, (_, i) => p(`x${i}`, `Problem number ${i} with some padding text to take room`));
@@ -77,7 +82,7 @@ describe('sendTelegram', () => {
 
 describe('deliver', () => {
 	const env = { TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1' };
-	const sprites = { id: 'sprites', message: "Couldn't download 2 sprite(s); those bosses show no picture until the next run." };
+	const sprites = { id: 'sprites', message: "Couldn't download 2 sprite(s), so those bosses show no picture.\nClears by itself on a later run." };
 
 	it('saves the problems after the alert is sent, and only when they changed', async () => {
 		const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
@@ -98,7 +103,7 @@ describe('deliver', () => {
 		const out = outputFile();
 		await expect(deliver([], [p('a')], 0, save, { ...env, GITHUB_OUTPUT: out })).resolves.toBeUndefined();
 		expect(save).toHaveBeenCalledWith([{ ...p('a'), unsent: true }]);
-		expect(log.mock.calls.map((c) => c[0])).toEqual([`msg a\n${LINK}`, '::error::Telegram alert failed: HTTP 500']);
+		expect(log.mock.calls.map((c) => c[0])).toEqual([`msg a\n\n${LINK}`, '::error::Telegram alert failed: HTTP 500']);
 		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\n');
 	});
 	it('treats a timeout like any failed send', async () => {
@@ -155,10 +160,10 @@ describe('deliver', () => {
 		const save = vi.fn();
 		await deliver([p('a')], [p('a')], 2, save, {});
 		expect(save).toHaveBeenLastCalledWith([p('a'), sprites]);
-		expect(log).toHaveBeenLastCalledWith(`${sprites.message}\n${LINK}`);
+		expect(log).toHaveBeenLastCalledWith(`${sprites.message}\n\n${LINK}`);
 		await deliver([p('a'), sprites], [p('a')], 0, save, {});
 		expect(save).toHaveBeenLastCalledWith([p('a')]);
-		expect(log).toHaveBeenLastCalledWith(`Fixed: ${sprites.message}\n${LINK}`);
+		expect(log).toHaveBeenLastCalledWith(`Fixed: Couldn't download 2 sprite(s), so those bosses show no picture.\n\n${LINK}`);
 		log.mockRestore();
 	});
 });
@@ -177,10 +182,10 @@ describe('withFatal', () => {
 		const err = new OverridesInvalid('0.until: not a valid time');
 		await deliver(saved, withFatal(saved, err), 0, save, env);
 		await deliver(saved, withFatal(saved, err), 0, save, env);
-		expect(sent(fetch)).toEqual([`${err.message}\n${LINK}`]);
+		expect(sent(fetch)).toEqual([`${err.message}\n\n${LINK}`]);
 		expect(saved).toEqual([p('a'), { id: 'fatal:OverridesInvalid', message: err.message }]);
 		await deliver(saved, [p('a')], 0, save, env);
-		expect(sent(fetch)[1]).toBe(`Fixed: ${err.message}\n${LINK}`);
+		expect(sent(fetch)[1]).toBe(`Fixed: ${err.message.split("\n")[0]}\n\n${LINK}`);
 	});
 
 	it('replaces an earlier fatal error with a new one', () => {

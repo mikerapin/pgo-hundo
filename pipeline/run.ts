@@ -14,21 +14,21 @@ type Dex = Record<string, PokedexEntry>;
 
 export class OverridesInvalid extends Error {
 	constructor(issue: string) {
-		super(`data/overrides.json is invalid: ${issue}. The site keeps its last data.`);
+		super(`data/overrides.json is invalid (${issue}), so nothing new was published.\nFix at a computer: correct data/overrides.json.`);
 		this.name = 'OverridesInvalid';
 	}
 }
 
 export class NoPokedex extends Error {
 	constructor() {
-		super("Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable. The site keeps its last data.");
+		super("Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable, so nothing new was published.\nClears by itself once those sources recover.");
 		this.name = 'NoPokedex';
 	}
 }
 
 export class BoardInvalid extends Error {
 	constructor(issue: string) {
-		super(`The new board failed validation (${issue}). Nothing was published; the site keeps its last data.`);
+		super(`The new board failed validation (${issue}), so nothing new was published.\nFix at a computer: the Update data step's log says which boss failed.`);
 		this.name = 'BoardInvalid';
 	}
 }

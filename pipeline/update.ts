@@ -111,7 +111,7 @@ try {
 } catch (e) {
 	// Any other throw is a crash: it alerts once like the known errors, instead of only turning the run red.
 	const known = e instanceof OverridesInvalid || e instanceof NoPokedex || e instanceof BoardInvalid;
-	const err = known ? e : new Error(`The data update crashed: ${errText(e)}. The site keeps its last data; see the Update data step's log.`);
+	const err = known ? e : new Error(`The data update crashed (${errText(e).split('\n')[0]}), so nothing new was published.\nFix at a computer: see the Update data step's log.`);
 	console.error(known ? e.message : e);
 	await deliver(prevProblems, withFatal(prevProblems, err), 0, (problems) => writeJson(PROBLEMS, problems));
 	process.exit(1);

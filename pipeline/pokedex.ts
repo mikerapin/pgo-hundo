@@ -152,7 +152,7 @@ export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys
 		if (!same(e.ownStats, theirs)) {
 			problems.push({
 				id: `stats:${key}`,
-				message: `pokemon-go-api and PvPoke disagree on ${e.name}'s stats (${fmt(e.ownStats)} vs ${fmt(theirs)}). The site uses pokemon-go-api's, so its CP may be off.`,
+				message: `pokemon-go-api and PvPoke disagree on ${e.name}'s stats (${fmt(e.ownStats)} vs ${fmt(theirs)}), and the site uses pokemon-go-api's, so its CP may be off.\nCheck another source; if pokemon-go-api is wrong, fix at a computer: set cp in data/overrides.json.`,
 			});
 		}
 	}
@@ -164,7 +164,7 @@ export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys
 export function spriteProblems(dex: Record<string, PokedexEntry>, keys: string[]): Problem[] {
 	return keys
 		.filter((k) => dex[k] && !dex[k].pokeapiMatched)
-		.map((k) => ({ id: `sprite:${k}`, message: `No sprite found for ${dex[k].name}; showing the base form.` }));
+		.map((k) => ({ id: `sprite:${k}`, message: `No sprite found for ${dex[k].name}, so the site shows the base form's picture.\nCosmetic: the numbers are right.` }));
 }
 
 type Loose = { name?: unknown; ownStats?: Stats; catchStats?: Stats; types?: unknown; catchTypes?: unknown; sprite?: unknown } | null;

@@ -106,7 +106,7 @@ describe('run', () => {
 		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
-			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run. Changes to data/overrides.json won't publish until it's back.\nhttps://mikerapin.github.io/pgo-hundo/",
+			"Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then.\n\nhttps://mikerapin.github.io/pgo-hundo/",
 		);
 		expect(r.write).toBe(false);
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
@@ -129,7 +129,7 @@ describe('run', () => {
 	it('throws OverridesInvalid with the first issue', () => {
 		const bad = () => run(inputs({ overridesRaw: [{ action: 'remove', boss: 'X', until: 'soon' }] }));
 		expect(bad).toThrow(OverridesInvalid);
-		expect(bad).toThrow('data/overrides.json is invalid: 0.until: not a valid time. The site keeps its last data.');
+		expect(bad).toThrow('data/overrides.json is invalid (0.until: not a valid time), so nothing new was published.\nFix at a computer: correct data/overrides.json.');
 	});
 
 	it('falls back to the previous Pokédex, and throws NoPokedex with none', () => {
@@ -172,7 +172,7 @@ describe('run', () => {
 		expect(r.pokedex).toEqual(first.pokedex);
 		expect(warned()).toEqual(['data/pokemon.json is unusable (DIALGA has no numeric stats); ignoring it.']);
 		expect(() => run(inputs({ prev: { board: null, pokedex: saved, problems: [] } }, { 'pokemon-go-api': [] }))).toThrow(
-			"Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable. The site keeps its last data.",
+			"Couldn't build the Pokédex: pokemon-go-api or PokeAPI gave no usable data and data/pokemon.json is missing or unusable, so nothing new was published.\nClears by itself once those sources recover.",
 		);
 	});
 
@@ -199,7 +199,7 @@ describe('run', () => {
 		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
 		const bad = () => run(inputs({ overridesRaw: typo }));
 		expect(bad).toThrow(BoardInvalid);
-		expect(bad).toThrow(/^The new board failed validation \(bosses\.\d+\.end: end must be after start\)\. Nothing was published; the site keeps its last data\.$/);
+		expect(bad).toThrow(/^The new board failed validation \(bosses\.\d+\.end: end must be after start\), so nothing new was published\.\nFix at a computer: the Update data step's log says which boss failed\.$/);
 	});
 
 	it('writes when the content changes, however fresh the last update', () => {

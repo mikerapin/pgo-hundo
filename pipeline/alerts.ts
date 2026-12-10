@@ -14,11 +14,12 @@ export function diffProblems(prev: Problem[], next: Problem[]): { opened: Proble
 }
 
 export function formatAlert(opened: Problem[], resolved: Problem[]): string | null {
-	const lines = [...opened.map((p) => p.message), ...resolved.map((p) => `Fixed: ${p.message}`)];
+	// A message's first line says what happened and its second what happens next or what to do, so a fix repeats only the first.
+	const lines = [...opened.map((p) => p.message), ...resolved.map((p) => `Fixed: ${p.message.split('\n')[0]}`)];
 	if (!lines.length) return null;
-	const tail = `\n${LINK}`;
+	const tail = `\n\n${LINK}`;
 	let n = lines.length;
-	const text = () => lines.slice(0, n).join('\n') + (n < lines.length ? `\n…and ${lines.length - n} more.` : '') + tail;
+	const text = () => lines.slice(0, n).join('\n\n') + (n < lines.length ? `\n\n…and ${lines.length - n} more.` : '') + tail;
 	while (text().length > LIMIT && n > 0) n--;
 	return text();
 }
@@ -61,7 +62,7 @@ export async function deliver(
 	env: Record<string, string | undefined> = process.env,
 ): Promise<void> {
 	const problems = spritesFailed
-		? [...next, { id: 'sprites', message: `Couldn't download ${spritesFailed} sprite(s); those bosses show no picture until the next run.` }]
+		? [...next, { id: 'sprites', message: `Couldn't download ${spritesFailed} sprite(s), so those bosses show no picture.\nClears by itself on a later run.` }]
 		: next;
 	const { opened, resolved } = diffProblems(prev, problems);
 	const text = formatAlert(opened, resolved);

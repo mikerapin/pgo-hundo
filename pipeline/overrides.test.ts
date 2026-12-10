@@ -69,8 +69,8 @@ describe('misses and rebuilds', () => {
 			{ action: 'edit', boss: 'NOPE', set: { shiny: true }, until: '2027-01-01T00:00' },
 		]);
 		expect(out.problems).toEqual([
-			{ id: 'override:remove:NOPE', message: "Override #1 (remove NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
-			{ id: 'override:edit:NOPE', message: "Override #2 (edit NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
+			{ id: 'override:remove:NOPE', message: "Override #1 (remove NOPE) didn't match any boss on the board, so it does nothing.\nFix at a computer: check the form or id in data/overrides.json." },
+			{ id: 'override:edit:NOPE', message: "Override #2 (edit NOPE) didn't match any boss on the board, so it does nothing.\nFix at a computer: check the form or id in data/overrides.json." },
 		]);
 	});
 	it('rebuilds name, sprite, and cp when form is edited, and recomputes the id', () => {
@@ -95,7 +95,7 @@ describe('misses and rebuilds', () => {
 		expect(ids).toContain(slow.id);
 		expect(ids).toContain(twin.id);
 		expect(out.problems.map((p) => p.message)).toEqual([
-			'Override #2 would give Deino the same id as another boss; kept its old id. Check for a duplicate in data/overrides.json.',
+			'Override #2 would give Deino the same id as another boss, so it kept its old id.\nFix at a computer: look for a duplicate in data/overrides.json.',
 		]);
 		expect(ofForm(out, 'DEINO').find((b) => b.id === slow.id)).toMatchObject({ name: 'Deino', source: 'override' });
 		expect(BossesFileSchema.safeParse({ updatedAt: '2026-12-09T12:00', sources: {}, ...out }).success).toBe(true);
@@ -126,7 +126,7 @@ describe('misses and rebuilds', () => {
 			const field = Object.keys(set)[0];
 			expect(out.problems).toEqual([{
 				id: 'override:edit:PYUKUMUKU',
-				message: `Override #1 can't change ${field} on Pyukumuku while its end date is open; use remove plus add, or an alias.`,
+				message: `Override #1 can't change ${field} on Pyukumuku while its end date is open, so that change wasn't made.\nFix at a computer: remove the boss and add it again, or use an alias, in data/overrides.json.`,
 			}]);
 		}
 		const tier = run([{ action: 'edit', boss: 'PYUKUMUKU', set: { tier: 5 }, until: '2027-01-01T00:00' }]);
@@ -199,7 +199,7 @@ describe('add', () => {
 	});
 	it('opens a problem for a block outside its event and does not extend the event', () => {
 		const out = run([{ ...deino, block: { name: 'Late', start: '2026-12-12T18:00', end: '2026-12-12T19:00' } }]);
-		expect(out.problems.map((p) => p.message)).toEqual([`Override #1 puts block "Late" outside its event's hours.`]);
+		expect(out.problems.map((p) => p.message)).toEqual([`Override #1 puts block "Late" outside its event's hours, so the block isn't shown.\nFix at a computer: correct its times in data/overrides.json.`]);
 		const e = out.events.find((x) => x.id === 'max-battle-day-2026-12-12')!;
 		expect(e.blocks).toEqual([]);
 		expect(e.end).toBe('2026-12-12T17:00');

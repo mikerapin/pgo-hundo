@@ -38,7 +38,7 @@ If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable
 
 ### Telegram notifications
 
-The pipeline sends a Telegram message when a problem opens and again when it clears, never on every run. Each message says what the site is showing and whether the problem clears by itself; the ones that need a fix start that part with "Fix at a computer". It ends with a link to the live site. To set it up:
+The pipeline sends a Telegram message when a problem opens and again when it clears, not on every run. Each problem takes two lines: what happened and what the site shows, then what happens next. That second line says the problem clears by itself, that it's cosmetic, or "Fix at a computer:" and what to change. A cleared problem repeats only its first line, after "Fixed:". An event with no bosses listed alerts once when it's found and again if it starts with none. Each message ends with a link to the live site. To set it up:
 
 1. Create a bot with @BotFather and note the bot token.
 2. Send the bot any message. Then run this in a terminal. It asks for the token and prints your chat id:
