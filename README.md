@@ -1,6 +1,6 @@
 # PGo Hundo
 
-A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up. It lives at https://hundo.confusing.space/; the old address, https://mikerapin.github.io/pgo-hundo/, redirects there.
+A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up. It lives at https://pgohundo.com/. The old address, https://mikerapin.github.io/pgo-hundo/, and www.pgohundo.com redirect there.
 
 ## Development
 
@@ -88,7 +88,7 @@ Hundo CP is `floor((Atk+15)·√(Def+15)·√(Sta+15)·CPM²/10)`, with CPM 0.59
 
 ## Edit page
 
-`https://hundo.confusing.space/edit` fixes data from your phone. It lists the open problems, shows each boss with its **Your fix** or **From source** label, and saves changes to `data/overrides.json`. Each Telegram alert links to it.
+`https://pgohundo.com/edit` fixes data from your phone. It lists the open problems, shows each boss with its **Your fix** or **From source** label, and saves changes to `data/overrides.json`. Each Telegram alert links to it.
 
 To set it up, make a token the page uses to save:
 
