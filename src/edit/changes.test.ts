@@ -97,6 +97,22 @@ describe('entriesFor', () => {
     const e: Overrides[number] = { action: 'edit', boss: 'LATIAS', set: { form: 'LATIOS' }, until: '2026-12-16T22:00' };
     expect(entriesFor([e], boss('raid:5:LATIOS:2026-12-09T06:00'), hoOhKey)).toEqual([e]);
   });
+  it('finds an entry keyed by an undated boss old first-seen id on the same boss with a new stamp', () => {
+    const bagon = boss('raid:1:BAGON:2026-12-10T03:17Z');
+    const later = { ...bagon, id: 'raid:1:BAGON:2026-12-11T09:17Z', start: '2026-12-11T09:17Z' };
+    const rm: Overrides[number] = { action: 'remove', boss: bagon.id, until: '2026-12-20T09:00' };
+    const tier: Overrides[number] = { action: 'edit', boss: bagon.id, set: { tier: 3 }, until: '2026-12-20T09:00' };
+    expect(entriesFor([rm, tier], later, hoOhKey)).toEqual([rm, tier]);
+    // After the tier edit the pipeline gives it raid:3:…; the stem rule still finds the edit.
+    expect(entriesFor([tier], { ...later, id: 'raid:3:BAGON:2026-12-11T09:17Z', tier: 3 }, hoOhKey)).toEqual([tier]);
+    // Another undated boss's stem doesn't match.
+    expect(entriesFor([rm], boss('raid:1:LITTEN:2026-12-10T03:17Z'), hoOhKey)).toEqual([]);
+  });
+  it('does not match a dated boss by stem', () => {
+    const g = boss(GENGAR);
+    const stamped: Overrides[number] = { action: 'remove', boss: 'raid:mega:GENGAR_MEGA:2026-12-01T06:00Z', until: '2026-12-16T22:00' };
+    expect(entriesFor([stamped], { ...g, id: 'raid:mega:GENGAR_MEGA:2026-12-09T06:00Z' }, hoOhKey)).toEqual([]);
+  });
   it('does not return a Shadow Ho-Oh add for plain Ho-Oh', () => {
     const ho = { ...boss('raid:5:HO_OH:2026-12-16T06:00'), source: 'override' as const, start: '2026-12-19T10:00', end: '2026-12-19T17:00' };
     expect(entriesFor([add()], ho, hoOhKey)).toEqual([]);

@@ -273,6 +273,20 @@ describe('run', () => {
 		expect(b.write).toBe(false);
 	});
 
+	it('keeps an undated boss removed by id on later runs, though its first-seen stamp restarts', () => {
+		const u = first.board.bosses.find((b) => b.end === null)!;
+		const o = [{ action: 'remove', boss: u.id, until: '2026-12-16T12:00' }];
+		const twin = (r: Out) => r.board.bosses.filter((b) => b.end === null && b.form === u.form && b.shadow === u.shadow);
+		let prev = prevOf(first);
+		// The remove's own run, then two more, each against the last output.
+		for (const h of [6, 12, 18]) {
+			const r = run(inputs({ overridesRaw: o, prev, now: new Date(now.getTime() + h * HOUR) }));
+			expect(twin(r)).toEqual([]);
+			expect(ids(r.problems).filter((id) => id.startsWith('override:remove:'))).toEqual([]);
+			prev = prevOf(r);
+		}
+	});
+
 	it('alerts on a new problem once', () => {
 		const a = run(inputs({}, { 'scrapedduck-raids': missingno }));
 		expect(alertOf({ problems: [] }, a)).toContain('Couldn\'t match "Missingno" to a Pokémon, so it\'s missing from the site.');

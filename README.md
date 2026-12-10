@@ -68,7 +68,7 @@ Change fields on a boss (`shiny`, `tier`, `start`, `end`, `form`, `catchForm`, `
 { "action": "edit", "boss": "SNORLAX", "set": { "shiny": true }, "until": "2026-12-20T10:00" }
 ```
 
-A boss with no end date yet keeps its place from run to run by its form, so an edit can't change its `end`, `form`, or `catchForm`. Use `remove` plus `add` instead, or an alias.
+A boss with no end date yet keeps its place from run to run by its form, so an edit can't change its `end`, `form`, or `catchForm`. Use `remove` plus `add` instead, or an alias. Its id ends in the UTC minute it was first seen (`raid:1:BAGON:2026-12-10T03:17Z`), and that minute restarts if it leaves the board, as it does once removed. An entry keyed by that id still matches it, by the id without the minute.
 
 Add a boss the sources missed:
 

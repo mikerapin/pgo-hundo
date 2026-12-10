@@ -1,5 +1,5 @@
 import type { Boss } from '../data/schema.ts';
-import type { AddEntry, AliasEntry, EditEntry, EditSet, OverrideEntry, Overrides } from '../data/overrides.ts';
+import { idNames, type AddEntry, type AliasEntry, type EditEntry, type EditSet, type OverrideEntry, type Overrides } from '../data/overrides.ts';
 import { addLocalDays, fmtClock, fmtDay, fmtDayTime, parseWhen, sameLocalDay } from '../lib/time.ts';
 import type { Parsed } from '../../pipeline/normalize.ts';
 
@@ -65,7 +65,7 @@ export function entriesFor(entries: Overrides, boss: Boss, keyOf: (name: string)
     }
     const overlaps = ms(boss.start) < ms(e.until) && (e.start ? ms(e.start) : -Infinity) < ms(boss.end);
     const names = e.boss.includes(':')
-      ? boss.id === e.boss || (e.action === 'edit' && idAfterEdit(e.boss, e.set) === boss.id)
+      ? idNames(e.boss, boss) || (e.action === 'edit' && idNames(idAfterEdit(e.boss, e.set), boss))
       : boss.form === e.boss || (e.action === 'edit' && e.set.form === boss.form);
     return overlaps && names;
   });

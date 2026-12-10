@@ -52,3 +52,10 @@ export type EditSet = EditEntry['set'];
 
 export const aliasesFrom = (o: Overrides): Record<string, string> =>
   Object.fromEntries(o.flatMap((e) => (e.action === 'alias' ? [[e.name, e.boss]] : [])));
+
+// An undated boss's id ends in the UTC minute it was first seen, which restarts once it leaves the board
+// (a remove does that), so an id-keyed entry for one also matches an undated boss with the same id stem.
+const FIRST_SEEN = /:\d{4}-\d\d-\d\dT\d\d:\d\dZ$/;
+const stem = (id: string) => (FIRST_SEEN.test(id) ? id.replace(FIRST_SEEN, '') : null);
+export const idNames = (id: string, b: { id: string; end: string | null }): boolean =>
+  b.id === id || (b.end === null && stem(id) !== null && stem(id) === stem(b.id));

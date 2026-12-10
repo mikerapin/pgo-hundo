@@ -30,6 +30,12 @@ describe('remove', () => {
 		expect(out.bosses.map((b) => b.id)).not.toContain(id);
 		expect(out.bosses).toHaveLength(board.bosses.length - 1);
 	});
+	it('never matches a dated boss by its id stem', () => {
+		const d = ofForm(board, 'DIALGA')[0];
+		const stamped = { ...board, bosses: [{ ...d, id: `${d.id}Z` }] };
+		const out = run([{ action: 'remove', boss: `${d.id.slice(0, -5)}00:00Z`, until: '2027-01-01T00:00' }], stamped);
+		expect(out.bosses).toHaveLength(1);
+	});
 	it('ignores an expired entry', () => {
 		const out = run([{ action: 'remove', boss: 'SLOWBRO_MEGA', until: '2026-12-09T11:59' }]);
 		expect(out.bosses).toEqual(board.bosses);

@@ -1,5 +1,5 @@
 import { parseWhen } from '../src/lib/time.ts';
-import { OverridesSchema, aliasesFrom, type Overrides } from '../src/data/overrides.ts';
+import { OverridesSchema, aliasesFrom, idNames, type Overrides } from '../src/data/overrides.ts';
 import type { Boss, BossesFile, PgEvent } from '../src/data/schema.ts';
 import { isFeatured, kindFor, lastDay, makeBoss, overlaps, perDay, slug } from './board.ts';
 import { cpAt } from './cp.ts';
@@ -87,7 +87,7 @@ export function applyOverrides(
 
 		const from = e.start ? ms(e.start) : -Infinity;
 		const hit = (b: Boss) =>
-			(e.boss.includes(':') ? b.id === e.boss : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
+			(e.boss.includes(':') ? idNames(e.boss, b) : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
 		const hits = bosses.filter(hit);
 		if (!hits.length) {
 			problem(`Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board, so it does nothing.\nFix on the edit page: correct or delete it under Your fixes.`);
