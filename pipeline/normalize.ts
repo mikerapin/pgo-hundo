@@ -30,6 +30,15 @@ export function speciesKey(name: string, dex: Dex): string | null {
 	return null;
 }
 
+const PREFIX = /^(Shadow|Dynamax|Gigantamax) /;
+
+/** A source's name without its leading Shadow, Dynamax, or Gigantamax. */
+export function baseName(raw: string): string {
+	let rest = raw.trim();
+	for (let m = PREFIX.exec(rest); m; m = PREFIX.exec(rest)) rest = rest.slice(m[0].length);
+	return rest;
+}
+
 /** Parses a source's boss name to an exact form key, or null. Never falls back to a base species. */
 export function parseName(raw: string, dex: Dex, aliases: Record<string, string>): Parsed | null {
 	let rest = raw.trim();
@@ -44,11 +53,11 @@ export function parseName(raw: string, dex: Dex, aliases: Record<string, string>
 			key = aliases[rest];
 			break;
 		}
-		if (rest.startsWith('Shadow ')) shadow = true;
-		else if (rest.startsWith('Dynamax ')) max = 'dynamax';
-		else if (rest.startsWith('Gigantamax ')) max = 'gigantamax';
-		else break;
-		rest = rest.slice(rest.indexOf(' ') + 1);
+		const prefix = PREFIX.exec(rest)?.[1];
+		if (!prefix) break;
+		if (prefix === 'Shadow') shadow = true;
+		else max = prefix === 'Dynamax' ? 'dynamax' : 'gigantamax';
+		rest = rest.slice(prefix.length + 1);
 	}
 
 	if (key === null) {

@@ -6,8 +6,12 @@ import { loadEditData, OverridesUnreadable, type EditData } from './load';
 import { forgetToken, savedToken } from './token';
 import type { Change } from './changes';
 import type { Boss } from '../data/schema';
+import { aliasesFrom } from '../data/overrides';
+import { AddBoss } from './AddBoss';
 import { BossEditor } from './BossEditor';
-import { EditBoard } from './EditBoard';
+import { dexLoader, keyOf as makeKeyOf, type Dex, type DexLoader } from './dex';
+import { EditBoard, type AddPrefill } from './EditBoard';
+import { MatchName } from './MatchName';
 
 const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
 const LOAD_FAILED = "Couldn't load raid data. Check your connection, then reload the page.";
@@ -28,11 +32,17 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const [pending, setPending] = useState<Change[]>([]);
   const [editing, setEditing] = useState<Boss | null>(null);
   const [missing, setMissing] = useState(false);
+  const [adding, setAdding] = useState<{ prefill?: AddPrefill } | null>(null);
+  const [matching, setMatching] = useState<string | null>(null);
+  const [dex, setDex] = useState<Dex | null>(null);
   const live = useRef<Session | null>(null);
+  const loader = useRef<DexLoader | null>(null);
 
   async function start(t: string, saved: boolean) {
     live.current?.close();
     const s = (live.current = session(t));
+    loader.current = dexLoader(s);
+    setDex(null);
     setState({ at: 'checking' });
     try {
       await s.verify();
@@ -56,6 +66,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     try {
       const data = await loadEditData(s);
       setState({ at: 'ready', data });
+      // Start the Pokédex now, so it's there by the time a dialog opens.
+      loader.current?.().then(setDex, () => {}); // Each dialog's picker reports a failed read itself.
       // ?boss=<id> opens that boss's editor.
       const id = new URLSearchParams(location.search).get('boss');
       const found = id === null ? undefined : data.board.bosses.find((b) => b.id === id);
@@ -80,10 +92,19 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     forgetToken();
     setPending([]);
     setEditing(null);
+    setAdding(null);
+    setMatching(null);
     setState({ at: 'gate', error: null });
   };
 
   const { at } = state;
+  // Until the Pokédex loads, no name is known.
+  const keyOf = state.at === 'ready' && dex ? makeKeyOf(dex, aliasesFrom(state.data.entries)) : () => null;
+  const addChange = (c: Change | null) => {
+    if (c) setPending((p) => [...p, c]);
+    setAdding(null);
+    setMatching(null);
+  };
   if (at === 'gate') return <div class="app"><Gate error={state.error} onUnlock={(t) => void start(t, false)} /></div>;
 
   return (
@@ -123,22 +144,26 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
           data={state.data}
           now={now()}
           pending={pending}
-          keyOf={() => null}
+          keyOf={keyOf}
           onEdit={setEditing}
-          onAdd={() => {}} // Task 6
-          onMatch={() => {}} // Task 6
+          onAdd={(prefill) => setAdding({ prefill })}
+          onMatch={setMatching}
           onChange={(c) => setPending((p) => [...p, c])}
         />
       )}
       {at === 'ready' && editing && (
         <BossEditor
-          key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={() => null}
+          key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={keyOf} dex={loader.current!}
           onDone={(c) => {
             if (c) setPending((p) => [...p, ...c]);
             setEditing(null);
           }}
         />
       )}
+      {at === 'ready' && adding && (
+        <AddBoss prefill={adding.prefill} events={state.data.board.events} dex={loader.current!} keyOf={keyOf} onDone={addChange} />
+      )}
+      {at === 'ready' && matching !== null && <MatchName raw={matching} dex={loader.current!} keyOf={keyOf} onDone={addChange} />}
     </div>
   );
 }

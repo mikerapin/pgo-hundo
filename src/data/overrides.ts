@@ -49,3 +49,6 @@ export type RemoveEntry = z.infer<typeof Remove>;
 export type AddEntry = z.infer<typeof Add>;
 export type AliasEntry = z.infer<typeof Alias>;
 export type EditSet = EditEntry['set'];
+
+export const aliasesFrom = (o: Overrides): Record<string, string> =>
+  Object.fromEntries(o.flatMap((e) => (e.action === 'alias' ? [[e.name, e.boss]] : [])));

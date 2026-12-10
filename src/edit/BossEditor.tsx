@@ -5,27 +5,44 @@ import type { EditSet, Overrides } from '../data/overrides';
 import type { Boss, Tier } from '../data/schema';
 import { isWhen, parseWhen } from '../lib/time';
 import { defaultUntil, entriesFor, type Change } from './changes';
+import { useNames, type DexLoader } from './dex';
 
 type Props = {
   boss: Boss; entries: Overrides; bosses: Boss[]; now: Date;
-  keyOf: (name: string) => Parsed | null; onDone: (changes: Change[] | null) => void;
+  keyOf: (name: string) => Parsed | null; dex?: DexLoader; onDone: (changes: Change[] | null) => void;
 };
 
-const TIERS = [['1', '1-star'], ['2', '2-star'], ['3', '3-star'], ['5', '5-star'], ['6', '6-star'], ['mega', 'Mega'],
+export const TIERS = [['1', '1-star'], ['2', '2-star'], ['3', '3-star'], ['5', '5-star'], ['6', '6-star'], ['mega', 'Mega'],
   ['super-mega', 'Super Mega'], ['primal', 'Primal'], ['elite', 'Elite']];
-const tierOf = (v: string) => (/^\d$/.test(v) ? Number(v) : v) as Tier;
+export const tierOf = (v: string) => (/^\d$/.test(v) ? Number(v) : v) as Tier;
 const loc = (s: string) => s.slice(0, 16);
 const whole = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s) : NaN);
 const cpOk = (s: string) => whole(s) >= 10;
 const BAD_CP = 'CP numbers are whole numbers of 10 or more, and each lowest is at most its hundo.';
 
-function Field({ label, children }: { label: string; children: (id: string) => ComponentChildren }) {
+export function Field({ label, children }: { label: string; children: (id: string) => ComponentChildren }) {
   const id = useId();
   return <div class="ef"><label for={id}>{label}</label>{children(id)}</div>;
 }
 
-export function BossEditor({ boss, entries, bosses, now, keyOf, onDone }: Props) {
+// A modal dialog: focus moves in when it opens and back to the opener when it closes.
+export function useDialog(onCancel: () => void) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialog.current!;
+    const opener = document.activeElement as HTMLElement | null;
+    const cancel = (e: Event) => { e.preventDefault(); onCancel(); };
+    d.addEventListener('cancel', cancel);
+    d.showModal();
+    d.querySelector<HTMLElement>('input:not(:disabled)')?.focus();
+    return () => { d.removeEventListener('cancel', cancel); d.close(); opener?.focus(); };
+  }, []);
+  return dialog;
+}
+
+export function BossEditor({ boss, entries, bosses, now, keyOf, dex, onDone }: Props) {
+  const dialog = useDialog(() => onDone(null));
+  const { names } = useNames(dex);
   const dated = boss.end !== null;
   const [f, setF] = useState({
     name: boss.name, tier: String(boss.tier), shiny: boss.shiny, start: loc(boss.start), end: boss.end ? loc(boss.end) : '',
@@ -36,16 +53,6 @@ export function BossEditor({ boss, entries, bosses, now, keyOf, onDone }: Props)
     const t = e.currentTarget as HTMLInputElement;
     setF({ ...f, [k]: t.type === 'checkbox' ? t.checked : t.value });
   };
-
-  useEffect(() => {
-    const d = dialog.current!;
-    const opener = document.activeElement as HTMLElement | null;
-    const cancel = (e: Event) => { e.preventDefault(); onDone(null); };
-    d.addEventListener('cancel', cancel);
-    d.showModal();
-    d.querySelector<HTMLElement>('input:not(:disabled)')?.focus();
-    return () => { d.removeEventListener('cancel', cancel); d.close(); opener?.focus(); };
-  }, []);
 
   const mine = entriesFor(entries, boss, keyOf);
   const others = new Set(bosses.filter((b) => b.id !== boss.id && mine.some((e) => e.action === 'add' && entriesFor([e], b, keyOf).length)).map((b) => b.id)).size;
@@ -101,7 +108,12 @@ export function BossEditor({ boss, entries, bosses, now, keyOf, onDone }: Props)
             This boss comes from the current rotation, so its Pokémon and dates can't change here. To replace it, remove it and add the right one.
           </p>
         )}
-        <Field label="Pokémon">{(id) => <input id={id} type="text" value={f.name} disabled={!dated} onInput={up('name')} />}</Field>
+        <Field label="Pokémon">
+          {(id) => <>
+            <input id={id} type="text" value={f.name} disabled={!dated} onInput={up('name')} list={names ? 'ed-names' : undefined} />
+            {names && <datalist id="ed-names">{names.map((n) => <option value={n.name} />)}</datalist>}
+          </>}
+        </Field>
         <Field label="Tier">
           {(id) => <select id={id} value={f.tier} onChange={up('tier')}>{TIERS.map(([v, t]) => <option value={v}>{t}</option>)}</select>}
         </Field>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildPokedex } from './pokedex.ts';
-import { parseName, speciesKey } from './normalize.ts';
+import { baseName, parseName, speciesKey } from './normalize.ts';
 
 const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
 const dex = buildPokedex(load('pokedex.json'), load('pokeapi-list.json'));
@@ -84,5 +84,13 @@ describe('speciesKey', () => {
 	});
 	it('returns null for unknown names', () => {
 		expect(speciesKey('Nope', dex)).toBeNull();
+	});
+});
+
+describe('baseName', () => {
+	it('strips every leading Shadow, Dynamax, and Gigantamax', () => {
+		expect(baseName('Shadow Zorua (Hisui)')).toBe('Zorua (Hisui)');
+		expect(baseName(' Gigantamax Lapras ')).toBe('Lapras');
+		expect(baseName('Mega Slowbro')).toBe('Mega Slowbro');
 	});
 });

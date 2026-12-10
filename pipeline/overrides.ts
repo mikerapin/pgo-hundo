@@ -1,5 +1,5 @@
 import { parseWhen } from '../src/lib/time.ts';
-import { OverridesSchema, type Overrides } from '../src/data/overrides.ts';
+import { OverridesSchema, aliasesFrom, type Overrides } from '../src/data/overrides.ts';
 import type { Boss, BossesFile, PgEvent } from '../src/data/schema.ts';
 import { isFeatured, kindFor, lastDay, makeBoss, overlaps, perDay, slug } from './board.ts';
 import { cpAt } from './cp.ts';
@@ -7,11 +7,8 @@ import { parseName } from './normalize.ts';
 import type { PokedexEntry } from './pokedex.ts';
 import type { Problem } from './problems.ts';
 
-export { OverridesSchema, type Overrides };
+export { OverridesSchema, aliasesFrom, type Overrides };
 type Dex = Record<string, PokedexEntry>;
-
-export const aliasesFrom = (o: Overrides): Record<string, string> =>
-	Object.fromEntries(o.flatMap((e) => (e.action === 'alias' ? [[e.name, e.boss]] : [])));
 
 const ms = (s: string | null) => (s === null ? Infinity : parseWhen(s).getTime());
 
