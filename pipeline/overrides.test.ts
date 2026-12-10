@@ -69,8 +69,8 @@ describe('misses and rebuilds', () => {
 			{ action: 'edit', boss: 'NOPE', set: { shiny: true }, until: '2027-01-01T00:00' },
 		]);
 		expect(out.problems).toEqual([
-			{ id: 'override:0', message: "Override #1 (remove NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
-			{ id: 'override:1', message: "Override #2 (edit NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
+			{ id: 'override:remove:NOPE', message: "Override #1 (remove NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
+			{ id: 'override:edit:NOPE', message: "Override #2 (edit NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
 		]);
 	});
 	it('rebuilds name, sprite, and cp when form is edited, and recomputes the id', () => {
@@ -103,11 +103,35 @@ describe('misses and rebuilds', () => {
 	it('leaves the boss unchanged for an unknown form', () => {
 		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { form: 'NOPE', shiny: true }, until: '2027-01-01T00:00' }]);
 		expect(out.bosses).toEqual(board.bosses);
-		expect(out.problems.map((p) => p.id)).toEqual(['override:0']);
+		expect(out.problems.map((p) => p.id)).toEqual(['override:edit:SLOWBRO_MEGA']);
 	});
 	it('recomputes id when tier or start is edited', () => {
 		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { start: '2026-12-03T06:00' }, until: '2027-01-01T00:00' }]);
 		expect(ofForm(out, 'SLOWBRO_MEGA')[0].id).toBe('raid:mega:SLOWBRO_MEGA:2026-12-03T06:00');
+	});
+	it('keeps problem ids when the file is reordered, numbering only repeats', () => {
+		const nope = (action: string) => ({ action, boss: 'NOPE', ...(action === 'edit' && { set: { shiny: true } }), until: '2027-01-01T00:00' });
+		const list = [nope('remove'), { ...deino, boss: 'Notamon' }, nope('edit'), nope('remove')];
+		const ids = (raw: unknown[]) => run(raw).problems.map((p) => p.id).sort();
+		expect(ids(list)).toEqual(['override:add:Notamon', 'override:edit:NOPE', 'override:remove:NOPE', 'override:remove:NOPE:2']);
+		expect(ids([...list].reverse())).toEqual(ids(list));
+		expect(run(list).problems.find((p) => p.id === 'override:edit:NOPE')!.message).toContain('Override #3 (edit NOPE)');
+	});
+	it('refuses to change end, form, or catchForm on an undated boss, and still edits its tier', () => {
+		const pyuk = ofForm(board, 'PYUKUMUKU')[0];
+		expect(pyuk.end).toBeNull();
+		for (const set of [{ end: '2026-12-16T06:00' }, { form: 'DEINO' }, { catchForm: 'DEINO', shiny: true }]) {
+			const out = run([{ action: 'edit', boss: 'PYUKUMUKU', set, until: '2027-01-01T00:00' }]);
+			expect(ofForm(out, 'PYUKUMUKU')).toEqual([pyuk]);
+			const field = Object.keys(set)[0];
+			expect(out.problems).toEqual([{
+				id: 'override:edit:PYUKUMUKU',
+				message: `Override #1 can't change ${field} on Pyukumuku while its end date is open; use remove plus add, or an alias.`,
+			}]);
+		}
+		const tier = run([{ action: 'edit', boss: 'PYUKUMUKU', set: { tier: 5 }, until: '2027-01-01T00:00' }]);
+		expect(ofForm(tier, 'PYUKUMUKU')[0]).toMatchObject({ tier: 5, start: pyuk.start, end: null });
+		expect(tier.problems).toEqual([]);
 	});
 });
 
@@ -126,6 +150,31 @@ describe('add', () => {
 		const out = run([{ ...deino, start: '2027-01-23T15:00', end: '2027-01-23T16:00' }]);
 		expect(out.events).toHaveLength(board.events.length);
 		expect(out.bosses.find((x) => x.start === '2027-01-23T15:00')!.eventIds).toEqual([jan.id]);
+	});
+	it('splits a featured multi-day add into one event and one boss per day', () => {
+		const out = run([{ ...deino, event: 'Max Battle Weekend', start: '2026-12-12T14:00', end: '2026-12-13T17:00' }]);
+		expect(out.events.filter((e) => e.name === 'Max Battle Weekend').map(({ id, kind, start, end, featured }) => ({ id, kind, start, end, featured }))).toEqual([
+			{ id: 'max-battle-weekend-2026-12-12', kind: 'max-battle-weekend', start: '2026-12-12T14:00', end: '2026-12-12T17:00', featured: true },
+			{ id: 'max-battle-weekend-2026-12-13', kind: 'max-battle-weekend', start: '2026-12-13T14:00', end: '2026-12-13T17:00', featured: true },
+		]);
+		expect(ofForm(out, 'DEINO').filter((b) => b.source === 'override').map((b) => [b.start, b.end, b.eventIds])).toEqual([
+			['2026-12-12T14:00', '2026-12-12T17:00', ['max-battle-weekend-2026-12-12']],
+			['2026-12-13T14:00', '2026-12-13T17:00', ['max-battle-weekend-2026-12-13']],
+		]);
+		expect(BossesFileSchema.safeParse({ updatedAt: '2026-12-09T12:00', sources: {}, ...out }).success).toBe(true);
+	});
+	it('keeps an add ending at midnight to one day, and puts a block only in the day that holds it', () => {
+		const late = run([{ ...deino, start: '2026-12-12T20:00', end: '2026-12-13T00:00' }]);
+		expect(late.events.filter((e) => e.name === 'Max Battle Day').map((e) => [e.id, e.kind, e.end])).toEqual([
+			['max-battle-day-january-2027', 'max-battle-day', '2027-01-23T17:00'],
+			['max-battle-day-2026-12-12', 'max-battle-day', '2026-12-13T00:00'],
+		]);
+		const block = { name: 'Sunday', start: '2026-12-13T14:00', end: '2026-12-13T15:00' };
+		const out = run([{ ...deino, event: 'Max Battle Weekend', start: '2026-12-12T14:00', end: '2026-12-13T17:00', block }]);
+		expect(out.problems).toEqual([]);
+		expect(out.events.filter((e) => e.blocks.length).map((e) => e.id)).toEqual(['max-battle-weekend-2026-12-13']);
+		expect(ofForm(out, 'DEINO').filter((b) => b.source === 'override').map((b) => b.blockId)).toEqual([null, 'max-battle-weekend-2026-12-13-sunday']);
+		expect(BossesFileSchema.safeParse({ updatedAt: '2026-12-09T12:00', sources: {}, ...out }).success).toBe(true);
 	});
 	it('falls back to kind other for an unrecognized event name', () => {
 		const out = run([{ ...deino, event: 'Mystery Day' }]);
@@ -157,7 +206,7 @@ describe('add', () => {
 	});
 	it('opens a problem and skips an unknown boss', () => {
 		const out = run([deino, { ...deino, boss: 'Notamon' }]);
-		expect(out.problems.map((p) => p.id)).toEqual(['override:1']);
+		expect(out.problems.map((p) => p.id)).toEqual(['override:add:Notamon']);
 		expect(out.bosses).toHaveLength(board.bosses.length + 1);
 	});
 	it('ignores an add that has ended', () => {

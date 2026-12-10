@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isWhen, parseWhen } from '../src/lib/time.ts';
 import type { Boss, BossesFile, PgEvent } from '../src/data/schema.ts';
-import { isFeatured, kindFor, makeBoss, overlaps, slug } from './board.ts';
+import { isFeatured, kindFor, lastDay, makeBoss, overlaps, perDay, slug } from './board.ts';
 import { cpAt } from './cp.ts';
 import { parseName } from './normalize.ts';
 import type { PokedexEntry } from './pokedex.ts';
@@ -65,48 +65,66 @@ export function applyOverrides(
 	const events = structuredClone(board.events);
 	const problems: Problem[] = [];
 	const aliases = aliasesFrom(o);
+	const seen = new Map<string, number>();
 
 	o.forEach((e, i) => {
 		if (e.action === 'alias') return;
+		// Ids name what the entry does, not where it sits, so reordering the file doesn't reopen its problems.
+		const key = `override:${e.action}:${e.boss}`;
+		const n = (seen.get(key) ?? 0) + 1;
+		seen.set(key, n);
+		const problem = (message: string) => problems.push({ id: n > 1 ? `${key}:${n}` : key, message });
 		if (ms(e.action === 'add' ? e.end : e.until) <= now.getTime()) return;
 
 		if (e.action === 'add') {
 			const p = parseName(e.boss, dex, aliases);
 			if (!p) {
-				problems.push({ id: `override:${i}`, message: `Couldn't match "${e.boss}" in an override to a Pokémon. Fix or alias it in data/overrides.json.` });
+				problem(`Couldn't match "${e.boss}" in an override to a Pokémon. Fix or alias it in data/overrides.json.`);
 				return;
 			}
-			const w = { start: e.start, end: e.end };
-			let ev: PgEvent | undefined;
-			if (e.event) {
-				const id = `${slug(e.event)}-${e.start.slice(0, 10)}`;
-				ev = events.find((x) => x.name === e.event && (x.id === id || overlaps(x, w)));
-				if (!ev) {
-					const kind = kindFor(e.event, '', e.end.slice(0, 10) !== e.start.slice(0, 10)) ?? 'other';
-					ev = { id, name: e.event, kind, start: e.start, end: e.end, featured: isFeatured(kind), blocks: [] };
-					events.push(ev);
-				}
+			// Like a ScrapedDuck event, a featured one with daily hours becomes one event, and one boss, per day.
+			let windows: { start: string; end: string; ev?: PgEvent }[] = [{ start: e.start, end: e.end }];
+			const name = e.event;
+			if (name) {
+				const kind = kindFor(name, '', lastDay(e.end) !== e.start.slice(0, 10)) ?? 'other';
+				windows = (isFeatured(kind) ? perDay(name, e.start, e.end) : windows).map((w) => {
+					const id = `${slug(name)}-${w.start.slice(0, 10)}`;
+					let ev = events.find((x) => x.name === name && (x.id === id || overlaps(x, w)));
+					if (!ev) {
+						ev = { id, name, kind, start: w.start, end: w.end, featured: isFeatured(kind), blocks: [] };
+						events.push(ev);
+					}
+					return { start: w.start, end: w.end, ev };
+				});
 			}
+			// A block belongs to the day's event that holds it.
+			let blockEv: PgEvent | undefined;
 			let blockId: string | null = null;
-			if (ev && e.block) {
-				if (ms(e.block.start) < ms(ev.start) || ms(e.block.end) > ms(ev.end)) {
-					problems.push({ id: `override:${i}`, message: `Override #${i + 1} puts block "${e.block.name}" outside its event's hours.` });
-				} else {
-					blockId = `${ev.id}-${slug(e.block.name)}`;
-					if (!ev.blocks.some((b) => b.id === blockId)) ev.blocks.push({ id: blockId, ...e.block });
+			if (e.block) {
+				const bl = e.block;
+				blockEv = windows.find(({ ev }) => ev && ms(bl.start) >= ms(ev.start) && ms(bl.end) <= ms(ev.end))?.ev;
+				if (!blockEv) problem(`Override #${i + 1} puts block "${bl.name}" outside its event's hours.`);
+				else {
+					blockId = `${blockEv.id}-${slug(bl.name)}`;
+					if (!blockEv.blocks.some((x) => x.id === blockId)) blockEv.blocks.push({ id: blockId, ...bl });
 				}
 			}
-			const boss: Boss = {
-				...makeBoss(
-					{ ...p, max: e.max ?? p.max, costume: e.costume ?? p.costume },
-					{ battle: e.battle, tier: e.tier, ...w, eventIds: ev ? [ev.id] : [], shiny: e.shiny, blockId, region: e.region },
-					dex,
-				),
-				source: 'override',
-			};
-			const at = bosses.findIndex((b) => b.id === boss.id);
-			if (at < 0) bosses.push(boss);
-			else bosses[at] = boss;
+			for (const w of windows) {
+				const boss: Boss = {
+					...makeBoss(
+						{ ...p, max: e.max ?? p.max, costume: e.costume ?? p.costume },
+						{
+							battle: e.battle, tier: e.tier, start: w.start, end: w.end, eventIds: w.ev ? [w.ev.id] : [], shiny: e.shiny,
+							blockId: w.ev === blockEv ? blockId : null, region: e.region,
+						},
+						dex,
+					),
+					source: 'override',
+				};
+				const at = bosses.findIndex((b) => b.id === boss.id);
+				if (at < 0) bosses.push(boss);
+				else bosses[at] = boss;
+			}
 			return;
 		}
 
@@ -115,10 +133,7 @@ export function applyOverrides(
 			(e.boss.includes(':') ? b.id === e.boss : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
 		const hits = bosses.filter(hit);
 		if (!hits.length) {
-			problems.push({
-				id: `override:${i}`,
-				message: `Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board. Check the form or id in data/overrides.json.`,
-			});
+			problem(`Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board. Check the form or id in data/overrides.json.`);
 			return;
 		}
 		if (e.action === 'remove') {
@@ -127,14 +142,20 @@ export function applyOverrides(
 		}
 		const { ivFloor, cp, ...rest } = e.set;
 		for (const b of hits) {
+			// The next run finds an undated boss again by its form and open end, so changing those would restart it.
+			const locked = b.end === null ? (['end', 'form', 'catchForm'] as const).filter((k) => rest[k] != null) : [];
+			if (locked.length) {
+				problem(`Override #${i + 1} can't change ${locked.join(' and ')} on ${b.name} while its end date is open; use remove plus add, or an alias.`);
+				continue;
+			}
 			if ((rest.form !== undefined || rest.catchForm !== undefined) && (!dex[rest.form ?? b.form] || !dex[rest.catchForm ?? b.catchForm])) {
-				problems.push({ id: `override:${i}`, message: `Unknown form "${rest.form ?? b.form}" or "${rest.catchForm ?? b.catchForm}" in override #${i + 1}; the boss was left unchanged.` });
+				problem(`Unknown form "${rest.form ?? b.form}" or "${rest.catchForm ?? b.catchForm}" in override #${i + 1}; the boss was left unchanged.`);
 				continue;
 			}
 			Object.assign(b, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), { source: 'override' });
 			if (rest.form !== undefined || rest.catchForm !== undefined || rest.tier !== undefined || rest.start !== undefined) {
 				if (!dex[b.form] || !dex[b.catchForm]) {
-					problems.push({ id: `override:${i}`, message: `Unknown form "${b.form}" or "${b.catchForm}" in override #${i + 1}; the boss was not rebuilt.` });
+					problem(`Unknown form "${b.form}" or "${b.catchForm}" in override #${i + 1}; the boss was not rebuilt.`);
 				} else {
 					// Same formula as a new boss, so a later `add` of it replaces this one.
 					const r = makeBoss(
@@ -143,10 +164,7 @@ export function applyOverrides(
 						dex,
 					);
 					if (bosses.some((x) => x !== b && x.id === r.id)) {
-						problems.push({
-							id: `override:${i}`,
-							message: `Override #${i + 1} would give ${r.name} the same id as another boss; kept its old id. Check for a duplicate in data/overrides.json.`,
-						});
+						problem(`Override #${i + 1} would give ${r.name} the same id as another boss; kept its old id. Check for a duplicate in data/overrides.json.`);
 					} else b.id = r.id;
 					if (rest.form !== undefined || rest.catchForm !== undefined) Object.assign(b, { name: r.name, catchName: r.catchName, sprite: r.sprite, weather: r.weather, cp: r.cp });
 				}
@@ -156,7 +174,7 @@ export function applyOverrides(
 				if (stats) {
 					b.cp.min = cpAt(stats, ivFloor, 20);
 					b.cp.boostedMin = b.battle === 'max' ? null : cpAt(stats, ivFloor, 25);
-				} else problems.push({ id: `override:${i}`, message: `Unknown form "${b.form}" in an override; ivFloor was not applied.` });
+				} else problem(`Unknown form "${b.form}" in an override; ivFloor was not applied.`);
 			}
 			if (cp) b.cp = { ...cp };
 		}

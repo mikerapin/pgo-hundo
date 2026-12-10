@@ -63,11 +63,15 @@ Change fields on a boss (`shiny`, `tier`, `start`, `end`, `form`, `catchForm`, `
 { "action": "edit", "boss": "SNORLAX", "set": { "shiny": true }, "until": "2026-12-20T10:00" }
 ```
 
+A boss with no end date yet keeps its place from run to run by its form, so an edit can't change its `end`, `form`, or `catchForm`. Use `remove` plus `add` instead, or an alias.
+
 Add a boss the sources missed:
 
 ```json
 { "action": "add", "boss": "Snorlax", "battle": "raid", "tier": 5, "start": "2026-12-18T10:00", "end": "2026-12-18T11:00", "shiny": true }
 ```
+
+With an `event` such as `"Max Battle Weekend"` that runs over several days, the add becomes one event and one boss per day, with the same hours each day.
 
 Teach the matcher a name it can't resolve:
 

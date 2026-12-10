@@ -103,7 +103,7 @@ describe('run', () => {
 		expect(r.board.bosses).toEqual(prev.board!.bosses);
 		expect(r.board.events).toEqual(prev.board!.events);
 		expect(new Set(r.board.bosses.map((b) => b.id)).size).toBe(r.board.bosses.length);
-		// Exactly one new problem: overrides weren't reapplied (that would open override:0) and name: carried over.
+		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
 			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
@@ -238,6 +238,17 @@ describe('run', () => {
 		const r = run(inputs({ prev: { board: null, pokedex: dex, problems: [] } }, { 'pokemon-go-api': [] }));
 		expect(ids(r.problems)).toContain('sprite:SLOWBRO_MEGA');
 		expect(ids(first.problems)).not.toContain('sprite:SLOWBRO_MEGA');
+	});
+
+	it('refuses an end edit on an undated boss, so its id and start hold across runs', () => {
+		const edit = [{ action: 'edit', boss: 'PYUKUMUKU', set: { end: '2026-12-16T06:00' }, until: '2026-12-17T00:00' }];
+		const pyuk = (r: Out) => r.board.bosses.filter((x) => x.form === 'PYUKUMUKU').map((x) => [x.id, x.start, x.end]);
+		const a = run(inputs({ overridesRaw: edit }));
+		const b = run(inputs({ overridesRaw: edit, prev: prevOf(a), now: later }));
+		expect(pyuk(a)).toEqual([[`raid:3:PYUKUMUKU:${utcMinute(now)}`, utcMinute(now), null]]);
+		expect(pyuk(b)).toEqual(pyuk(a));
+		expect(ids(b.problems)).toContain('override:edit:PYUKUMUKU');
+		expect(b.write).toBe(false);
 	});
 
 	it('alerts on a new problem once', () => {

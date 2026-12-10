@@ -118,13 +118,13 @@ const shiftDay = (date: string, n: number) => {
 	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 /** The day of a window's last minute: an end at 00:00 belongs to the day before. */
-const lastDay = (end: string) => {
+export const lastDay = (end: string) => {
 	const [d, t] = end.split('T');
 	return t.startsWith('00:00') ? shiftDay(d, -1) : d;
 };
 
 /** A window that crosses midnight with daily hours becomes one window per day. */
-function perDay(id: string, start: string, end: string): { id: string; start: string; end: string }[] {
+export function perDay(id: string, start: string, end: string): { id: string; start: string; end: string }[] {
 	const [sd, st] = start.split('T');
 	const et = end.split('T')[1];
 	const ed = lastDay(end);
