@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildPokedex } from './pokedex.ts';
-import { buildBoard } from './board.ts';
+import { buildBoard, makeBoss } from './board.ts';
+import { parseName } from './normalize.ts';
 import { OverridesSchema, aliasesFrom, applyOverrides } from './overrides.ts';
 import { BossesFileSchema } from '../src/data/schema.ts';
 
@@ -61,6 +62,33 @@ describe('edit', () => {
 	});
 });
 
+describe('misses and rebuilds', () => {
+	it('opens a problem when a remove or edit matches nothing', () => {
+		const out = run([
+			{ action: 'remove', boss: 'NOPE', until: '2027-01-01T00:00' },
+			{ action: 'edit', boss: 'NOPE', set: { shiny: true }, until: '2027-01-01T00:00' },
+		]);
+		expect(out.problems).toEqual([
+			{ id: 'override:0', message: "Override #1 (remove NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
+			{ id: 'override:1', message: "Override #2 (edit NOPE) didn't match any boss on the board. Check the form or id in data/overrides.json." },
+		]);
+	});
+	it('rebuilds name, sprite, and cp when form is edited, and recomputes the id', () => {
+		const slow = ofForm(board, 'SLOWBRO_MEGA')[0];
+		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { form: 'DEINO', catchForm: 'DEINO', ivFloor: 7 }, until: '2027-01-01T00:00' }]);
+		const b = out.bosses.find((x) => x.form === 'DEINO' && x.tier === 'mega')!;
+		const fresh = makeBoss(parseName('Deino', dex, {})!, { battle: 'raid', tier: 'mega', start: slow.start, end: slow.end, eventIds: [], shiny: false }, dex);
+		expect(b).toMatchObject({ name: 'Deino', catchName: null, sprite: fresh.sprite, weather: fresh.weather, id: fresh.id });
+		expect(b.cp.max).toBe(fresh.cp.max);
+		expect(b.cp.max).not.toBe(slow.cp.max);
+		expect(b.cp.min).toBeLessThan(fresh.cp.min!);
+	});
+	it('recomputes id when tier or start is edited', () => {
+		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { start: '2026-12-03T06:00' }, until: '2027-01-01T00:00' }]);
+		expect(ofForm(out, 'SLOWBRO_MEGA')[0].id).toBe('raid:mega:SLOWBRO_MEGA:2026-12-03T06:00');
+	});
+});
+
 describe('add', () => {
 	it('puts a Max Battle Day boss in a new event on its own date', () => {
 		const out = run([deino]);
@@ -97,6 +125,13 @@ describe('add', () => {
 		expect(e.blocks).toEqual([{ id: 'max-battle-day-2026-12-12-morning', name: 'Morning', start: '2026-12-12T14:00', end: '2026-12-12T15:00' }]);
 		expect(out.bosses.filter((b) => b.blockId === e.blocks[0].id)).toHaveLength(2);
 		expect(BossesFileSchema.safeParse({ updatedAt: '2026-12-09T12:00', sources: {}, ...out }).success).toBe(true);
+	});
+	it('opens a problem for a block outside its event and does not extend the event', () => {
+		const out = run([{ ...deino, block: { name: 'Late', start: '2026-12-12T18:00', end: '2026-12-12T19:00' } }]);
+		expect(out.problems.map((p) => p.message)).toEqual([`Override #1 puts block "Late" outside its event's hours.`]);
+		const e = out.events.find((x) => x.id === 'max-battle-day-2026-12-12')!;
+		expect(e.blocks).toEqual([]);
+		expect(e.end).toBe('2026-12-12T17:00');
 	});
 	it('opens a problem and skips an unknown boss', () => {
 		const out = run([deino, { ...deino, boss: 'Notamon' }]);

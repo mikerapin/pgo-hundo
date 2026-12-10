@@ -89,8 +89,12 @@ export function applyOverrides(
 			}
 			let blockId: string | null = null;
 			if (ev && e.block) {
-				blockId = `${ev.id}-${slug(e.block.name)}`;
-				if (!ev.blocks.some((b) => b.id === blockId)) ev.blocks.push({ id: blockId, ...e.block });
+				if (ms(e.block.start) < ms(ev.start) || ms(e.block.end) > ms(ev.end)) {
+					problems.push({ id: `override:${i}`, message: `Override #${i + 1} puts block "${e.block.name}" outside its event's hours.` });
+				} else {
+					blockId = `${ev.id}-${slug(e.block.name)}`;
+					if (!ev.blocks.some((b) => b.id === blockId)) ev.blocks.push({ id: blockId, ...e.block });
+				}
 			}
 			const boss: Boss = {
 				...makeBoss(
@@ -109,13 +113,35 @@ export function applyOverrides(
 		const from = e.start ? ms(e.start) : -Infinity;
 		const hit = (b: Boss) =>
 			(e.boss.includes(':') ? b.id === e.boss : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
-		if (e.action === 'remove') {
-			bosses = bosses.filter((b) => !hit(b));
+		const hits = bosses.filter(hit);
+		if (!hits.length) {
+			problems.push({
+				id: `override:${i}`,
+				message: `Override #${i + 1} (${e.action} ${e.boss}) didn't match any boss on the board. Check the form or id in data/overrides.json.`,
+			});
 			return;
 		}
-		for (const b of bosses.filter(hit)) {
-			const { ivFloor, cp, ...rest } = e.set;
+		if (e.action === 'remove') {
+			bosses = bosses.filter((b) => !hits.includes(b));
+			return;
+		}
+		const { ivFloor, cp, ...rest } = e.set;
+		for (const b of hits) {
 			Object.assign(b, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), { source: 'override' });
+			if (rest.form !== undefined || rest.catchForm !== undefined || rest.tier !== undefined || rest.start !== undefined) {
+				if (!dex[b.form] || !dex[b.catchForm]) {
+					problems.push({ id: `override:${i}`, message: `Unknown form "${b.form}" or "${b.catchForm}" in override #${i + 1}; the boss was not rebuilt.` });
+				} else {
+					// Same formula as a new boss, so a later `add` of it replaces this one.
+					const r = makeBoss(
+						{ key: b.form, catchKey: b.catchForm, shadow: b.shadow, max: b.max, costume: b.costume },
+						{ battle: b.battle, tier: b.tier, start: b.start, end: b.end, eventIds: [], shiny: b.shiny },
+						dex,
+					);
+					b.id = r.id;
+					if (rest.form !== undefined || rest.catchForm !== undefined) Object.assign(b, { name: r.name, catchName: r.catchName, sprite: r.sprite, weather: r.weather, cp: r.cp });
+				}
+			}
 			const stats = dex[b.form]?.catchStats;
 			if (ivFloor !== undefined) {
 				if (stats) {
