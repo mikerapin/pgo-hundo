@@ -37,11 +37,17 @@ describe('kindFor', () => {
 		expect(kindFor('Road to Alola', 'pokemon-go-tour', true)).toBe('other');
 		expect(kindFor('Pokémon GO Fest 2027: Global', 'pokemon-go-fest', true)).toBe('go-fest');
 		expect(kindFor('Pokémon GO Fest 2027: Osaka', 'pokemon-go-fest', true)).toBeNull();
-		expect(kindFor('Pokémon GO Wild Area 2026: Global', 'pokemon-go-wild-area', true)).toBe('wild-area');
+		expect(kindFor('Pokémon GO Wild Area 2026: Global', 'event', true)).toBe('wild-area');
 		expect(kindFor('Mega Slowbro in Mega Raids', 'raid-battles', true)).toBe('other');
 		expect(kindFor('Tropical Paradise', 'event', true)).toBe('other');
 		expect(kindFor('December Community Day 2026', 'community-day', true)).toBeNull();
 		expect(kindFor('Starly Spotlight Hour', 'pokemon-spotlight-hour', false)).toBeNull();
+	});
+	it('reads GO Fest and Wild Area names only on event-like types', () => {
+		expect(kindFor('GO Fest Global Cup: Great League', 'go-battle-league', false)).toBeNull();
+		expect(kindFor('GO Wild Area 2026: Global Timed Research', 'research', true)).toBeNull();
+		expect(kindFor('Pokémon GO Fest 2027: Global', 'event', true)).toBe('go-fest');
+		expect(kindFor('Pokémon GO Fest 2027: Global', '', true)).toBe('go-fest');
 	});
 	it('reads the kind from the name alone when there is no type (overrides)', () => {
 		expect(kindFor('Max Battle Day', '', false)).toBe('max-battle-day');
@@ -267,13 +273,127 @@ describe('buildBoard on the 2026-12-09 snapshot', () => {
 	});
 
 	it('parses with BossesFileSchema', () => {
-		expect(() =>
-			BossesFileSchema.parse({
-				updatedAt: '2026-12-09T17:00Z',
-				sources: { scrapedduck: { fetchedAt: '2026-12-09T17:00Z' } },
-				bosses: board.bosses,
-				events: board.events,
-			}),
-		).not.toThrow();
+		expect(() => BossesFileSchema.parse(wrap(board))).not.toThrow();
+	});
+});
+
+const wrap = (b: { bosses: unknown[]; events: unknown[] }) => ({
+	updatedAt: '2026-12-09T17:00Z',
+	sources: { scrapedduck: { fetchedAt: '2026-12-09T17:00Z' } },
+	bosses: b.bosses,
+	events: b.events,
+});
+const record = (id: string, label: string) => ({
+	id: `record:${id}`,
+	message: `Skipped a ScrapedDuck event with unusable data ("${label}"). Check it on Leek Duck; add it in data/overrides.json if it matters.`,
+});
+const nameProblem = (raw: string) => ({ id: `name:${raw}`, message: `Couldn't match "${raw}" to a Pokémon. Add an alias in data/overrides.json.` });
+
+describe('buildBoard with bad or tricky records', () => {
+	it('skips unusable records with a problem, and never throws', () => {
+		const at = { start: '2027-03-06T14:00:00.000', end: '2027-03-06T17:00:00.000' };
+		const nullBoss = sdEvent('null-boss', 'Ho-Oh in 5-star Raid Battles', 'raid-battles', '2027-03-03T06:00:00.000', '2027-03-09T22:00:00.000', ['Ho-Oh']);
+		(nullBoss.extraData!.raidbattles.bosses as unknown[]).unshift(null, { name: null }, { name: 7 });
+		const probes = [
+			{ eventID: 'no-start', name: 'No Start', eventType: 'raid-day', end: at.end },
+			{ eventID: 'null-start', name: 'Null Start', eventType: 'raid-day', start: null, end: at.end },
+			{ eventID: 'bad-name', name: 42, eventType: 'raid-day', ...at },
+			{ eventID: 'no-type', name: 'No Type', ...at },
+			{ eventID: 'empty-start', name: 'Empty Start', eventType: 'raid-day', start: '', end: at.end },
+			{ eventID: 'backwards', name: 'Backwards', eventType: 'raid-day', start: at.end, end: at.start },
+			{ eventID: 'soon', name: 'Max Battle Weekend', eventType: 'max-battles', start: at.start, end: 'Coming soon' },
+			{ name: 'No Id', eventType: 'raid-day', ...at },
+			nullBoss,
+		];
+		const raids2 = [...raids, { name: 'Shadow Ho-Oh', canBeShiny: true }, { name: 'Sandshrew', tier: 3 }, { name: null, tier: '1-Star Raids' }];
+		const b = buildBoard([...events, ...probes], raids2, dex, {}, null, now);
+		expect(() => BossesFileSchema.parse(wrap(b))).not.toThrow();
+		expect(b.problems).toEqual([
+			record('no-start', 'No Start'),
+			record('null-start', 'Null Start'),
+			record('bad-name', 'bad-name'),
+			record('no-type', 'No Type'),
+			record('empty-start', 'Empty Start'),
+			record('backwards', 'Backwards'),
+			record('soon', 'Max Battle Weekend'),
+			record('No Id', 'No Id'),
+			{ id: 'tier:Shadow Ho-Oh', message: `Couldn't tell which raid tier "Shadow Ho-Oh" is. Add it with an override in data/overrides.json.` },
+			{ id: 'tier:Sandshrew', message: `Couldn't tell which raid tier "Sandshrew" is. Add it with an override in data/overrides.json.` },
+		]);
+		expect(b.events.filter((e) => !board.events.some((x) => x.id === e.id)).map((e) => e.id)).toEqual(['null-boss']);
+		expect(inEvent('null-boss', b).map((x) => x.form)).toEqual(['HO_OH']);
+	});
+
+	it('drops an other event when none of its bosses make the board', () => {
+		const extra = sdEvent('unknown-test', 'Mystery in 5-star Raid Battles', 'raid-battles', '2027-03-03T06:00:00.000', '2027-03-09T22:00:00.000', ['Mystery Bird']);
+		const b = buildBoard([...events, extra], raids, dex, {}, null, now);
+		expect(b.events.find((e) => e.id === 'unknown-test')).toBeUndefined();
+		expect(b.problems).toEqual([nameProblem('Mystery Bird')]);
+	});
+
+	it('ends an event at midnight on its last day, so it stays one day', () => {
+		const local = sdEvent('mbd-local', 'Max Battle Day', 'max-battles', '2027-03-06T14:00:00.000', '2027-03-07T00:00:00.000');
+		const utc = sdEvent('mbd-utc', 'Max Battle Day', 'max-battles', '2027-03-13T14:00:00.000Z', '2027-03-14T00:00:00.000Z');
+		const b = buildBoard([...events, local, utc], raids, dex, {}, null, now);
+		expect(b.events.filter((e) => e.id.startsWith('mbd-'))).toEqual([
+			{ id: 'mbd-local', name: 'Max Battle Day', kind: 'max-battle-day', start: '2027-03-06T14:00', end: '2027-03-07T00:00', featured: true, blocks: [] },
+			{ id: 'mbd-utc', name: 'Max Battle Day', kind: 'max-battle-day', start: '2027-03-13T14:00Z', end: '2027-03-14T00:00Z', featured: true, blocks: [] },
+		]);
+	});
+
+	it('splits a featured event in Z time into Z windows', () => {
+		const extra = sdEvent('tour-z', 'Pokémon GO Tour: Test - Global', 'pokemon-go-tour', '2027-03-06T10:00:00.000Z', '2027-03-07T18:00:00.000Z');
+		const b = buildBoard([...events, extra], raids, dex, {}, null, now);
+		expect(b.events.filter((e) => e.id.startsWith('tour-z')).map((e) => [e.id, e.kind, e.start, e.end])).toEqual([
+			['tour-z-2027-03-06', 'go-tour', '2027-03-06T10:00Z', '2027-03-06T18:00Z'],
+			['tour-z-2027-03-07', 'go-tour', '2027-03-07T10:00Z', '2027-03-07T18:00Z'],
+		]);
+	});
+
+	it('opens a name problem for a Raid Hour or Max Monday title it can’t read', () => {
+		const rh = sdEvent('rh-odd', 'Raid Hour: Legendary Surprise', 'raid-hour', '2027-03-03T18:00:00.000', '2027-03-03T19:00:00.000');
+		const mm = sdEvent('mm-odd', 'Gigantamax Lapras during Max Monday', 'max-mondays', '2027-03-08T06:00:00.000', '2027-03-08T21:00:00.000');
+		const b = buildBoard([...events, rh, mm], raids, dex, {}, null, now);
+		expect(b.problems).toEqual([nameProblem('Raid Hour: Legendary Surprise'), nameProblem('Gigantamax Lapras during Max Monday')]);
+		expect(b.events.filter((e) => e.id.endsWith('-odd')).map((e) => [e.id, inEvent(e.id, b).length])).toEqual([
+			['rh-odd', 0],
+			['mm-odd', 0],
+		]);
+	});
+
+	it('keeps today’s undated boss when its dated window hasn’t started', () => {
+		const extra = sdEvent('pyuk-test', 'Pyukumuku in 3-star Raid Battles', 'raid-battles', '2027-01-06T06:00:00.000', '2027-01-12T22:00:00.000', ['Pyukumuku']);
+		const b = buildBoard([...events, extra], raids, dex, {}, null, now);
+		expect(b.bosses.filter((x) => x.form === 'PYUKUMUKU').map((x) => [x.tier, x.start, x.end])).toEqual([
+			[3, '2027-01-06T06:00', '2027-01-12T22:00'],
+			[3, '2026-12-09T17:00Z', null],
+		]);
+	});
+
+	it('leaves out bosses from in-person events', () => {
+		const la = sdEvent('tour-la', 'Pokémon GO Tour: Alola - Los Angeles 2027', 'pokemon-go-tour', '2027-02-19T17:00:00.000Z', '2027-02-22T01:00:00.000Z', ['Mega Slowbro']);
+		const osaka = sdEvent('fest-osaka', 'Pokémon GO Fest 2027: Osaka', 'pokemon-go-fest', '2027-05-29T00:00:00.000Z', '2027-05-31T09:00:00.000Z', ['Mega Slowbro']);
+		const global = sdEvent('tour-global', 'Pokémon GO Tour: Test - Global', 'pokemon-go-tour', '2027-03-20T10:00:00.000', '2027-03-20T18:00:00.000', ['Mega Slowbro']);
+		const b = buildBoard([...events, la, osaka, global], raids, dex, {}, null, now);
+		expect(b.events.filter((e) => /^(tour|fest)-/.test(e.id)).map((e) => e.id)).toEqual(['tour-global']);
+		expect(b.bosses.filter((x) => x.eventIds.some((id) => /^(tour|fest)-/.test(id))).map((x) => [x.form, x.eventIds])).toEqual([
+			['SLOWBRO_MEGA', ['tour-global']],
+		]);
+	});
+
+	it('attaches a raid day to the rotation it falls inside', () => {
+		const srd = sdEvent('srd-dialga', 'Shadow Raid Day', 'raid-day', '2026-12-13T14:00:00.000', '2026-12-13T17:00:00.000', ['Dialga']);
+		const b = buildBoard([srd, ...events], raids, dex, {}, null, now);
+		expect(b.bosses.filter((x) => x.form === 'DIALGA').map((x) => [x.start, x.end, x.eventIds])).toEqual([
+			['2026-12-02T06:00', '2027-01-05T22:00', ['shadow-dialga-in-shadow-raids-december-2026', 'srd-dialga']],
+		]);
+	});
+
+	it('keeps an undated start when an override changed the tier', () => {
+		const p = ofForm('PYUKUMUKU')[0];
+		const edited = { ...p, tier: 5 as const, id: 'raid:5:PYUKUMUKU:2026-12-03T11:00Z', start: '2026-12-03T11:00Z', source: 'override' as const };
+		const prev: BossesFile = { updatedAt: '2026-12-03T11:00Z', sources: {}, events: [], bosses: [edited] };
+		const again = buildBoard(events, raids, dex, {}, prev, now).bosses.filter((b) => b.form === 'PYUKUMUKU');
+		expect(again.map((b) => [b.id, b.start, b.tier])).toEqual([['raid:3:PYUKUMUKU:2026-12-03T11:00Z', '2026-12-03T11:00Z', 3]]);
 	});
 });
