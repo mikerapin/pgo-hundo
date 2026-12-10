@@ -42,6 +42,8 @@ export function AddBoss({ prefill, events, picker, keyOf, onDone }: Props) {
   };
   const raid = f.battle === 'raid';
   const giga = !raid && f.max === 'gigantamax';
+  // The site shows a 6-star Max Battle as Gigantamax, so Gigantamax is always 6-star.
+  const tier = giga ? '6' : f.tier;
   const names = [...new Set([...events.filter((e) => e.featured).map((e) => e.name), ...(prefill?.event ? [prefill.event] : [])])];
 
   const named = f.name.trim();
@@ -50,6 +52,7 @@ export function AddBoss({ prefill, events, picker, keyOf, onDone }: Props) {
   const known = keyOf(named);
   if (named && !known) errors.push('Pick a Pokémon from the list.');
   else if (known && giga && !keyOf(boss)?.key.endsWith('_GIGANTAMAX')) errors.push('Pick the Gigantamax form of a Pokémon that has one.');
+  else if (known && !giga && known.key.endsWith('_GIGANTAMAX')) errors.push('Gigantamax forms are Max Battles. Pick Max Battle and Gigantamax.');
   const timed = isWhen(f.start) && isWhen(f.end);
   if (timed && parseWhen(f.end) <= parseWhen(f.start)) errors.push('Ends must be after it starts.');
   const ready = !!known && errors.length === 0 && timed;
@@ -57,9 +60,8 @@ export function AddBoss({ prefill, events, picker, keyOf, onDone }: Props) {
   const submit = (e: Event) => {
     e.preventDefault();
     if (!ready) return;
-    const tier = tierOf(f.tier) as AddEntry['tier'];
     const entry: AddEntry = {
-      action: 'add', boss, battle: f.battle as 'raid' | 'max', tier, start: f.start, end: f.end, shiny: f.shiny,
+      action: 'add', boss, battle: f.battle as 'raid' | 'max', tier: tierOf(tier) as AddEntry['tier'], start: f.start, end: f.end, shiny: f.shiny,
       ...(raid ? {} : { max: f.max as 'dynamax' | 'gigantamax' }), ...(f.event ? { event: f.event } : {}),
     };
     onDone({ kind: 'add', entry, label: `Add ${boss}` });
@@ -80,7 +82,7 @@ export function AddBoss({ prefill, events, picker, keyOf, onDone }: Props) {
           </Field>
         )}
         <Field label="Tier">
-          {(id) => <select id={id} value={f.tier} onChange={up('tier')}>{TIERS.map(([v, t]) => <option value={v}>{t}</option>)}</select>}
+          {(id) => <select id={id} value={tier} disabled={giga} onChange={up('tier')}>{TIERS.map(([v, t]) => <option value={v}>{t}</option>)}</select>}
         </Field>
         <Field label="Starts">{(id) => <input id={id} type="datetime-local" value={f.start} onInput={up('start')} />}</Field>
         <Field label="Ends">{(id) => <input id={id} type="datetime-local" value={f.end} onInput={up('end')} />}</Field>

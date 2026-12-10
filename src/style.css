@@ -242,7 +242,7 @@ a.toggle { color: inherit; text-decoration: none; text-align: center; }
 .ef { margin-bottom: 8px; }
 .ef label { display: block; font-weight: 600; margin-bottom: 2px; }
 .ef input:not([type='checkbox']), .ef select { display: block; width: 100%; font-size: 17px; padding: 6px 8px; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 4px; }
-.ef input:disabled { opacity: 0.6; }
+.ef input:disabled, .ef select:disabled { opacity: 0.6; }
 .ef.check { display: flex; align-items: center; gap: 8px; }
 .ef.check label { margin: 0; }
 .ef.check input { width: 22px; height: 22px; }

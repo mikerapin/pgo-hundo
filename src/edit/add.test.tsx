@@ -58,14 +58,24 @@ describe('AddBoss', () => {
     expect(screen.queryByText('Loading Pokémon…')).toBeNull();
   });
 
-  it('sends a Gigantamax battle with the Gigantamax form', async () => {
+  it('sends a Gigantamax battle with the Gigantamax form, at 6-star whatever tier was picked', async () => {
     const onDone = await open();
     fill('Lapras');
     fireEvent.change(screen.getByLabelText('Battle'), { target: { value: 'max' } });
+    fireEvent.change(screen.getByLabelText('Tier'), { target: { value: '3' } });
     fireEvent.change(screen.getByLabelText('Max type'), { target: { value: 'gigantamax' } });
+    expect(screen.getByLabelText('Tier')).toHaveValue('6');
     const c = add(onDone)!;
     expect(keyOf(c.entry.boss)?.key).toBe('LAPRAS_GIGANTAMAX');
-    expect(c.entry).toMatchObject({ action: 'add', battle: 'max', max: 'gigantamax', start: '2026-12-12T10:00', end: '2026-12-12T13:00' });
+    expect(c.entry).toMatchObject({ action: 'add', battle: 'max', max: 'gigantamax', tier: 6, start: '2026-12-12T10:00', end: '2026-12-12T13:00' });
+  });
+
+  it.each([['a raid', 'raid'], ['a Dynamax battle', 'max']])('blocks a Gigantamax form as %s', async (_n, battle) => {
+    const onDone = await open();
+    fill('Gigantamax Lapras');
+    fireEvent.change(screen.getByLabelText('Battle'), { target: { value: battle } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Gigantamax forms are Max Battles. Pick Max Battle and Gigantamax.');
+    expect(add(onDone)).toBeUndefined();
   });
 
   it('does not double the Gigantamax prefix', async () => {
