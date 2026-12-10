@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { isWhen, parseWhen } from '../src/lib/time.ts';
+import { parseWhen } from '../src/lib/time.ts';
+import { OverridesSchema, type Overrides } from '../src/data/overrides.ts';
 import type { Boss, BossesFile, PgEvent } from '../src/data/schema.ts';
 import { isFeatured, kindFor, lastDay, makeBoss, overlaps, perDay, slug } from './board.ts';
 import { cpAt } from './cp.ts';
@@ -7,47 +7,7 @@ import { parseName } from './normalize.ts';
 import type { PokedexEntry } from './pokedex.ts';
 import type { Problem } from './problems.ts';
 
-// Times are local YYYY-MM-DDTHH:MM like ScrapedDuck's, or end in Z.
-const when = z.string().refine(isWhen, 'not a valid time');
-const Tier = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(5), z.literal(6), z.enum(['mega', 'super-mega', 'primal', 'elite'])]);
-const Cp = z.strictObject({ min: z.number().nullable(), max: z.number(), boostedMin: z.number().nullable(), boostedMax: z.number().nullable() });
-const Max = z.enum(['dynamax', 'gigantamax']);
-
-const Remove = z.strictObject({
-	action: z.literal('remove'), boss: z.string(), start: when.optional(), until: when, note: z.string().optional(),
-});
-const Edit = z.strictObject({
-	action: z.literal('edit'),
-	boss: z.string(),
-	start: when.optional(),
-	set: z.strictObject({
-		shiny: z.boolean().optional(), tier: Tier.optional(), start: when.optional(), end: when.nullable().optional(),
-		form: z.string().optional(), catchForm: z.string().optional(), ivFloor: z.number().int().min(0).max(15).optional(), cp: Cp.optional(),
-	}),
-	until: when,
-	note: z.string().optional(),
-});
-const Add = z
-	.strictObject({
-		action: z.literal('add'),
-		boss: z.string(),
-		battle: z.enum(['raid', 'max']),
-		tier: Tier,
-		max: Max.nullable().optional(),
-		start: when,
-		end: when,
-		event: z.string().optional(),
-		block: z.strictObject({ name: z.string(), start: when, end: when }).optional(),
-		region: z.string().nullable().optional(),
-		costume: z.string().nullable().optional(),
-		shiny: z.boolean().default(false),
-		note: z.string().optional(),
-	})
-	.refine((a) => a.event || !a.block, { message: 'block needs an event', path: ['block'] });
-const Alias = z.strictObject({ action: z.literal('alias'), source: z.string(), name: z.string(), boss: z.string() });
-
-export const OverridesSchema = z.array(z.discriminatedUnion('action', [Remove, Edit, Add, Alias]));
-export type Overrides = z.infer<typeof OverridesSchema>;
+export { OverridesSchema, type Overrides };
 type Dex = Record<string, PokedexEntry>;
 
 export const aliasesFrom = (o: Overrides): Record<string, string> =>
