@@ -1,0 +1,131 @@
+import { z } from 'zod';
+import { isWhen, parseWhen } from '../src/lib/time.ts';
+import type { Boss, BossesFile, PgEvent } from '../src/data/schema.ts';
+import { isFeatured, kindFor, makeBoss, overlaps, slug } from './board.ts';
+import { cpAt } from './cp.ts';
+import { parseName } from './normalize.ts';
+import type { PokedexEntry } from './pokedex.ts';
+import type { Problem } from './problems.ts';
+
+// Times are local YYYY-MM-DDTHH:MM like ScrapedDuck's, or end in Z.
+const when = z.string().refine(isWhen, 'not a valid time');
+const Tier = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(5), z.literal(6), z.enum(['mega', 'super-mega', 'primal', 'elite'])]);
+const Cp = z.strictObject({ min: z.number().nullable(), max: z.number(), boostedMin: z.number().nullable(), boostedMax: z.number().nullable() });
+const Max = z.enum(['dynamax', 'gigantamax']);
+
+const Remove = z.strictObject({
+	action: z.literal('remove'), boss: z.string(), start: when.optional(), until: when, note: z.string().optional(),
+});
+const Edit = z.strictObject({
+	action: z.literal('edit'),
+	boss: z.string(),
+	start: when.optional(),
+	set: z.strictObject({
+		shiny: z.boolean().optional(), tier: Tier.optional(), start: when.optional(), end: when.nullable().optional(),
+		form: z.string().optional(), catchForm: z.string().optional(), ivFloor: z.number().int().min(0).max(15).optional(), cp: Cp.optional(),
+	}),
+	until: when,
+	note: z.string().optional(),
+});
+const Add = z
+	.strictObject({
+		action: z.literal('add'),
+		boss: z.string(),
+		battle: z.enum(['raid', 'max']),
+		tier: Tier,
+		max: Max.nullable().optional(),
+		start: when,
+		end: when,
+		event: z.string().optional(),
+		block: z.strictObject({ name: z.string(), start: when, end: when }).optional(),
+		region: z.string().nullable().optional(),
+		costume: z.string().nullable().optional(),
+		shiny: z.boolean().default(false),
+		note: z.string().optional(),
+	})
+	.refine((a) => a.event || !a.block, { message: 'block needs an event', path: ['block'] });
+const Alias = z.strictObject({ action: z.literal('alias'), source: z.string(), name: z.string(), boss: z.string() });
+
+export const OverridesSchema = z.array(z.discriminatedUnion('action', [Remove, Edit, Add, Alias]));
+export type Overrides = z.infer<typeof OverridesSchema>;
+type Dex = Record<string, PokedexEntry>;
+
+export const aliasesFrom = (o: Overrides): Record<string, string> =>
+	Object.fromEntries(o.flatMap((e) => (e.action === 'alias' ? [[e.name, e.boss]] : [])));
+
+const ms = (s: string | null) => (s === null ? Infinity : parseWhen(s).getTime());
+
+export function applyOverrides(
+	board: Pick<BossesFile, 'bosses' | 'events'>,
+	o: Overrides,
+	dex: Dex,
+	now: Date,
+): { bosses: Boss[]; events: PgEvent[]; problems: Problem[] } {
+	let bosses = structuredClone(board.bosses);
+	const events = structuredClone(board.events);
+	const problems: Problem[] = [];
+	const aliases = aliasesFrom(o);
+
+	o.forEach((e, i) => {
+		if (e.action === 'alias') return;
+		if (ms(e.action === 'add' ? e.end : e.until) <= now.getTime()) return;
+
+		if (e.action === 'add') {
+			const p = parseName(e.boss, dex, aliases);
+			if (!p) {
+				problems.push({ id: `override:${i}`, message: `Couldn't match "${e.boss}" in an override to a Pokémon. Fix or alias it in data/overrides.json.` });
+				return;
+			}
+			const w = { start: e.start, end: e.end };
+			let ev: PgEvent | undefined;
+			if (e.event) {
+				const id = `${slug(e.event)}-${e.start.slice(0, 10)}`;
+				ev = events.find((x) => x.name === e.event && (x.id === id || overlaps(x, w)));
+				if (!ev) {
+					const kind = kindFor(e.event, '', e.end.slice(0, 10) !== e.start.slice(0, 10)) ?? 'other';
+					ev = { id, name: e.event, kind, start: e.start, end: e.end, featured: isFeatured(kind), blocks: [] };
+					events.push(ev);
+				}
+			}
+			let blockId: string | null = null;
+			if (ev && e.block) {
+				blockId = `${ev.id}-${slug(e.block.name)}`;
+				if (!ev.blocks.some((b) => b.id === blockId)) ev.blocks.push({ id: blockId, ...e.block });
+			}
+			const boss: Boss = {
+				...makeBoss(
+					{ ...p, max: e.max ?? p.max, costume: e.costume ?? p.costume },
+					{ battle: e.battle, tier: e.tier, ...w, eventIds: ev ? [ev.id] : [], shiny: e.shiny, blockId, region: e.region },
+					dex,
+				),
+				source: 'override',
+			};
+			const at = bosses.findIndex((b) => b.id === boss.id);
+			if (at < 0) bosses.push(boss);
+			else bosses[at] = boss;
+			return;
+		}
+
+		const from = e.start ? ms(e.start) : -Infinity;
+		const hit = (b: Boss) =>
+			(e.boss.includes(':') ? b.id === e.boss : b.form === e.boss) && ms(b.start) < ms(e.until) && from < ms(b.end);
+		if (e.action === 'remove') {
+			bosses = bosses.filter((b) => !hit(b));
+			return;
+		}
+		for (const b of bosses.filter(hit)) {
+			const { ivFloor, cp, ...rest } = e.set;
+			Object.assign(b, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), { source: 'override' });
+			const stats = dex[b.form]?.catchStats;
+			if (ivFloor !== undefined) {
+				if (stats) {
+					b.cp.min = cpAt(stats, ivFloor, 20);
+					b.cp.boostedMin = b.battle === 'max' ? null : cpAt(stats, ivFloor, 25);
+				} else problems.push({ id: `override:${i}`, message: `Unknown form "${b.form}" in an override; ivFloor was not applied.` });
+			}
+			if (cp) b.cp = { ...cp };
+		}
+	});
+
+	return { bosses, events, problems };
+}

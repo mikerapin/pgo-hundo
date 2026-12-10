@@ -60,7 +60,7 @@ export function kindFor(name: string, eventType: string, multiDay: boolean): Eve
 
 export const isFeatured = (kind: EventKind): boolean => FEATURED.includes(kind);
 
-const slug = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function makeBoss(
 	parsed: Parsed,
@@ -110,7 +110,7 @@ export function makeBoss(
 // "2026-12-02T06:00:00.000" → "2026-12-02T06:00"; a time ending in Z keeps the Z. Anything else gives "".
 const sdTime = (s: unknown) => (isStr(s) ? s.slice(0, 16) + (s.endsWith('Z') ? 'Z' : '') : '');
 const ms = (s: string | null) => (s === null ? Infinity : parseWhen(s).getTime());
-const overlaps = (a: Window, b: Window) => ms(a.start) < ms(b.end) && ms(b.start) < ms(a.end);
+export const overlaps = (a: Window, b: Window) => ms(a.start) < ms(b.end) && ms(b.start) < ms(a.end);
 
 // Date arithmetic on "YYYY-MM-DD" strings, so no zone applies.
 const shiftDay = (date: string, n: number) => {
