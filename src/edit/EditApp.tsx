@@ -67,7 +67,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     await load(s);
   }
 
-  async function load(s: Session) {
+  // Resolves true when the board is ready.
+  async function load(s: Session): Promise<boolean> {
     setState({ at: 'loading' });
     try {
       const data = await loadEditData(s);
@@ -77,9 +78,11 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       const found = id === null ? undefined : data.board.bosses.find((b) => b.id === id);
       setMissing(id !== null && !found);
       if (found) setEditing(found);
+      return true;
     } catch (e) {
       if (e instanceof OverridesUnreadable) setState({ at: 'unreadable', issue: e.message });
       else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
+      return false;
     }
   }
 
@@ -118,11 +121,10 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     if (!s || saving.current) return;
     saving.current = true;
     setNotice(null);
+    const sent = pending;
+    let done: 'saved' | 'unchanged';
     try {
-      const done = await saveChanges(s, pending, now());
-      setPending([]);
-      setNotice({ text: done === 'saved' ? 'Saved. The site updates after the next deploy, usually within a few minutes.' : 'Nothing to save; the file already has these changes.' });
-      await load(s);
+      done = await saveChanges(s, sent, now());
     } catch (e) {
       if (!(e instanceof GitHubError)) console.error(e);
       const err = e instanceof GitHubError ? e : null;
@@ -131,9 +133,16 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       else if (err?.kind === 'conflict') setNotice({ text: 'data/overrides.json keeps changing on GitHub. Reload this page; your changes are kept.' });
       else if (err?.kind === 'network' && err.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
       else setNotice({ text: `${msg} Nothing was saved.`, again: true });
-    } finally {
       saving.current = false;
+      return;
     }
+    // Only what was saved leaves the list; a change queued meanwhile stays.
+    setPending((p) => p.filter((c) => !sent.some((x) => canon(x) === canon(c))));
+    const text = done === 'saved' ? 'Saved. The site updates after the next deploy, usually within a few minutes.' : 'Nothing to save; the file already has these changes.';
+    setNotice({ text });
+    const ok = await load(s);
+    if (!ok) setNotice({ text: `${text} Couldn't refresh the board; reload the page to see your changes.` });
+    saving.current = false;
   }
 
   const retoken = () => {
@@ -209,8 +218,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       {at === 'ready' && adding && (
         <AddBoss prefill={adding.prefill} events={state.data.board.events} picker={picker} keyOf={keyOf} onDone={addChange} />
       )}
-      {at === 'ready' && (pending.length > 0 || notice) && <div class="savebar-gap" />}
-      {at === 'ready' && (pending.length > 0 || notice) && (
+      {(at === 'ready' || at === 'retry') && (pending.length > 0 || notice) && <div class="savebar-gap" />}
+      {(at === 'ready' || at === 'retry') && (pending.length > 0 || notice) && (
         <div class="savebar">
           {notice && (
             <div class="box" role="status">

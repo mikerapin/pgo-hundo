@@ -192,6 +192,41 @@ describe('saving from the edit page', () => {
     expect(fresh.s.writeOverrides).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a Delete queued while a save is in flight', async () => {
+    const entry2 = { action: 'remove' as const, boss: 'ZZTWO', until: '2099-01-01T00:00' };
+    const f = fake(formatOverrides([ENTRY, entry2]));
+    mount(f.s);
+    await openFixes();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    let release = () => {};
+    f.s.writeOverrides.mockImplementationOnce((t: string) => new Promise<void>((r) => { release = () => { f.set(t); r(); }; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(screen.getByText('2 changes not saved')).toBeInTheDocument();
+    await act(async () => release());
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
+    expect(await screen.findByText('1 change not saved')).toBeInTheDocument();
+    expect(JSON.parse(sessionStorage.getItem(PENDING_KEY)!)).toHaveLength(1);
+  });
+
+  it('keeps the saved copy and adds a refresh line when the reload fails, never "Nothing was saved."', async () => {
+    const f = fake();
+    mount(f.s);
+    await queueDelete();
+    vi.mocked(fetch).mockRejectedValue(new Error('bad signal'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 change' }));
+    expect(await screen.findByText(/^Saved\..*Couldn't refresh the board; reload the page to see your changes\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing was saved/)).toBeNull();
+    expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it('renders with a corrupt stored list', async () => {
+    sessionStorage.setItem(PENDING_KEY, '[null]');
+    mount(fake().s);
+    await ready();
+    expect(screen.queryByText(/not saved/)).toBeNull();
+  });
+
   it('Sign out clears pending changes from state and storage', async () => {
     const f = fake();
     mount(f.s);

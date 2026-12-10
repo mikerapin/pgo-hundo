@@ -18,7 +18,11 @@ export async function saveChanges(s: Session, changes: Change[], now: Date): Pro
     }
     const parsed = OverridesSchema.safeParse(json);
     if (!parsed.success) throw new GitHubError('other', UNREADABLE);
-    const next = formatOverrides(applyChanges(parsed.data, changes, now));
+    const entries = applyChanges(parsed.data, changes, now);
+    if (!OverridesSchema.safeParse(entries).success) {
+      throw new GitHubError('other', "These changes couldn't be saved because they don't make a valid data/overrides.json.");
+    }
+    const next = formatOverrides(entries);
     if (next === formatOverrides(parsed.data)) return 'unchanged';
     try {
       await s.writeOverrides(next, sha, commitMessage(changes));

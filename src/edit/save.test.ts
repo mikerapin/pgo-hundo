@@ -75,6 +75,13 @@ describe('saveChanges', () => {
     expect(s.writeOverrides).not.toHaveBeenCalled();
   });
 
+  it('writes nothing when the result is not a valid file', async () => {
+    const bad: Change = { kind: 'add', entry: { action: 'add', boss: 'X', battle: 'raid', tier: 4 as 5, start: '2026-12-12T10:00', end: '2026-12-12T11:00', shiny: false }, label: 'Bad' };
+    const s = gh([formatOverrides(other)]);
+    await expect(saveChanges(s, [bad], NOW)).rejects.toMatchObject({ kind: 'other', message: expect.stringContaining('valid') });
+    expect(s.writeOverrides).not.toHaveBeenCalled();
+  });
+
   it('adds an entry once however many times the same add is saved', async () => {
     const entry: AddEntry = { action: 'add', boss: 'Mewtwo', battle: 'raid', tier: 5, start: '2026-12-12T10:00', end: '2026-12-12T11:00', shiny: false };
     const changes: Change[] = [{ kind: 'add', entry, label: 'Add Mewtwo' }];
