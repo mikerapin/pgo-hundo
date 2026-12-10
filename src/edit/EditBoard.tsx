@@ -55,7 +55,8 @@ export function EditBoard({ data, now, pending, keyOf, onEdit, onAdd, onMatch, o
       fix: mine.length > 0 || b.source === 'override',
       check: problems.some((p) => p.id === `stats:${b.form}` || p.id === `sprite:${b.form}`
         || ids.some((id) => (['edit', 'remove', 'add'] as const).some((a) => problemNames(p, a, id)))),
-      changed: pending.some((c) => (c.kind === 'edit' || c.kind === 'remove') && c.bossId === b.id),
+      changed: pending.some((c) => ((c.kind === 'edit' || c.kind === 'remove') && c.bossId === b.id)
+        || (c.kind === 'delete' && mine.some((e) => JSON.stringify(e) === JSON.stringify(c.entry)))),
     };
   };
 

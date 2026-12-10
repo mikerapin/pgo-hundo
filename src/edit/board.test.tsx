@@ -99,6 +99,46 @@ describe('EditBoard rows', () => {
   });
 });
 
+describe('EditBoard groups', () => {
+  it('orders sections, block folds, folds, tomorrow, coming up, then Everything else', () => {
+    const base = board.bosses[0];
+    const boss = (id: string, start: string, end: string, eventIds: string[]): Boss =>
+      ({ ...base, id, start, end, eventIds, blockId: null });
+    const ev = board.events[0];
+    const synthetic: BossesFile = {
+      ...board,
+      events: [
+        ev,
+        { ...ev, id: 'next-day', start: '2026-07-13T10:00', end: '2026-07-13T19:00', blocks: [] },
+        { ...ev, id: 'soon', name: 'Soon Event', featured: false, start: '2026-07-20T10:00', end: '2026-07-20T19:00', blocks: [] },
+      ],
+      bosses: [
+        ...board.bosses,
+        boss('raid:5:OUTSIDE:2026-07-12T10:00', '2026-07-12T10:00', '2026-07-12T19:00', []),
+        boss('raid:5:TOMORROW:2026-07-13T10:00', '2026-07-13T10:00', '2026-07-13T19:00', ['next-day']),
+        boss('raid:5:SOON:2026-07-20T10:00', '2026-07-20T10:00', '2026-07-20T19:00', ['soon']),
+        boss('raid:5:LATER:2026-09-01T10:00', '2026-09-01T10:00', '2026-09-01T19:00', []),
+      ],
+    };
+    setup({ board: synthetic });
+    const titles = [...document.querySelectorAll('details.fold > summary .what')].map((w) => w.firstChild!.textContent);
+    expect(titles).toEqual([
+      'Verdant Anomaly', 'Twilight Battlefield', 'Other raids', 'GO Fest 2026: Global, Monday', 'Soon Event: Mega Mewtwo Y', 'Everything else',
+    ]);
+    const first = document.querySelector('details.fold')!;
+    expect(document.querySelector('.sections')!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe('Changed after a reset', () => {
+  it('shows on a boss whose entry has a pending delete, and not on others', () => {
+    const del: Change = { kind: 'delete', entry: { ...tierEdit[0] }, label: 'Delete' };
+    setup({ entries: tierEdit }, [del]);
+    expect(within(row(REGIROCK)).getByText('Changed')).toBeInTheDocument();
+    expect(within(row(BEEDRILL)).queryByText('Changed')).toBeNull();
+  });
+});
+
 describe('ProblemsPanel', () => {
   it('is hidden at zero and counts otherwise, with both lines', () => {
     setup();
