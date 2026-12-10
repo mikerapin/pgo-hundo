@@ -156,7 +156,7 @@ export function buildBoard(
 	aliases: Record<string, string>,
 	prev: BossesFile | null,
 	now: Date,
-): { bosses: Boss[]; events: PgEvent[]; problems: Problem[]; boardKeys: string[] } {
+): { bosses: Boss[]; events: PgEvent[]; problems: Problem[] } {
 	const problems = new Map<string, Problem>();
 	const open = (id: string, message: string) => problems.set(id, { id, message });
 	const noMatch = (raw: string) =>
@@ -209,8 +209,9 @@ export function buildBoard(
 		}
 		const { eventID, name, eventType } = e;
 		const raw = e.extraData?.raidbattles?.bosses;
-		// In-person tours and GO Fests: their raids aren't open to every player.
-		const inPerson = (eventType === 'pokemon-go-tour' || eventType === 'pokemon-go-fest' || name.includes('GO Fest')) && !name.includes('Global');
+		// In-person tours, GO Fests, and Wild Areas: their raids aren't open to every player.
+		const inPerson = (eventType === 'pokemon-go-tour' || eventType === 'pokemon-go-fest' || name.includes('GO Fest') || name.includes('Wild Area'))
+			&& !name.includes('Global');
 		const listed = inPerson || !Array.isArray(raw) ? [] : (raw as SdBoss[]).filter((b): b is Listed => isStr(b?.name));
 		const kind = kindFor(name, eventType, lastDay(end) !== start.slice(0, 10)) ?? (listed.length ? 'other' : null);
 		if (!kind) continue;
@@ -291,6 +292,5 @@ export function buildBoard(
 		// An `other` event shows only with its bosses.
 		events: events.filter((e) => e.kind !== 'other' || used.has(e.id)),
 		problems: [...problems.values()],
-		boardKeys: [...new Set(list.flatMap((b) => [b.form, b.catchForm]))],
 	};
 }

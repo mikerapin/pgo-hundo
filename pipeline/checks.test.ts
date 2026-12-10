@@ -29,6 +29,9 @@ describe('validSource', () => {
 			for (const b of [[], '<html>', {}, [{ x: 1 }], [{ name: 1 }]]) expect(validSource(n, b)).toBe(false);
 		for (const n of ['pokemon-go-api', 'pvpoke', 'pokeapi'] as const) for (const b of [[], '<html>', {}, null]) expect(validSource(n, b)).toBe(false);
 	});
+	it('accepts a ScrapedDuck feed with a nameless record among named ones', () => {
+		for (const n of ['scrapedduck-events', 'scrapedduck-raids'] as const) expect(validSource(n, [{ name: 'A' }, { x: 1 }, null])).toBe(true);
+	});
 	it('needs more than 900 records', () => {
 		expect(MIN_RECORDS).toEqual({ 'pokemon-go-api': 900, pvpoke: 900, pokeapi: 900 });
 		expect(validSource('pokemon-go-api', list(901))).toBe(true);

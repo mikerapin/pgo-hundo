@@ -266,10 +266,8 @@ describe('buildBoard on the 2026-12-09 snapshot', () => {
 		expect(r.map((x) => x.eventIds)).toEqual([['regidrago-in-5-star-raid-battles-december-2026', 'dup-test']]);
 	});
 
-	it('has no problems on the snapshot and lists board keys once', () => {
+	it('has no problems on the snapshot', () => {
 		expect(board.problems).toEqual([]);
-		expect(board.boardKeys).toEqual(expect.arrayContaining(['SLOWBRO_MEGA', 'SLOWBRO', 'DIALGA', 'DEINO', 'PYUKUMUKU']));
-		expect(new Set(board.boardKeys).size).toBe(board.boardKeys.length);
 	});
 
 	it('parses with BossesFileSchema', () => {
@@ -378,6 +376,16 @@ describe('buildBoard with bad or tricky records', () => {
 		expect(b.events.filter((e) => /^(tour|fest)-/.test(e.id)).map((e) => e.id)).toEqual(['tour-global']);
 		expect(b.bosses.filter((x) => x.eventIds.some((id) => /^(tour|fest)-/.test(id))).map((x) => [x.form, x.eventIds])).toEqual([
 			['SLOWBRO_MEGA', ['tour-global']],
+		]);
+	});
+
+	it('leaves out bosses from an in-person Wild Area, and keeps the global one', () => {
+		const city = sdEvent('wild-city', 'Pokémon GO Wild Area 2027: Fukuoka', 'event', '2027-04-10T10:00:00.000', '2027-04-10T18:00:00.000', ['Mega Slowbro']);
+		const global = sdEvent('wild-global', 'Pokémon GO Wild Area 2027: Global', 'event', '2027-04-17T10:00:00.000', '2027-04-17T18:00:00.000', ['Mega Slowbro']);
+		const b = buildBoard([...events, city, global], raids, dex, {}, null, now);
+		expect(b.events.filter((e) => e.id.startsWith('wild-')).map((e) => [e.id, e.kind])).toEqual([['wild-global', 'wild-area']]);
+		expect(b.bosses.filter((x) => x.eventIds.some((id) => id.startsWith('wild-'))).map((x) => [x.form, x.eventIds])).toEqual([
+			['SLOWBRO_MEGA', ['wild-global']],
 		]);
 	});
 

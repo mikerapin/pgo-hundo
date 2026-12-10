@@ -10,7 +10,8 @@ export const MIN_RECORDS: Partial<Record<SourceName, number>> = { 'pokemon-go-ap
 
 const DAY = 864e5;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const named = (x: unknown) => Array.isArray(x) && x.length > 0 && x.every((r) => isObj(r) && typeof r.name === 'string');
+// One nameless record shouldn't reject the whole feed; buildBoard skips it, with a record: problem for events.
+const named = (x: unknown) => Array.isArray(x) && x.some((r) => isObj(r) && typeof r.name === 'string');
 
 export function validSource(name: SourceName, body: unknown, min: Partial<Record<SourceName, number>> = MIN_RECORDS): boolean {
 	const big = (a: unknown) => Array.isArray(a) && a.length > (min[name] ?? 900);

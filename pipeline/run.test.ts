@@ -112,6 +112,14 @@ describe('run', () => {
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
 	});
 
+	it('uses a ScrapedDuck feed with one nameless record, and flags that record', () => {
+		const nameless = { eventID: 'nameless', eventType: 'raid-day', start: '2027-03-06T14:00:00.000', end: '2027-03-06T17:00:00.000' };
+		const r = run(inputs({}, { 'scrapedduck-events': [...(snap['scrapedduck-events'] as unknown[]), nameless] }));
+		expect(ids(r.problems)).toContain('record:nameless');
+		expect(ids(r.problems)).not.toContain('source:scrapedduck');
+		expect(r.board.bosses).toEqual(first.board.bosses);
+	});
+
 	it('never writes an empty board when ScrapedDuck is down and nothing was published', () => {
 		const r = run(inputs({}, { 'scrapedduck-raids': '<html>' }));
 		expect(r.write).toBe(false);
