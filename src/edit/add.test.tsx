@@ -6,6 +6,12 @@ import { AddBoss } from './AddBoss';
 import type { Change } from './changes';
 import { keyOf as makeKeyOf, pickerNames, type Dex } from './dex';
 import { MatchName } from './MatchName';
+import { usePokedex } from './usePokedex';
+
+// The page's one Pokédex source, feeding the dialog under test.
+function Host({ loader, children }: { loader: () => Promise<Dex>; children: (p: ReturnType<typeof usePokedex>) => any }) {
+  return children(usePokedex(loader, []));
+}
 
 const KEYS = ['SLOWBRO', 'SLOWBRO_MEGA', 'HO_OH', 'LAPRAS', 'LAPRAS_GIGANTAMAX', 'TORNADUS', 'TORNADUS_THERIAN', 'RAYQUAZA', 'ZORUA', 'ZORUA_HISUIAN'];
 const DEX = Object.fromEntries(KEYS.map((k) => [k, (real as Dex)[k]])) as Dex;
@@ -20,7 +26,7 @@ const options = () => [...document.querySelectorAll('datalist option')].map((o) 
 const loaded = () => waitFor(() => expect(options().length).toBeGreaterThan(0));
 const open = async (prefill?: { event?: string; start?: string; end?: string }) => {
   const onDone = vi.fn<(c: Change | null) => void>();
-  render(<AddBoss prefill={prefill} events={EVENTS} dex={dex} keyOf={keyOf} onDone={onDone} />);
+  render(<Host loader={dex}>{(p) => <AddBoss prefill={prefill} events={EVENTS} picker={p.picker} keyOf={p.keyOf} onDone={onDone} />}</Host>);
   await loaded();
   return onDone;
 };
@@ -46,7 +52,7 @@ describe('pickerNames', () => {
 
 describe('AddBoss', () => {
   it('shows Loading Pokémon… until the list is ready', async () => {
-    render(<AddBoss events={EVENTS} dex={dex} keyOf={keyOf} onDone={vi.fn()} />);
+    render(<Host loader={dex}>{(p) => <AddBoss events={EVENTS} picker={p.picker} keyOf={p.keyOf} onDone={vi.fn()} />}</Host>);
     expect(screen.getByText('Loading Pokémon…')).toBeInTheDocument();
     await loaded();
     expect(screen.queryByText('Loading Pokémon…')).toBeNull();
@@ -123,7 +129,7 @@ describe('AddBoss', () => {
 describe('MatchName', () => {
   const match = async (raw: string) => {
     const onDone = vi.fn<(c: Change | null) => void>();
-    render(<MatchName raw={raw} dex={dex} keyOf={keyOf} onDone={onDone} />);
+    render(<Host loader={dex}>{(p) => <MatchName raw={raw} picker={p.picker} keyOf={p.keyOf} onDone={onDone} />}</Host>);
     await loaded();
     return onDone;
   };

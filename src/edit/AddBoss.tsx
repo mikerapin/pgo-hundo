@@ -4,27 +4,33 @@ import type { PgEvent } from '../data/schema';
 import { isWhen, parseWhen } from '../lib/time';
 import { Field, TIERS, tierOf, useDialog } from './BossEditor';
 import type { Change } from './changes';
-import { useNames, type DexLoader, type KeyOf } from './dex';
+import type { KeyOf } from './dex';
+import type { Picker } from './usePokedex';
 import type { AddPrefill } from './EditBoard';
 
-type Props = { prefill?: AddPrefill; events: PgEvent[]; dex: DexLoader; keyOf: KeyOf; onDone: (c: Change | null) => void };
+type Props = { prefill?: AddPrefill; events: PgEvent[]; picker: Picker; keyOf: KeyOf; onDone: (c: Change | null) => void };
 
 // The picker's input, its list, and the status under it. Shared with Match to a Pokémon.
-export function PokemonField({ dex, value, onInput }: { dex: DexLoader; value: string; onInput: (v: string) => void }) {
-  const { names, failed } = useNames(dex);
+export function PokemonField({ picker: { names, failed, retry }, value, onInput, disabled }: {
+  picker: Picker; value: string; onInput: (v: string) => void; disabled?: boolean;
+}) {
   return (
     <Field label="Pokémon">
       {(id) => <>
-        <input id={id} type="text" value={value} list="pick-names" autocomplete="off" onInput={(e) => onInput(e.currentTarget.value)} />
+        <input id={id} type="text" value={value} disabled={disabled} list={names ? 'pick-names' : undefined} autocomplete="off" onInput={(e) => onInput(e.currentTarget.value)} />
         {names && <datalist id="pick-names">{names.map((n) => <option value={n.name} />)}</datalist>}
         {!names && !failed && <p class="note" role="status">Loading Pokémon…</p>}
-        {failed && <p class="err" role="alert">Couldn't load the Pokémon list. Close this and try again.</p>}
+        {failed && (
+          <p class="err" role="alert">
+            Couldn't load the Pokémon list. <button type="button" class="toggle" onClick={retry}>Try again</button>
+          </p>
+        )}
       </>}
     </Field>
   );
 }
 
-export function AddBoss({ prefill, events, dex, keyOf, onDone }: Props) {
+export function AddBoss({ prefill, events, picker, keyOf, onDone }: Props) {
   const dialog = useDialog(() => onDone(null));
   const [f, setF] = useState({
     name: '', shadow: false, battle: 'raid', max: 'dynamax', tier: '5', start: prefill?.start?.slice(0, 16) ?? '',
@@ -63,7 +69,7 @@ export function AddBoss({ prefill, events, dex, keyOf, onDone }: Props) {
     <dialog ref={dialog} class="editor" aria-labelledby="add-title">
       <form onSubmit={submit}>
         <h2 id="add-title">Add a boss</h2>
-        <PokemonField dex={dex} value={f.name} onInput={(name) => setF({ ...f, name })} />
+        <PokemonField picker={picker} value={f.name} onInput={(name) => setF({ ...f, name })} />
         {raid && <div class="ef check"><input id="add-shadow" type="checkbox" checked={f.shadow} onChange={up('shadow')} /><label for="add-shadow">Shadow</label></div>}
         <Field label="Battle">
           {(id) => <select id={id} value={f.battle} onChange={up('battle')}><option value="raid">Raid</option><option value="max">Max Battle</option></select>}

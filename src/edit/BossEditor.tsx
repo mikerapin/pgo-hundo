@@ -5,16 +5,18 @@ import type { EditSet, Overrides } from '../data/overrides';
 import type { Boss, Tier } from '../data/schema';
 import { isWhen, parseWhen } from '../lib/time';
 import { defaultUntil, entriesFor, type Change } from './changes';
-import { useNames, type DexLoader } from './dex';
+import { PokemonField } from './AddBoss';
+import type { Picker } from './usePokedex';
 
 type Props = {
   boss: Boss; entries: Overrides; bosses: Boss[]; now: Date;
-  keyOf: (name: string) => Parsed | null; dex?: DexLoader; onDone: (changes: Change[] | null) => void;
+  keyOf: (name: string) => Parsed | null; picker?: Picker; onDone: (changes: Change[] | null) => void;
 };
 
 export const TIERS = [['1', '1-star'], ['2', '2-star'], ['3', '3-star'], ['5', '5-star'], ['6', '6-star'], ['mega', 'Mega'],
   ['super-mega', 'Super Mega'], ['primal', 'Primal'], ['elite', 'Elite']];
 export const tierOf = (v: string) => (/^\d$/.test(v) ? Number(v) : v) as Tier;
+const NO_PICKER: Picker = { names: [], failed: false, retry: () => {} };
 const loc = (s: string) => s.slice(0, 16);
 const whole = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s) : NaN);
 const cpOk = (s: string) => whole(s) >= 10;
@@ -40,9 +42,8 @@ export function useDialog(onCancel: () => void) {
   return dialog;
 }
 
-export function BossEditor({ boss, entries, bosses, now, keyOf, dex, onDone }: Props) {
+export function BossEditor({ boss, entries, bosses, now, keyOf, picker, onDone }: Props) {
   const dialog = useDialog(() => onDone(null));
-  const { names } = useNames(dex);
   const dated = boss.end !== null;
   const [f, setF] = useState({
     name: boss.name, tier: String(boss.tier), shiny: boss.shiny, start: loc(boss.start), end: boss.end ? loc(boss.end) : '',
@@ -108,12 +109,7 @@ export function BossEditor({ boss, entries, bosses, now, keyOf, dex, onDone }: P
             This boss comes from the current rotation, so its Pokémon and dates can't change here. To replace it, remove it and add the right one.
           </p>
         )}
-        <Field label="Pokémon">
-          {(id) => <>
-            <input id={id} type="text" value={f.name} disabled={!dated} onInput={up('name')} list={names ? 'ed-names' : undefined} />
-            {names && <datalist id="ed-names">{names.map((n) => <option value={n.name} />)}</datalist>}
-          </>}
-        </Field>
+        <PokemonField picker={picker ?? NO_PICKER} value={f.name} disabled={!dated} onInput={(name) => setF({ ...f, name })} />
         <Field label="Tier">
           {(id) => <select id={id} value={f.tier} onChange={up('tier')}>{TIERS.map(([v, t]) => <option value={v}>{t}</option>)}</select>}
         </Field>

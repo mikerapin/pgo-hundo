@@ -6,10 +6,10 @@ import { loadEditData, OverridesUnreadable, type EditData } from './load';
 import { forgetToken, savedToken } from './token';
 import type { Change } from './changes';
 import type { Boss } from '../data/schema';
-import { aliasesFrom } from '../data/overrides';
 import { AddBoss } from './AddBoss';
 import { BossEditor } from './BossEditor';
-import { dexLoader, keyOf as makeKeyOf, type Dex, type DexLoader } from './dex';
+import { dexLoader, type DexLoader } from './dex';
+import { usePokedex } from './usePokedex';
 import { EditBoard, type AddPrefill } from './EditBoard';
 import { MatchName } from './MatchName';
 
@@ -34,15 +34,13 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const [missing, setMissing] = useState(false);
   const [adding, setAdding] = useState<{ prefill?: AddPrefill } | null>(null);
   const [matching, setMatching] = useState<string | null>(null);
-  const [dex, setDex] = useState<Dex | null>(null);
+  const [loader, setLoader] = useState<DexLoader | null>(null);
   const live = useRef<Session | null>(null);
-  const loader = useRef<DexLoader | null>(null);
 
   async function start(t: string, saved: boolean) {
     live.current?.close();
     const s = (live.current = session(t));
-    loader.current = dexLoader(s);
-    setDex(null);
+    setLoader(() => dexLoader(s));
     setState({ at: 'checking' });
     try {
       await s.verify();
@@ -66,8 +64,6 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     try {
       const data = await loadEditData(s);
       setState({ at: 'ready', data });
-      // Start the Pokédex now, so it's there by the time a dialog opens.
-      loader.current?.().then(setDex, () => {}); // Each dialog's picker reports a failed read itself.
       // ?boss=<id> opens that boss's editor.
       const id = new URLSearchParams(location.search).get('boss');
       const found = id === null ? undefined : data.board.bosses.find((b) => b.id === id);
@@ -99,7 +95,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
 
   const { at } = state;
   // Until the Pokédex loads, no name is known.
-  const keyOf = state.at === 'ready' && dex ? makeKeyOf(dex, aliasesFrom(state.data.entries)) : () => null;
+  const { picker, keyOf } = usePokedex(loader, state.at === 'ready' ? state.data.entries : null);
   const addChange = (c: Change | null) => {
     if (c) setPending((p) => [...p, c]);
     setAdding(null);
@@ -153,7 +149,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
       )}
       {at === 'ready' && editing && (
         <BossEditor
-          key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={keyOf} dex={loader.current!}
+          key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={keyOf} picker={picker}
           onDone={(c) => {
             if (c) setPending((p) => [...p, ...c]);
             setEditing(null);
@@ -161,9 +157,9 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
         />
       )}
       {at === 'ready' && adding && (
-        <AddBoss prefill={adding.prefill} events={state.data.board.events} dex={loader.current!} keyOf={keyOf} onDone={addChange} />
+        <AddBoss prefill={adding.prefill} events={state.data.board.events} picker={picker} keyOf={keyOf} onDone={addChange} />
       )}
-      {at === 'ready' && matching !== null && <MatchName raw={matching} dex={loader.current!} keyOf={keyOf} onDone={addChange} />}
+      {at === 'ready' && matching !== null && <MatchName raw={matching} picker={picker} keyOf={keyOf} onDone={addChange} />}
     </div>
   );
 }

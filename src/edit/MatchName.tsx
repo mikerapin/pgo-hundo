@@ -3,11 +3,12 @@ import { baseName } from '../../pipeline/normalize';
 import { PokemonField } from './AddBoss';
 import { useDialog } from './BossEditor';
 import type { Change } from './changes';
-import type { DexLoader, KeyOf } from './dex';
+import type { KeyOf } from './dex';
+import type { Picker } from './usePokedex';
 
-type Props = { raw: string; dex: DexLoader; keyOf: KeyOf; onDone: (c: Change | null) => void };
+type Props = { raw: string; picker: Picker; keyOf: KeyOf; onDone: (c: Change | null) => void };
 
-export function MatchName({ raw, dex, keyOf, onDone }: Props) {
+export function MatchName({ raw, picker, keyOf, onDone }: Props) {
   const dialog = useDialog(() => onDone(null));
   const [pick, setPick] = useState('');
   const p = keyOf(pick.trim());
@@ -23,7 +24,7 @@ export function MatchName({ raw, dex, keyOf, onDone }: Props) {
       <form onSubmit={submit}>
         <h2 id="match-title">Match to a Pokémon</h2>
         <p>The source calls it <strong>{raw}</strong>.</p>
-        <PokemonField dex={dex} value={pick} onInput={setPick} />
+        <PokemonField picker={picker} value={pick} onInput={setPick} />
         {pick.trim() && !p && <p class="err" role="alert">Pick a Pokémon from the list.</p>}
         <div class="actions">
           <button type="submit" class="gate-go" disabled={!p}>Match</button>

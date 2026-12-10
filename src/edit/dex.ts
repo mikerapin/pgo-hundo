@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'preact/hooks';
 import { parseName, type Parsed } from '../../pipeline/normalize';
 import type { PokedexEntry } from '../../pipeline/pokedex';
 import type { Session } from './github';
@@ -31,18 +30,4 @@ export function pickerNames(dex: Dex, aliases: Record<string, string>): { name: 
     if (name) out.push({ name, key: e.key });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-// The picker's names once the dex has loaded; failed is true if it can't.
-export function useNames(dex: DexLoader | undefined) {
-  const [state, setState] = useState<{ names: { name: string; key: string }[] | null; failed: boolean }>({ names: null, failed: false });
-  useEffect(() => {
-    let live = true;
-    dex?.().then(
-      (d) => live && setState({ names: pickerNames(d, {}), failed: false }),
-      () => live && setState({ names: null, failed: true }),
-    );
-    return () => { live = false; };
-  }, [dex]);
-  return state;
 }
