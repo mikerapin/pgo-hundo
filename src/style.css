@@ -251,3 +251,10 @@ a.toggle { color: inherit; text-decoration: none; text-align: center; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .actions .toggle, .actions .gate-go { min-height: 40px; }
 .actions button:disabled { opacity: 0.5; cursor: default; }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 0 12px 10px; display: grid; gap: 8px; }
+.savebar-gap { height: 190px; }
+.savebar p { margin: 0 0 6px; }
+.savebar .note { margin: 0 0 6px; }
+.review-list { list-style: none; margin: 0; padding: 0; max-height: 30vh; overflow-y: auto; }
+.review-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 2px dashed var(--dash); }
+.review-list .toggle { min-height: 40px; }

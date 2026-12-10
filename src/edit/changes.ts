@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const ms = (s: string | null) => (s === null ? Infinity : parseWhen(s).getTime());
 
 // Key order doesn't matter to the pipeline, so it doesn't matter here.
-const canon = (v: unknown): string =>
+export const canon = (v: unknown): string =>
   JSON.stringify(v, (_, x) =>
     x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x);
 const same = (a: OverrideEntry, b: OverrideEntry) => canon(a) === canon(b);

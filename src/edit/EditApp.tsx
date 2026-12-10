@@ -4,7 +4,10 @@ import { GitHubError, githubSession, type Session } from './github';
 import { Gate } from './Gate';
 import { loadEditData, OverridesUnreadable, type EditData } from './load';
 import { forgetToken, savedToken } from './token';
-import type { Change } from './changes';
+import { canon, type Change } from './changes';
+import { clearPending, loadPending, storePending } from './pending';
+import { Review } from './Review';
+import { saveChanges } from './save';
 import type { Boss } from '../data/schema';
 import { AddBoss } from './AddBoss';
 import { BossEditor } from './BossEditor';
@@ -24,12 +27,17 @@ type State =
   | { at: 'unreadable'; issue: string }
   | { at: 'ready'; data: EditData };
 
+type Notice = { text: string; again?: boolean; token?: boolean };
+
 type Props = { session?: (token: string) => Session; now?: () => Date };
 
 export function EditApp({ session = (t) => githubSession(t), now = () => new Date() }: Props) {
   const [state, setState] = useState<State>({ at: 'gate', error: null });
-  // The owner's unsaved changes; Task 7 persists them.
-  const [pending, setPending] = useState<Change[]>([]);
+  // The owner's unsaved changes; sessionStorage keeps them across a reload.
+  const [pending, setPending] = useState<Change[]>(loadPending);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [newToken, setNewToken] = useState('');
+  const saving = useRef(false);
   const [editing, setEditing] = useState<Boss | null>(null);
   const [missing, setMissing] = useState(false);
   const [adding, setAdding] = useState<{ prefill?: AddPrefill } | null>(null);
@@ -87,6 +95,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     live.current = null;
     forgetToken();
     setPending([]);
+    clearPending();
+    setNotice(null);
     setEditing(null);
     setAdding(null);
     setMatching(null);
@@ -96,8 +106,48 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const { at } = state;
   // Until the Pokédex loads, no name is known.
   const { picker, keyOf } = usePokedex(loader, state.at === 'ready' ? state.data.entries : null);
+  // A change already pending (a double tap) isn't queued twice.
+  const queue = (cs: Change[]) =>
+    setPending((p) => cs.reduce((all, c) => (all.some((x) => canon(x) === canon(c)) ? all : [...all, c]), p));
+  useEffect(() => {
+    if (pending.length) storePending(pending);
+    else clearPending();
+  }, [pending]);
+
+  async function save(s: Session | null = live.current) {
+    if (!s || saving.current) return;
+    saving.current = true;
+    setNotice(null);
+    try {
+      const done = await saveChanges(s, pending, now());
+      setPending([]);
+      setNotice({ text: done === 'saved' ? 'Saved. The site updates after the next deploy, usually within a few minutes.' : 'Nothing to save; the file already has these changes.' });
+      await load(s);
+    } catch (e) {
+      if (!(e instanceof GitHubError)) console.error(e);
+      const err = e instanceof GitHubError ? e : null;
+      const msg = err?.message ?? 'Something went wrong.';
+      if (err?.kind === 'auth') setNotice({ text: 'Your token stopped working. Paste a new one to finish saving.', token: true });
+      else if (err?.kind === 'conflict') setNotice({ text: 'data/overrides.json keeps changing on GitHub. Reload this page; your changes are kept.' });
+      else if (err?.kind === 'network' && err.sent) setNotice({ text: `${msg} Try again to make sure; it won't add anything twice.`, again: true });
+      else setNotice({ text: `${msg} Nothing was saved.`, again: true });
+    } finally {
+      saving.current = false;
+    }
+  }
+
+  const retoken = () => {
+    const t = newToken.trim();
+    if (!t) return;
+    live.current?.close();
+    const s = (live.current = session(t));
+    setLoader(() => dexLoader(s));
+    setNewToken('');
+    void save(s);
+  };
+
   const addChange = (c: Change | null) => {
-    if (c) setPending((p) => [...p, c]);
+    if (c) queue([c]);
     setAdding(null);
     setMatching(null);
   };
@@ -144,20 +194,44 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
           onEdit={setEditing}
           onAdd={(prefill) => setAdding({ prefill })}
           onMatch={setMatching}
-          onChange={(c) => setPending((p) => [...p, c])}
+          onChange={(c) => queue([c])}
         />
       )}
       {at === 'ready' && editing && (
         <BossEditor
           key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={keyOf} picker={picker}
           onDone={(c) => {
-            if (c) setPending((p) => [...p, ...c]);
+            if (c) queue(c);
             setEditing(null);
           }}
         />
       )}
       {at === 'ready' && adding && (
         <AddBoss prefill={adding.prefill} events={state.data.board.events} picker={picker} keyOf={keyOf} onDone={addChange} />
+      )}
+      {at === 'ready' && (pending.length > 0 || notice) && <div class="savebar-gap" />}
+      {at === 'ready' && (pending.length > 0 || notice) && (
+        <div class="savebar">
+          {notice && (
+            <div class="box" role="status">
+              <p>{notice.text}</p>
+              {notice.token && (
+                <form onSubmit={(e) => { e.preventDefault(); retoken(); }}>
+                  <label for="new-token">GitHub token</label>
+                  <input
+                    id="new-token" class="gate-input" type="password" autocomplete="off" autocapitalize="off" spellcheck={false}
+                    value={newToken} onInput={(e) => setNewToken(e.currentTarget.value)}
+                  />
+                  <button type="submit" class="gate-go">Save with this token</button>
+                </form>
+              )}
+              {notice.again && <button type="button" class="toggle" onClick={() => void save()}>Try again</button>}
+            </div>
+          )}
+          {pending.length > 0 && (
+            <Review pending={pending} onUndo={(i) => setPending((p) => p.filter((_, j) => j !== i))} onSave={() => save()} />
+          )}
+        </div>
       )}
       {at === 'ready' && matching !== null && <MatchName raw={matching} picker={picker} keyOf={keyOf} onDone={addChange} />}
     </div>

@@ -74,7 +74,7 @@ export function EditBoard({ data, now, pending, keyOf, onEdit, onAdd, onMatch, o
         problems={problems} board={board} bosses={board.bosses.filter((b) => !ended(b))}
         onEdit={onEdit} onAdd={onAdd} onMatch={onMatch} onShowFixes={() => setFixesOpen(true)}
       />
-      <FixesPanel entries={entries} problems={problems} nameOf={nameOf} open={fixesOpen} onToggle={setFixesOpen} onChange={onChange} />
+      <FixesPanel entries={entries} pending={pending} problems={problems} nameOf={nameOf} open={fixesOpen} onToggle={setFixesOpen} onChange={onChange} />
       <button type="button" class="toggle add" onClick={() => onAdd()}>+ Add a boss</button>
       <div class="sections">{main.map(rows)}</div>
       {[...folds, ...everything].filter((f) => f.sections.length).map((f) => (
