@@ -134,6 +134,12 @@ describe('crossCheck', () => {
 		expect(crossCheck(d, off, Object.keys(d)).map((p) => p.id)).toEqual(Object.keys(d).map((k) => `stats:${k}`));
 	});
 
+	it('checks a female form against PvPoke’s female id when it has one, not the male’s', () => {
+		const female = { ...dex.DIALGA, key: 'OINKOLOGNE_FEMALE', name: 'Oinkologne (Female)', ownStats: { atk: 169, def: 162, sta: 251 } };
+		const theirs = { pokemon: [{ speciesId: 'oinkologne', baseStats: { atk: 186, def: 153, hp: 242 } }, { speciesId: 'oinkologne_female', baseStats: { atk: 169, def: 162, hp: 251 } }] };
+		expect(crossCheck({ OINKOLOGNE_FEMALE: female }, theirs, ['OINKOLOGNE_FEMALE'])).toEqual([]);
+	});
+
 	it('throws when PvPoke matches none of the keys, so a renamed field marks it unusable', () => {
 		const renamed = { pokemon: pvp.pokemon.map(({ speciesId, ...m }: { speciesId: string }) => ({ ...m, id: speciesId })) };
 		expect(() => crossCheck(dex, renamed, ['DIALGA', 'DUGTRIO'])).toThrow(/PvPoke matched none/);

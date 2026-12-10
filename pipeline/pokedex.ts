@@ -106,7 +106,8 @@ const REGIONS: [RegExp, string][] = [
 
 /**
  * Compares the given board keys against PvPoke. PvPoke names forms its own way, so a key is tried in lower case with
- * regional adjectives (sandshrew_alolan) and no Gigantamax or female suffix, then with underscores ignored (chien_pao),
+ * regional adjectives (sandshrew_alolan), then without a Gigantamax or female suffix, each also with underscores
+ * ignored (chien_pao),
  * and a default forme (GIRATINA) passes if it matches any of PvPoke's formes. Throws when no key matches at all, so a
  * renamed PvPoke field marks the source unusable instead of reading as "all stats agree."
  */
@@ -124,11 +125,15 @@ export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys
 		flat.set(f, flat.has(f) ? null : s);
 	}
 	const lookup = (key: string): Stats[] => {
-		let k = key.toLowerCase().replace(/_(gigantamax|female)$/, '');
+		let k = key.toLowerCase();
 		for (const [re, to] of REGIONS) k = k.replace(re, to);
-		const hit = byId.get(k) ?? flat.get(k.replace(/_/g, ''));
-		if (hit) return [hit];
-		return [...byId].filter(([id]) => id.startsWith(`${k}_`)).map(([, s]) => s);
+		// The full id first: PvPoke lists oinkologne_female apart from oinkologne, with different stats.
+		const base = k.replace(/_(gigantamax|female)$/, '');
+		for (const id of [k, base]) {
+			const hit = byId.get(id) ?? flat.get(id.replace(/_/g, ''));
+			if (hit) return [hit];
+		}
+		return [...byId].filter(([id]) => id.startsWith(`${base}_`)).map(([, s]) => s);
 	};
 
 	const problems: Problem[] = [];
