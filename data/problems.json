@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "id": "tba:clone-special-raid-day-2026",
+    "message": "Clone Special Raid Day on Sat Dec 19 has no bosses yet. Add them in data/overrides.json."
+  }
+]
