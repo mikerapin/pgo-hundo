@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { NoPokedex, OverridesInvalid, run } from './run.ts';
+import { BoardInvalid, NoPokedex, OverridesInvalid, run } from './run.ts';
 import type { SourceName } from './checks.ts';
 import { BossesFileSchema } from '../src/data/schema.ts';
 import type { BossesFile } from '../src/data/schema.ts';
@@ -128,6 +128,59 @@ describe('run', () => {
 		expect(ids(r.problems)).not.toContain('stats:MEWTWO');
 		expect(ids(r.problems)).not.toContain('name:Gone');
 		expect(ids(first.problems)).not.toContain('stats:DIALGA');
+	});
+
+	it('throws BoardInvalid instead of publishing a board that fails the schema', () => {
+		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
+		const bad = () => run(inputs({ overridesRaw: typo }));
+		expect(bad).toThrow(BoardInvalid);
+		expect(bad).toThrow(/^The new board failed validation \(bosses\.\d+\.end: end must be after start\)\. Nothing was published; the site keeps its last data\.$/);
+	});
+
+	it('writes when the content changes, however fresh the last update', () => {
+		const gone = { ...first.board.bosses[0], id: 'raid:5:GONE:2026-12-02T06:00' };
+		const lostBoss = run(inputs({ prev: prevOf(first, { ...first.board, bosses: [...first.board.bosses, gone] }), now: later }));
+		expect(lostBoss.write).toBe(true);
+		expect(lostBoss.board.updatedAt).toBe(utcMinute(later));
+		const renamed = first.board.events.map((e, i) => (i ? e : { ...e, name: 'Renamed' }));
+		const eventOnly = run(inputs({ prev: prevOf(first, { ...first.board, events: renamed }), now: later }));
+		expect(eventOnly.write).toBe(true);
+		expect(eventOnly.board.updatedAt).toBe(utcMinute(later));
+	});
+
+	it('treats a ScrapedDuck build with no bosses as unusable', () => {
+		const r = run(inputs({ prev: prevOf(first), now: later }, {
+			'scrapedduck-events': [{ name: 'Nothing' }],
+			'scrapedduck-raids': [{ name: 'Missingno', tier: '1-Star Raids' }],
+		}));
+		expect(r.board.bosses).toEqual(first.board.bosses);
+		expect(ids(r.problems)).toEqual(ids([...first.problems, { id: 'source:scrapedduck' }]));
+		expect(r.write).toBe(false);
+	});
+
+	it('skips the heartbeat while ScrapedDuck is down, so the stale banner can show', () => {
+		const old = { ...first.board, updatedAt: utcMinute(new Date(later.getTime() - 25 * HOUR)) };
+		const r = run(inputs({ prev: prevOf(first, old), now: later }, { 'scrapedduck-events': [] }));
+		expect(r.write).toBe(false);
+		expect(r.board.updatedAt).toBe(old.updatedAt);
+	});
+
+	it('keeps a stale problem open while its date is unknown', () => {
+		const stale = [{ id: 'stale:scrapedduck', message: 's' }, { id: 'stale:pokemon-go-api', message: 'p' }];
+		const prev = { board: null, pokedex: null, problems: stale };
+		const blind = run(inputs({ scrapedDuckCommit: null, pgaLastModified: null, prev }));
+		expect(ids(blind.problems)).toEqual(expect.arrayContaining(['stale:pokemon-go-api', 'stale:scrapedduck']));
+		const seen = run(inputs({ pgaLastModified: new Date(now.getTime() - 864e5).toUTCString(), prev }));
+		expect(ids(seen.problems)).not.toContain('stale:scrapedduck');
+		expect(ids(seen.problems)).not.toContain('stale:pokemon-go-api');
+	});
+
+	it('recomputes sprite problems from the Pokédex in use', () => {
+		const dex = json(first.pokedex);
+		dex.SLOWBRO_MEGA.pokeapiMatched = false;
+		const r = run(inputs({ prev: { board: null, pokedex: dex, problems: [] } }, { 'pokemon-go-api': [] }));
+		expect(ids(r.problems)).toContain('sprite:SLOWBRO_MEGA');
+		expect(ids(first.problems)).not.toContain('sprite:SLOWBRO_MEGA');
 	});
 
 	it('alerts on a new problem once', () => {

@@ -34,3 +34,30 @@ export async function sendTelegram(text: string, env: Record<string, string | un
 	});
 	if (!res.ok) throw new Error(`Telegram sendMessage failed with status ${res.status}`);
 }
+
+/**
+ * Sends the alert for the change from `prev` to `next`, plus a `sprites` problem when downloads failed, then saves
+ * the problems. A failed send only warns and skips the save, so the next run sends the alert again.
+ */
+export async function deliver(
+	prev: Problem[],
+	next: Problem[],
+	spritesFailed: number,
+	save: (problems: Problem[]) => void,
+	env: Record<string, string | undefined> = process.env,
+): Promise<void> {
+	const problems = spritesFailed
+		? [...next, { id: 'sprites', message: `Couldn't download ${spritesFailed} sprite(s); those bosses show no picture until the next run.` }]
+		: next;
+	const { opened, resolved } = diffProblems(prev, problems);
+	const text = formatAlert(opened, resolved);
+	if (text) {
+		try {
+			await sendTelegram(text, env);
+		} catch (e) {
+			console.warn(`Couldn't send the Telegram alert (${e instanceof Error ? e.message : e}); the next run sends it again.`);
+			return;
+		}
+	}
+	if (JSON.stringify(problems) !== JSON.stringify(prev)) save(problems);
+}

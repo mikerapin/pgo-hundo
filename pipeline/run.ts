@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { BossesFileSchema } from '../src/data/schema.ts';
 import type { BossesFile } from '../src/data/schema.ts';
 import { parseWhen } from '../src/lib/time.ts';
 import { diffProblems, formatAlert } from './alerts.ts';
@@ -26,6 +27,16 @@ export class NoPokedex extends Error {
 	}
 }
 
+export class BoardInvalid extends Error {
+	constructor(issue: string) {
+		super(`The new board failed validation (${issue}). Nothing was published; the site keeps its last data.`);
+		this.name = 'BoardInvalid';
+	}
+}
+
+const issueText = ({ path, message }: { path: PropertyKey[]; message: string }) =>
+	path.length ? `${path.map(String).join('.')}: ${message}` : message;
+
 const DAY = 864e5;
 // Problems that come from building the board; they carry over when ScrapedDuck is down.
 const BOARD_PROBLEMS = ['name:', 'tier:', 'record:', 'override:'];
@@ -48,10 +59,7 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	min?: Partial<Record<SourceName, number>>;
 }): { board: BossesFile; pokedex: Dex; problems: Problem[]; alert: string | null; write: boolean } {
 	const parsed = OverridesSchema.safeParse(overridesRaw);
-	if (!parsed.success) {
-		const { path, message } = parsed.error.issues[0];
-		throw new OverridesInvalid(path.length ? `${path.join('.')}: ${message}` : message);
-	}
+	if (!parsed.success) throw new OverridesInvalid(issueText(parsed.error.issues[0]));
 	const overrides = parsed.data;
 	const ok = (n: SourceName) => fetched[n].ok && validSource(n, fetched[n].body, min);
 	const fresh: Record<string, boolean> = {
@@ -70,17 +78,23 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	}
 	if (!dex) throw new NoPokedex();
 
+	const built = fresh.scrapedduck
+		? buildBoard(fetched['scrapedduck-events'].body, fetched['scrapedduck-raids'].body, dex, aliasesFrom(overrides), prev.board, now)
+		: null;
+	// Files that pass validSource but give no bosses at all are as unusable as an outage.
+	if (built && !built.bosses.length) fresh.scrapedduck = false;
+
 	// ScrapedDuck down: the previous board stays exactly as published, overrides included.
 	let bosses = prev.board?.bosses ?? [];
 	let events = prev.board?.events ?? [];
 	let boardProblems = prev.problems.filter((p) => BOARD_PROBLEMS.some((x) => p.id.startsWith(x)));
-	if (fresh.scrapedduck) {
-		const built = buildBoard(fetched['scrapedduck-events'].body, fetched['scrapedduck-raids'].body, dex, aliasesFrom(overrides), prev.board, now);
+	if (built && fresh.scrapedduck) {
 		const applied = applyOverrides(built, overrides, dex, now);
 		({ bosses, events } = applied);
 		boardProblems = [...built.problems, ...applied.problems];
 	}
 
+	const lastModified: Record<string, string | null> = { scrapedduck: scrapedDuckCommit, 'pokemon-go-api': pgaLastModified };
 	const keys = [...new Set(bosses.flatMap((b) => [b.form, b.catchForm]))];
 	const stats = fresh.pvpoke ? attempt(() => crossCheck(dex, fetched.pvpoke.body, keys)) : null;
 	if (!stats) fresh.pvpoke = false;
@@ -93,6 +107,8 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 				// Sprite problems come from the Pokédex in use, so they match the last run's whether or not it rebuilt.
 				...spriteProblems(dex, keys),
 				...(stats ?? prev.problems.filter((p) => p.id.startsWith('stats:') && keys.includes(p.id.slice('stats:'.length)))),
+				// With no date this run there's nothing to check, so a stale problem stays open instead of reading as fixed.
+				...prev.problems.filter((p) => p.id.startsWith('stale:') && lastModified[p.id.slice('stale:'.length)] === null),
 			],
 		},
 		prevBoard: prev.board,
@@ -104,7 +120,6 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	const problems = [...new Map(checked.map((p) => [p.id, p])).values()];
 
 	const stamp = now.toISOString().slice(0, 16) + 'Z';
-	const lastModified: Record<string, string | null> = { scrapedduck: scrapedDuckCommit, 'pokemon-go-api': pgaLastModified };
 	const sources: BossesFile['sources'] = {};
 	for (const [name, isFresh] of Object.entries(fresh)) {
 		const lm = lastModified[name];
@@ -116,12 +131,17 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 
 	const p = prev.board;
 	const changed = !p || !isDeepStrictEqual({ bosses, events }, { bosses: p.bosses, events: p.events });
-	const heartbeat = !!p && now.getTime() - parseWhen(p.updatedAt).getTime() >= DAY;
+	// Only a fresh ScrapedDuck refreshes updatedAt, so a long outage still lets the site's stale banner show.
+	const heartbeat = fresh.scrapedduck && !!p && now.getTime() - parseWhen(p.updatedAt).getTime() >= DAY;
 	// With ScrapedDuck down and nothing published before, there's no board worth publishing.
 	const write = (fresh.scrapedduck || !!p) && (changed || heartbeat);
+	const board: BossesFile = { updatedAt: write || !p ? stamp : p.updatedAt, sources, bosses, events };
+	// The site parses the whole file, so one bad boss (an override typo, a renamed stat field) would break every page.
+	const valid = BossesFileSchema.safeParse(board);
+	if (!valid.success) throw new BoardInvalid(issueText(valid.error.issues[0]));
 	const { opened, resolved } = diffProblems(prev.problems, problems);
 	return {
-		board: { updatedAt: write || !p ? stamp : p.updatedAt, sources, bosses, events },
+		board,
 		pokedex: dex,
 		problems,
 		alert: formatAlert(opened, resolved),

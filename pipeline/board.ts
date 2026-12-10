@@ -196,6 +196,9 @@ export function buildBoard(
 		const start = sdTime(e?.start);
 		const end = sdTime(e?.end);
 		if (!isStr(e?.eventID) || !isStr(e.name) || !isStr(e.eventType) || !isWhen(start) || !isWhen(end) || ms(end) <= ms(start)) {
+			// ScrapedDuck nulls both dates on some past events; only one that lists bosses is worth a look.
+			const listed = e?.extraData?.raidbattles?.bosses;
+			if (e?.start === null && e.end === null && !(Array.isArray(listed) && listed.length > 0)) continue;
 			const id = isStr(e?.eventID) ? e.eventID : isStr(e?.name) ? e.name : `#${i}`;
 			const label = isStr(e?.name) ? e.name : id;
 			open(

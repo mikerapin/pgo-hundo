@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildPokedex, crossCheck, spriteProblems } from './pokedex.ts';
+import { buildPokedex, crossCheck, isPokedex, spriteProblems } from './pokedex.ts';
 
 const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
 const pga = load('pokedex.json');
@@ -103,5 +103,15 @@ describe('spriteProblems', () => {
 		]);
 		expect(spriteProblems(d, ['DIGLETT'])).toEqual([]);
 		expect(spriteProblems(dex, ['DIGLETT_ALOLA'])).toEqual([]);
+	});
+});
+
+describe('isPokedex', () => {
+	it('accepts a built Pokédex, also after a JSON round trip', () => {
+		expect(isPokedex(dex)).toBe(true);
+		expect(isPokedex(JSON.parse(JSON.stringify(dex)))).toBe(true);
+	});
+	it('rejects empty, wrong-shape, and stat-less ones', () => {
+		for (const bad of [null, [], {}, 'x', { A: null }, { A: { ownStats: { atk: '1' } } }, { ...dex, X: {} }]) expect(isPokedex(bad)).toBe(false);
 	});
 });

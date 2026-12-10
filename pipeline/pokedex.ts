@@ -124,3 +124,8 @@ export function spriteProblems(dex: Record<string, PokedexEntry>, keys: string[]
 		.filter((k) => dex[k] && !dex[k].pokeapiMatched)
 		.map((k) => ({ id: `sprite:${k}`, message: `No sprite found for ${dex[k].name}; showing the base form.` }));
 }
+
+/** A saved Pokédex is usable when it has entries and every entry has numeric stats. */
+export const isPokedex = (x: unknown): x is Record<string, PokedexEntry> =>
+	typeof x === 'object' && x !== null && !Array.isArray(x) && Object.keys(x).length > 0
+	&& Object.values(x as Record<string, { ownStats?: { atk?: unknown } } | null>).every((e) => typeof e?.ownStats?.atk === 'number');

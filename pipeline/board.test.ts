@@ -397,3 +397,13 @@ describe('buildBoard with bad or tricky records', () => {
 		expect(again.map((b) => [b.id, b.start, b.tier])).toEqual([['raid:3:PYUKUMUKU:2026-12-03T11:00Z', '2026-12-03T11:00Z', 3]]);
 	});
 });
+
+describe('null-dated ScrapedDuck records', () => {
+	it('skips them silently unless they list bosses', () => {
+		const past = { eventID: 'past', name: 'Dynamax Deino during Max Monday', eventType: 'max-mondays', start: null, end: null, extraData: null };
+		const listed = { ...past, eventID: 'past-listed', extraData: { raidbattles: { bosses: [{ name: 'Deino', canBeShiny: false }] } } };
+		const b = buildBoard([...events, past, listed], raids, dex, {}, null, now);
+		expect(b.problems.map((p) => p.id)).toEqual(['record:past-listed']);
+		expect(b.bosses).toEqual(board.bosses);
+	});
+});

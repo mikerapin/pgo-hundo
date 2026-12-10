@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { diffProblems, formatAlert, sendTelegram } from './alerts.ts';
+import { deliver, diffProblems, formatAlert, sendTelegram } from './alerts.ts';
 
 const p = (id: string, message = `msg ${id}`) => ({ id, message });
 const LINK = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
@@ -63,5 +63,43 @@ describe('sendTelegram', () => {
 		const err = await sendTelegram('hi', { TELEGRAM_BOT_TOKEN: 'secret', TELEGRAM_CHAT_ID: '1' }).catch((e) => e);
 		expect(err.message).toContain('401');
 		expect(err.message).not.toContain('secret');
+	});
+});
+
+describe('deliver', () => {
+	const env = { TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1' };
+	const sprites = { id: 'sprites', message: "Couldn't download 2 sprite(s); those bosses show no picture until the next run." };
+
+	it('saves the problems after the alert is sent, and only when they changed', async () => {
+		const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+		vi.stubGlobal('fetch', fetch);
+		const save = vi.fn();
+		await deliver([], [p('a')], 0, save, env);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(save).toHaveBeenCalledWith([p('a')]);
+		save.mockClear();
+		await deliver([p('a')], [p('a')], 0, save, env);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(save).not.toHaveBeenCalled();
+	});
+	it('skips the save when the send fails, so the next run sends it again', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const save = vi.fn();
+		await expect(deliver([], [p('a')], 0, save, env)).resolves.toBeUndefined();
+		expect(save).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('500'));
+		warn.mockRestore();
+	});
+	it('opens a sprites problem when downloads failed, and resolves it once they work', async () => {
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		const save = vi.fn();
+		await deliver([p('a')], [p('a')], 2, save, {});
+		expect(save).toHaveBeenLastCalledWith([p('a'), sprites]);
+		expect(log).toHaveBeenLastCalledWith(`${sprites.message}\n${LINK}`);
+		await deliver([p('a'), sprites], [p('a')], 0, save, {});
+		expect(save).toHaveBeenLastCalledWith([p('a')]);
+		expect(log).toHaveBeenLastCalledWith(`Fixed: ${sprites.message}\n${LINK}`);
+		log.mockRestore();
 	});
 });
