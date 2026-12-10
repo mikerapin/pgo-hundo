@@ -4,6 +4,9 @@
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
 		"allowJs": true,
 		"checkJs": true,
 		/* Preact Config */

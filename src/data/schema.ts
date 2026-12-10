@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isWhen, parseWhen } from '../lib/time';
+import { isWhen, parseWhen } from '../lib/time.ts';
 
 // YYYY-MM-DDTHH:MM[:SS], local unless it ends in Z or ±HH:MM, and a real moment (no 25:00, no Feb 30).
 const when = z.string().refine(isWhen, 'not a valid time');
