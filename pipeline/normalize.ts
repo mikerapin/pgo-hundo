@@ -1,0 +1,98 @@
+import type { PokedexEntry } from './pokedex.ts';
+
+type Dex = Record<string, PokedexEntry>;
+
+export type Parsed = {
+	key: string;
+	catchKey: string;
+	shadow: boolean;
+	max: 'dynamax' | 'gigantamax' | null;
+	costume: string | null;
+};
+
+const squash = (s: string) =>
+	s
+		.replace(/♀/g, 'female')
+		.replace(/♂/g, 'male')
+		.replace(/[^\p{L}\p{N}]/gu, '')
+		.toLowerCase();
+
+const COSTUME_WORD = /^(Hat|Cap|Jacket|Bow|Crown|Scarf|Shirt|Costume|Outfit|Glasses|Flower)$/i;
+const isCostumeWord = (w: string) => /['’]s/.test(w) || COSTUME_WORD.test(w);
+const REGION: Record<string, string> = { Alolan: 'ALOLA', Galarian: 'GALARIAN', Hisuian: 'HISUIAN', Paldean: 'PALDEA' };
+
+/** Top-level species key for an English name, or null. */
+export function speciesKey(name: string, dex: Dex): string | null {
+	const want = squash(name);
+	if (!want) return null;
+	for (const e of Object.values(dex)) if (e.key === e.species && squash(e.name) === want) return e.key;
+	return null;
+}
+
+/** Parses a source's boss name to an exact form key, or null. Never falls back to a base species. */
+export function parseName(raw: string, dex: Dex, aliases: Record<string, string>): Parsed | null {
+	let rest = raw.trim();
+	let shadow = false;
+	let max: Parsed['max'] = null;
+	let suffix = '';
+	let costume: string | null = null;
+	let key: string | null = null;
+
+	for (;;) {
+		if (Object.prototype.hasOwnProperty.call(aliases, rest)) {
+			key = aliases[rest];
+			break;
+		}
+		if (rest.startsWith('Shadow ')) shadow = true;
+		else if (rest.startsWith('Dynamax ')) max = 'dynamax';
+		else if (rest.startsWith('Gigantamax ')) max = 'gigantamax';
+		else break;
+		rest = rest.slice(rest.indexOf(' ') + 1);
+	}
+
+	if (key === null) {
+		for (;;) {
+			const word = rest.split(' ')[0];
+			const after = rest.slice(word.length + 1);
+			let add: string | null = null;
+			if (word === 'Mega') {
+				const m = after.match(/^(.+) ([XY])$/);
+				if (m && speciesKey(m[1], dex)) {
+					add = `_MEGA_${m[2]}`;
+					rest = m[1];
+				} else add = '_MEGA';
+			} else if (word === 'Primal') add = '_PRIMAL';
+			else if (REGION[word]) add = `_${REGION[word]}`;
+			else if (word === 'White' || word === 'Black') add = `_${word.toUpperCase()}`;
+			else if (word === 'Origin') add = '_ORIGIN';
+			if (add === null || !after) break;
+			suffix += add;
+			if (!add.startsWith('_MEGA_')) rest = word === 'Origin' ? after.replace(/^Forme /, '') : after;
+		}
+
+		const paren = rest.match(/^(.+?) \((.+)\)$/);
+		let base: string | null;
+		if (paren) {
+			base = speciesKey(paren[1], dex);
+			if (base) suffix += `_${paren[2].replace(/ Forme$/, '').toUpperCase().replace(/\s+/g, '_')}`;
+		} else {
+			base = speciesKey(rest, dex);
+			if (!base) {
+				const words = rest.split(' ');
+				for (let i = 1; i < words.length && !base; i++) {
+					const lead = words.slice(0, i);
+					base = lead.some(isCostumeWord) ? speciesKey(words.slice(i).join(' '), dex) : null;
+					if (base) costume = lead.join(' ');
+				}
+			}
+		}
+		if (!base) return null;
+		key = base + suffix;
+	}
+
+	if (max === 'gigantamax') key += '_GIGANTAMAX';
+	const entry = dex[key];
+	if (!entry) return null;
+	const catchKey = /_(MEGA(_[XY])?|PRIMAL|GIGANTAMAX)$/.test(key) ? entry.species : key;
+	return { key, catchKey, shadow, max, costume };
+}
