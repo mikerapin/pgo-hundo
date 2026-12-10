@@ -199,7 +199,11 @@ describe('run', () => {
 		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
 		const bad = () => run(inputs({ overridesRaw: typo }));
 		expect(bad).toThrow(BoardInvalid);
-		expect(bad).toThrow(/^The new board failed validation, so nothing new was published: Mega Slowbro \(raid:mega:SLOWBRO_MEGA:[^)]+\): end must be after start\.\nFix at a computer: check that boss's override in data\/overrides\.json\.$/);
+		expect(bad).toThrow(/^The new board failed validation, so nothing new was published: Mega Slowbro \(raid:mega:SLOWBRO_MEGA:[^)]+\) end: end must be after start\.\nFix at a computer: check that boss's override in data\/overrides\.json\.$/);
+		// Not a boss: no promise about a boss's override.
+		expect(new BoardInvalid('events.0.start: not a valid time').message).toBe(
+			"The new board failed validation, so nothing new was published: events.0.start: not a valid time.\nFix at a computer: check data/overrides.json, then the Update data step's log.",
+		);
 	});
 
 	it('writes when the content changes, however fresh the last update', () => {

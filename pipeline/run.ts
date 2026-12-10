@@ -27,8 +27,10 @@ export class NoPokedex extends Error {
 }
 
 export class BoardInvalid extends Error {
-	constructor(issue: string) {
-		super(`The new board failed validation, so nothing new was published: ${issue}.\nFix at a computer: check that boss's override in data/overrides.json.`);
+	/** onBoss: the issue names a boss, so its override is the likely cause. */
+	constructor(issue: string, onBoss = false) {
+		const fix = onBoss ? "check that boss's override in data/overrides.json." : "check data/overrides.json, then the Update data step's log.";
+		super(`The new board failed validation, so nothing new was published: ${issue}.\nFix at a computer: ${fix}`);
 		this.name = 'BoardInvalid';
 	}
 }
@@ -152,7 +154,9 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 		const issue = valid.error.issues[0];
 		const [where, i] = issue.path;
 		const boss = where === 'bosses' && typeof i === 'number' ? board.bosses[i] : undefined;
-		throw new BoardInvalid(boss ? `${boss.name} (${boss.id}): ${issue.message}` : issueText(issue));
+		const field = issue.path.slice(2).join('.');
+		if (!boss) throw new BoardInvalid(issueText(issue));
+		throw new BoardInvalid(`${boss.name} (${boss.id})${field ? ` ${field}` : ''}: ${issue.message}`, true);
 	}
 	return { board, pokedex: dex, problems, write };
 }
