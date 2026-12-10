@@ -1,11 +1,11 @@
 // Fetches the sources, runs the pipeline, writes the data files, downloads new sprites, and sends the alert.
-// Usage: npm run update-data. Exits 1, after writing nothing, when data/overrides.json is invalid, there's no Pokédex,
-// or the new board fails validation.
+// Usage: npm run update-data. Exits 1 when data/overrides.json is invalid, there's no Pokédex, or the new board fails
+// validation; then it writes only data/problems.json, with a fatal: problem, so that error alerts once.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchSprites } from '../scripts/fetch-sprites.mjs';
 import { BossesFileSchema } from '../src/data/schema.ts';
-import { deliver, sendTelegram } from './alerts.ts';
+import { deliver, withFatal } from './alerts.ts';
 import type { SourceName } from './checks.ts';
 import { getJson } from './http.ts';
 import type { Problem } from './problems.ts';
@@ -103,10 +103,6 @@ try {
 } catch (e) {
 	if (!(e instanceof OverridesInvalid || e instanceof NoPokedex || e instanceof BoardInvalid)) throw e;
 	console.error(e.message);
-	try {
-		await sendTelegram(e.message);
-	} catch (err) {
-		console.warn(`Couldn't send the Telegram alert: ${errText(err)}`);
-	}
+	await deliver(prevProblems, withFatal(prevProblems, e), 0, (problems) => writeJson(PROBLEMS, problems));
 	process.exit(1);
 }

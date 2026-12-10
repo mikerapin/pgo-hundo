@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { diffProblems, formatAlert } from './alerts.ts';
 import { BoardInvalid, NoPokedex, OverridesInvalid, run } from './run.ts';
 import type { SourceName } from './checks.ts';
 import { BossesFileSchema } from '../src/data/schema.ts';
@@ -38,6 +39,11 @@ const inputs = (over: Partial<Inputs> = {}, bodies: Partial<Record<SourceName, u
 const prevOf = (o: Out, board: BossesFile = o.board) => json({ board, pokedex: o.pokedex, problems: o.problems });
 const ids = (ps: { id: string }[]) => ps.map((p) => p.id).sort();
 const undated = (b: BossesFile) => b.bosses.filter((x) => x.end === null).map((x) => [x.id, x.start]);
+// What update.ts's deliver() would send for this run.
+const alertOf = (prev: { problems: Out['problems'] }, r: Out) => {
+	const { opened, resolved } = diffProblems(prev.problems, r.problems);
+	return formatAlert(opened, resolved);
+};
 
 const first = run(inputs());
 const warned = () => vi.mocked(console.warn).mock.calls.map((c) => c[0]);
@@ -65,15 +71,18 @@ describe('run', () => {
 			pokeapi: { fetchedAt: utcMinute(now) },
 		});
 		expect(first.pokedex.SLOWBRO_MEGA.name).toBe('Mega Slowbro');
+		// update.ts sends the alert with deliver(); run() only returns the problems.
+		expect(first).not.toHaveProperty('alert');
 	});
 
 	it('writes nothing on a quiet run 6 hours later and keeps undated starts and ids', () => {
-		const r = run(inputs({ prev: prevOf(first), now: later }));
+		const prev = prevOf(first);
+		const r = run(inputs({ prev, now: later }));
 		expect(r.write).toBe(false);
 		expect(r.board.updatedAt).toBe(first.board.updatedAt);
 		expect(undated(first.board).length).toBeGreaterThan(0);
 		expect(undated(r.board)).toEqual(undated(first.board));
-		expect(r.alert).toBeNull();
+		expect(alertOf(prev, r)).toBeNull();
 	});
 
 	it('writes once the published board is 24 hours old (the heartbeat)', () => {
@@ -96,7 +105,7 @@ describe('run', () => {
 		expect(new Set(r.board.bosses.map((b) => b.id)).size).toBe(r.board.bosses.length);
 		// Exactly one new problem: overrides weren't reapplied (that would open override:0) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
-		expect(r.alert).toBe(
+		expect(alertOf(prev, r)).toBe(
 			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
 		);
 		expect(r.write).toBe(false);
@@ -233,9 +242,19 @@ describe('run', () => {
 
 	it('alerts on a new problem once', () => {
 		const a = run(inputs({}, { 'scrapedduck-raids': missingno }));
-		expect(a.alert).toContain('Couldn\'t match "Missingno" to a Pokémon.');
+		expect(alertOf({ problems: [] }, a)).toContain('Couldn\'t match "Missingno" to a Pokémon.');
 		const b = run(inputs({ prev: prevOf(a) }, { 'scrapedduck-raids': missingno }));
-		expect(b.alert).toBeNull();
+		expect(alertOf(prevOf(a), b)).toBeNull();
 		expect(b.write).toBe(false);
+	});
+
+	it('keeps a raid drop open on the next run, when the board it compares against is already low', () => {
+		const live = first.board.bosses.filter((b) => b.battle === 'raid' && b.end === null);
+		const extra = Array.from({ length: 2 * first.board.bosses.length }, (_, i) => ({ ...live[0], id: `raid:1:EXTRA${i}` }));
+		const dropped = run(inputs({ prev: prevOf(first, { ...first.board, bosses: [...first.board.bosses, ...extra] }), now: later }));
+		expect(ids(dropped.problems)).toContain('drop:raids');
+		const next = run(inputs({ prev: prevOf(dropped), now: new Date(later.getTime() + 6 * HOUR) }));
+		expect(next.problems.find((p) => p.id === 'drop:raids')).toEqual(dropped.problems.find((p) => p.id === 'drop:raids'));
+		expect(alertOf(prevOf(dropped), next)).toBeNull();
 	});
 });

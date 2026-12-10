@@ -2,7 +2,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { BossesFileSchema } from '../src/data/schema.ts';
 import type { BossesFile } from '../src/data/schema.ts';
 import { parseWhen } from '../src/lib/time.ts';
-import { diffProblems, formatAlert } from './alerts.ts';
 import { buildBoard } from './board.ts';
 import { MIN_RECORDS, runChecks, validSource } from './checks.ts';
 import type { SourceName } from './checks.ts';
@@ -59,7 +58,7 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	prev: { board: BossesFile | null; pokedex: unknown; problems: Problem[] };
 	now: Date;
 	min?: Partial<Record<SourceName, number>>;
-}): { board: BossesFile; pokedex: Dex; problems: Problem[]; alert: string | null; write: boolean } {
+}): { board: BossesFile; pokedex: Dex; problems: Problem[]; write: boolean } {
 	const parsed = OverridesSchema.safeParse(overridesRaw);
 	if (!parsed.success) throw new OverridesInvalid(issueText(parsed.error.issues[0]));
 	const overrides = parsed.data;
@@ -119,6 +118,7 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 			],
 		},
 		prevBoard: prev.board,
+		prevProblems: prev.problems,
 		sources: Object.entries(fresh).map(([name, ok]) => ({ name, ok })),
 		scrapedDuckCommit,
 		pgaLastModified,
@@ -146,12 +146,5 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	// The site parses the whole file, so one bad boss (an override typo, a renamed stat field) would break every page.
 	const valid = BossesFileSchema.safeParse(board);
 	if (!valid.success) throw new BoardInvalid(issueText(valid.error.issues[0]));
-	const { opened, resolved } = diffProblems(prev.problems, problems);
-	return {
-		board,
-		pokedex: dex,
-		problems,
-		alert: formatAlert(opened, resolved),
-		write,
-	};
+	return { board, pokedex: dex, problems, write };
 }

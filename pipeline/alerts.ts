@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import type { Problem } from './problems.ts';
 
 const LINK = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
@@ -19,10 +20,18 @@ export function formatAlert(opened: Problem[], resolved: Problem[]): string | nu
 	return text();
 }
 
+class NoSecrets extends Error {
+	constructor() {
+		super('Telegram secrets are missing; alerts are not being sent.');
+	}
+}
+
+/** Sends the text to the Telegram chat. Without the secrets it prints the text instead, except in CI, where it throws. */
 export async function sendTelegram(text: string, env: Record<string, string | undefined> = process.env): Promise<void> {
 	const token = env.TELEGRAM_BOT_TOKEN;
 	const chat = env.TELEGRAM_CHAT_ID;
 	if (!token || !chat) {
+		if (env.CI) throw new NoSecrets();
 		console.log(text);
 		return;
 	}
@@ -32,12 +41,13 @@ export async function sendTelegram(text: string, env: Record<string, string | un
 		body: JSON.stringify({ chat_id: chat, text }),
 		signal: AbortSignal.timeout(15000),
 	});
-	if (!res.ok) throw new Error(`Telegram sendMessage failed with status ${res.status}`);
+	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
 /**
  * Sends the alert for the change from `prev` to `next`, plus a `sprites` problem when downloads failed, then saves
- * the problems. A failed send only warns and skips the save, so the next run sends the alert again.
+ * the problems. A failed send prints the text and a GitHub error, sets the step output alert_failed=true (so the job
+ * ends red), and skips the save, so the next run sends the alert again.
  */
 export async function deliver(
 	prev: Problem[],
@@ -55,9 +65,20 @@ export async function deliver(
 		try {
 			await sendTelegram(text, env);
 		} catch (e) {
-			console.warn(`Couldn't send the Telegram alert (${e instanceof Error ? e.message : e}); the next run sends it again.`);
+			console.log(text);
+			console.log(e instanceof NoSecrets ? `::error::${e.message}` : `::error::Telegram alert failed: ${e instanceof Error ? e.message : e}`);
+			if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, 'alert_failed=true\n');
 			return;
 		}
 	}
 	if (JSON.stringify(problems) !== JSON.stringify(prev)) save(problems);
 }
+
+/**
+ * The problems to save after a fatal error: the last run's, with this error in place of any earlier one. Diffed like
+ * the rest, so a run that keeps failing the same way alerts once.
+ */
+export const withFatal = (prev: Problem[], e: Error): Problem[] => [
+	...prev.filter((p) => !p.id.startsWith('fatal:')),
+	{ id: `fatal:${e.name}`, message: e.message },
+];

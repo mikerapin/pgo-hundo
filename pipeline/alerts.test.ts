@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deliver, diffProblems, formatAlert, sendTelegram } from './alerts.ts';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { deliver, diffProblems, formatAlert, sendTelegram, withFatal } from './alerts.ts';
+import type { Problem } from './problems.ts';
+import { NoPokedex, OverridesInvalid } from './run.ts';
 
 const p = (id: string, message = `msg ${id}`) => ({ id, message });
 const LINK = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
+const outputFile = () => join(mkdtempSync(join(tmpdir(), 'gh-output-')), 'out');
 
 describe('diffProblems', () => {
 	it('opens nothing when the ids match', () => {
@@ -82,14 +91,41 @@ describe('deliver', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(save).not.toHaveBeenCalled();
 	});
-	it('skips the save when the send fails, so the next run sends it again', async () => {
+	it('skips the save when the send fails, prints a GitHub error, and sets alert_failed', async () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 		const save = vi.fn();
-		await expect(deliver([], [p('a')], 0, save, env)).resolves.toBeUndefined();
+		const out = outputFile();
+		await expect(deliver([], [p('a')], 0, save, { ...env, GITHUB_OUTPUT: out })).resolves.toBeUndefined();
 		expect(save).not.toHaveBeenCalled();
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('500'));
-		warn.mockRestore();
+		expect(log.mock.calls.map((c) => c[0])).toEqual([`msg a\n${LINK}`, '::error::Telegram alert failed: HTTP 500']);
+		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\n');
+	});
+	it('treats a timeout like any failed send', async () => {
+		// Node's DOMException is an Error; jsdom's, in this test run, isn't.
+		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })));
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		const save = vi.fn();
+		await deliver([], [p('a')], 0, save, env);
+		expect(save).not.toHaveBeenCalled();
+		expect(log).toHaveBeenLastCalledWith('::error::Telegram alert failed: The operation was aborted due to timeout');
+	});
+	it('in CI, counts missing secrets as a failed send', async () => {
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		const save = vi.fn();
+		const out = outputFile();
+		for (const secrets of [{}, { TELEGRAM_BOT_TOKEN: '', TELEGRAM_CHAT_ID: '' }]) {
+			await deliver([], [p('a')], 0, save, { ...secrets, CI: 'true', GITHUB_OUTPUT: out });
+		}
+		expect(fetch).not.toHaveBeenCalled();
+		expect(save).not.toHaveBeenCalled();
+		expect(log).toHaveBeenLastCalledWith('::error::Telegram secrets are missing; alerts are not being sent.');
+		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\nalert_failed=true\n');
+		// With nothing to send, there's nothing to fail.
+		await deliver([p('a')], [p('a')], 0, save, { CI: 'true', GITHUB_OUTPUT: out });
+		expect(readFileSync(out, 'utf8')).toBe('alert_failed=true\nalert_failed=true\n');
 	});
 	it('opens a sprites problem when downloads failed, and resolves it once they work', async () => {
 		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -101,5 +137,31 @@ describe('deliver', () => {
 		expect(save).toHaveBeenLastCalledWith([p('a')]);
 		expect(log).toHaveBeenLastCalledWith(`Fixed: ${sprites.message}\n${LINK}`);
 		log.mockRestore();
+	});
+});
+
+describe('withFatal', () => {
+	const env = { TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1' };
+	const sent = (fetch: ReturnType<typeof vi.fn>) => fetch.mock.calls.map((c) => JSON.parse(c[1].body).text);
+
+	it('alerts a fatal error once, keeps the other problems, and says when it is fixed', async () => {
+		const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+		vi.stubGlobal('fetch', fetch);
+		let saved: Problem[] = [p('a')];
+		const save = (x: Problem[]) => {
+			saved = x;
+		};
+		const err = new OverridesInvalid('0.until: not a valid time');
+		await deliver(saved, withFatal(saved, err), 0, save, env);
+		await deliver(saved, withFatal(saved, err), 0, save, env);
+		expect(sent(fetch)).toEqual([`${err.message}\n${LINK}`]);
+		expect(saved).toEqual([p('a'), { id: 'fatal:OverridesInvalid', message: err.message }]);
+		await deliver(saved, [p('a')], 0, save, env);
+		expect(sent(fetch)[1]).toBe(`Fixed: ${err.message}\n${LINK}`);
+	});
+
+	it('replaces an earlier fatal error with a new one', () => {
+		const first = withFatal([p('a')], new OverridesInvalid('x'));
+		expect(withFatal(first, new NoPokedex()).map((x) => x.id)).toEqual(['a', 'fatal:NoPokedex']);
 	});
 });

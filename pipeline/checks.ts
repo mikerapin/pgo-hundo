@@ -26,13 +26,14 @@ export function validSource(name: SourceName, body: unknown, min: Partial<Record
 type Input = {
 	board: { bosses: Boss[]; events: PgEvent[]; problems: Problem[] };
 	prevBoard: BossesFile | null;
+	prevProblems: Problem[];
 	sources: { name: string; ok: boolean }[];
 	scrapedDuckCommit: string | null;
 	pgaLastModified: string | null;
 	now: Date;
 };
 
-export function runChecks({ board, prevBoard, sources, scrapedDuckCommit, pgaLastModified, now }: Input): Problem[] {
+export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuckCommit, pgaLastModified, now }: Input): Problem[] {
 	const out: Problem[] = [];
 	const open = (id: string, message: string) => out.push({ id, message });
 	const t = now.getTime();
@@ -52,9 +53,11 @@ export function runChecks({ board, prevBoard, sources, scrapedDuckCommit, pgaLas
 
 	const liveRaids = (bs: Boss[]) => bs.filter((b) => b.battle === 'raid' && isLive(b, now)).length;
 	const cur = liveRaids(board.bosses);
-	const was = prevBoard ? liveRaids(prevBoard.bosses) : 0;
+	// An open drop keeps its count from before the drop, so it stays open until the raids come back, not just until
+	// the next run compares against the already-low board.
+	const was = prevProblems.find((p) => p.id === 'drop:raids')?.baseline ?? (prevBoard ? liveRaids(prevBoard.bosses) : 0);
 	if (was > 0 && (cur === 0 || cur < was / 2)) {
-		open('drop:raids', `Live raid bosses fell from ${was} to ${cur}. Check ScrapedDuck before the site loses data.`);
+		out.push({ id: 'drop:raids', message: `Live raid bosses fell from ${was} to ${cur}. Check ScrapedDuck before the site loses data.`, baseline: was });
 	}
 
 	const withBosses = new Set(board.bosses.flatMap((b) => b.eventIds));

@@ -4,12 +4,13 @@ import { MIN_RECORDS, runChecks, validSource } from './checks.ts';
 import { buildBoard } from './board.ts';
 import { buildPokedex } from './pokedex.ts';
 import type { Boss, PgEvent } from '../src/data/schema.ts';
+import type { Problem } from './problems.ts';
 
 const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
 const now = new Date(2026, 11, 9, 12, 0);
 const board = buildBoard(load('scrapedduck-events.json'), load('scrapedduck-raids.json'), buildPokedex(load('pokedex.json'), load('pokeapi-list.json')), {}, null, now);
 const sources = [{ name: 'scrapedduck-events', ok: true }];
-const base = { board: { bosses: [] as Boss[], events: [] as PgEvent[], problems: [] }, prevBoard: null, sources, scrapedDuckCommit: null, pgaLastModified: null, now };
+const base = { board: { bosses: [] as Boss[], events: [] as PgEvent[], problems: [] }, prevBoard: null, prevProblems: [] as Problem[], sources, scrapedDuckCommit: null, pgaLastModified: null, now };
 const ids = (r: ReturnType<typeof runChecks>) => r.map((p) => p.id);
 const boss = (id: string, over: Partial<Boss> = {}): Boss => ({ ...board.bosses[0], id, battle: 'raid', start: '2026-12-01T00:00', end: null, eventIds: [], ...over });
 const raids = (n: number) => Array.from({ length: n }, (_, i) => boss(`r${i}`));
@@ -76,6 +77,16 @@ describe('runChecks', () => {
 		expect(ids(runChecks({ ...base, board: cur(13), prevBoard: prevOf(14) }))).toEqual([]);
 		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: null }))).toEqual([]);
 		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: prevOf(0) }))).toEqual([]);
+	});
+	it('keeps a raid drop open, with its count from before the drop, until half the raids are back', () => {
+		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
+		const [opened] = runChecks({ ...base, board: cur(3), prevBoard: prevOf(14) });
+		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3. Check ScrapedDuck before the site loses data.', baseline: 14 });
+		// The next run compares against a board that's already low; the drop stays open.
+		const prevProblems = JSON.parse(JSON.stringify([opened]));
+		expect(runChecks({ ...base, board: cur(3), prevBoard: prevOf(3), prevProblems })).toEqual([opened]);
+		expect(runChecks({ ...base, board: cur(6), prevBoard: prevOf(3), prevProblems })).toEqual([{ ...opened, message: opened.message.replace('to 3', 'to 6') }]);
+		expect(runChecks({ ...base, board: cur(7), prevBoard: prevOf(6), prevProblems })).toEqual([]);
 	});
 	it('counts only live raids, not max battles or ended ones', () => {
 		const bosses = [...raids(2), boss('m', { battle: 'max' }), boss('old', { end: '2026-12-02T00:00' })];
