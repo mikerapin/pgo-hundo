@@ -219,3 +219,18 @@ summary::-webkit-details-marker { display: none; }
 .gate-go:active { box-shadow: none; transform: translateY(3px); }
 .gate-help { font-size: 14px; line-height: 1.35; margin: 12px 0 0; }
 a.toggle { color: inherit; text-decoration: none; text-align: center; }
+
+/* Edit page */
+.erow { margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; }
+.chips .toggle { margin-left: auto; min-height: 36px; padding: 3px 14px; }
+.chip { font-size: 13px; font-weight: 600; border: 2px solid currentColor; border-radius: 4px; padding: 1px 6px; }
+.chip-fix { color: var(--gold); }
+.chip-check { color: var(--red); }
+.chip-src { color: var(--muted); }
+.problems, .fix { margin-bottom: 10px; }
+.problem, .fix { padding: 8px 0; border-bottom: 2px dashed var(--dash); }
+.problem:last-child, .fix:last-child { border-bottom: 0; }
+.problem p, .fix p { margin: 0 0 4px; }
+.problem .toggle, .fix .toggle, .add { min-height: 40px; padding: 6px 14px; }
+.add { display: block; width: 100%; margin: 10px 0; }

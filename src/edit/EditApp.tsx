@@ -5,6 +5,7 @@ import { Gate } from './Gate';
 import { loadEditData, OverridesUnreadable, type EditData } from './load';
 import { forgetToken, savedToken } from './token';
 import type { Change } from './changes';
+import { EditBoard } from './EditBoard';
 
 const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
 const LOAD_FAILED = "Couldn't load raid data. Check your connection, then reload the page.";
@@ -21,8 +22,8 @@ type Props = { session?: (token: string) => Session; now?: () => Date };
 
 export function EditApp({ session = (t) => githubSession(t), now = () => new Date() }: Props) {
   const [state, setState] = useState<State>({ at: 'gate', error: null });
-  // Task 4 fills this with the owner's unsaved changes; Task 7 persists it.
-  const [, setPending] = useState<Change[]>([]);
+  // The owner's unsaved changes; Task 7 persists them.
+  const [pending, setPending] = useState<Change[]>([]);
   const live = useRef<Session | null>(null);
 
   async function start(t: string, saved: boolean) {
@@ -105,8 +106,18 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
           <a href={OVERRIDES_URL}>overrides.json on GitHub</a>
         </div>
       )}
-      {/* Task 4 renders the board here. */}
-      {at === 'ready' && <main><p class="note">{state.data.board.bosses.length} bosses on the board</p></main>}
+      {at === 'ready' && (
+        <EditBoard
+          data={state.data}
+          now={now()}
+          pending={pending}
+          keyOf={() => null}
+          onEdit={() => {}} // Task 5
+          onAdd={() => {}} // Task 6
+          onMatch={() => {}} // Task 6
+          onChange={(c) => setPending((p) => [...p, c])}
+        />
+      )}
     </div>
   );
 }

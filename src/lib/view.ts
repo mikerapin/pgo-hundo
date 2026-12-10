@@ -29,7 +29,7 @@ const ORDER = [
 const TIER_NAME: Record<string, string> = { mega: 'Mega', 'super-mega': 'Super Mega', primal: 'Primal', elite: 'Elite' };
 const STALE_MS = 48 * 3600_000;
 
-function title(b: Boss): string {
+export function title(b: Boss): string {
   if (b.battle === 'max') return `${b.tier === 6 ? 'Gigantamax' : 'Dynamax'}, ${b.tier}-star`;
   return `${b.shadow ? 'Shadow ' : ''}${TIER_NAME[b.tier] ?? `${b.tier}-star`} raid`;
 }
