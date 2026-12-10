@@ -165,17 +165,23 @@ describe('errors', () => {
     expect([e.kind, e.sent, e.message]).toEqual(['network', sent, copy]);
   });
 
-  it.each([
-    ['read', read, false, NOREACH],
-  ] as const)('times out a stalled %s body at exactly 20 seconds', async (_n, call, sent, copy) => {
+  it('times out a stalled read body at exactly 20 seconds', async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: () => new Promise(() => {}) });
     let settled = false;
-    const p = fail(call()).finally(() => { settled = true; });
+    const p = fail(read()).finally(() => { settled = true; });
     await vi.advanceTimersByTimeAsync(19_999);
     expect(settled).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     const e = await p;
-    expect([e.kind, e.sent, e.message]).toEqual(['network', sent, copy]);
+    expect([e.kind, e.sent, e.message]).toEqual(['network', false, NOREACH]);
+  });
+
+  it('maps a 2xx body that is not JSON to other, with the real status', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true, status: 203, headers: new Headers(), json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+    });
+    const e = await fail(read());
+    expect([e.kind, e.sent, e.message]).toEqual(['other', false, 'GitHub returned an error (HTTP 203). Try again in a minute.']);
   });
 
   it('never puts the token in a message or a console call', async () => {

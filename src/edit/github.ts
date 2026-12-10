@@ -54,8 +54,10 @@ function httpError(res: Response, write: boolean): GitHubError {
     return new GitHubError('forbidden', "This token can't read pgo-hundo. Give it access to that repository with Contents: Read and write.");
   }
   if (write && status === 409) return new GitHubError('conflict', 'data/overrides.json changed on GitHub since this page loaded.');
-  return new GitHubError('other', `GitHub returned an error (HTTP ${status}). Try again in a minute.`);
+  return other(status);
 }
+
+const other = (status: number) => new GitHubError('other', `GitHub returned an error (HTTP ${status}). Try again in a minute.`);
 
 export function githubSession(token: string, clock: () => Date = () => new Date()): Session {
   let closed = false;
@@ -69,7 +71,7 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
   };
 
   // The 20 s timeout covers the whole request, body read included.
-  async function request(path: string, init: { method?: string; body?: string } = {}, wantJson = false): Promise<unknown> {
+  async function request(path: string, init: { method?: string; body?: string } = {}, wantJson = false): Promise<{ body: unknown; status: number }> {
     const write = init.method === 'PUT';
     const ctl = new AbortController();
     const timedOut = new Promise<never>((_, reject) => {
@@ -90,8 +92,17 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
           'X-GitHub-Api-Version': '2022-11-28',
         },
       }), timedOut]);
-      if (res.ok && wantJson) body = await Promise.race([res.json(), timedOut]);
-    } catch {
+      if (res.ok && wantJson) {
+        try {
+          body = await Promise.race([res.json(), timedOut]);
+        } catch (e) {
+          // A body that arrived but doesn't parse is GitHub's fault, not the network's.
+          if (ctl.signal.aborted) throw e;
+          throw other(res.status);
+        }
+      }
+    } catch (e) {
+      if (e instanceof GitHubError) throw e;
       throw write
         ? new GitHubError('network', "Couldn't hear back from GitHub, so it may or may not have saved.", true)
         : new GitHubError('network', "Couldn't reach GitHub. Check your connection, then try again.");
@@ -99,16 +110,17 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
       clearTimeout(timer);
     }
     if (!res.ok) throw httpError(res, write);
-    return body;
+    return { body, status: res.status };
   }
 
   const read: Session['read'] = async (path) => {
-    const file = await request(`/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {}, true) as { content: string; sha: string };
+    const { body, status } = await request(`/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {}, true);
+    const file = body as { content: string; sha: string };
     let out: { text: string; sha: string };
     try {
       out = { text: decodeBase64(file.content), sha: file.sha };
     } catch {
-      throw new GitHubError('other', 'GitHub returned an error (HTTP 200). Try again in a minute.');
+      throw other(status);
     }
     ok();
     return out;
