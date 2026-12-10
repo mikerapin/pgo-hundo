@@ -34,7 +34,7 @@ A scheduled GitHub Actions job runs it on a regular cadence. Entries the sources
 - On every push to `main` except the bot's own data commits. A push that changes `data/overrides.json` runs it.
 - By hand: open the **Actions** tab, pick **Update data and deploy**, and choose **Run workflow**.
 
-If `update-data` fails, the job stops before the build, the commit, and the deploy, and the live site keeps its last deploy. GitHub emails you about the failed run.
+If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable Pokédex, or a board that fails validation), it publishes no new data and the live site keeps its last data. It writes only `data/problems.json`, so the error sends one Telegram alert rather than one every run. The job still builds, commits, and deploys, so code pushes go live. Then it ends red, and GitHub emails you. The job also ends red when a Telegram alert fails to send; the alert text is in the **Update data** step's log, and the next run sends it again.
 
 ### Telegram notifications
 
@@ -45,11 +45,11 @@ The pipeline sends new problems to a Telegram chat. To set it up:
 3. Run `gh secret set TELEGRAM_BOT_TOKEN` and paste the token at the prompt.
 4. Run `gh secret set TELEGRAM_CHAT_ID` and paste the chat id at the prompt.
 
-Paste values only into those prompts. Without the secrets, the pipeline prints the message to the job log instead.
+Paste values only into those prompts. Without the secrets, a local run prints the message instead. In GitHub Actions, missing secrets count as a failed alert, and the job ends red.
 
 ### Fixing data with overrides
 
-`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
+`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. Times in overrides are read in UTC by the pipeline (5 hours ahead of Eastern); the site still shows bosses in each player's local time. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
 
 Drop a boss that shouldn't show:
 
@@ -73,10 +73,10 @@ Add a boss the sources missed:
 
 With an `event` such as `"Max Battle Weekend"` that runs over several days, the add becomes one event and one boss per day, with the same hours each day.
 
-Teach the matcher a name it can't resolve:
+Teach the matcher a name it can't resolve. `name` is the raw ScrapedDuck name, and `boss` is the form key it means:
 
 ```json
-{ "action": "alias", "source": "Hisuian Zorua", "name": "Zorua (Hisui)", "boss": "ZORUA_HISUIAN" }
+{ "action": "alias", "source": "scrapedduck", "name": "Zorua (Hisui)", "boss": "ZORUA_HISUIAN" }
 ```
 
 Hundo CP is `floor((Atk+15)·√(Def+15)·√(Sta+15)·CPM²/10)`, with CPM 0.5974 at level 20 and 0.667934 at level 25 (weather boosted).

@@ -222,7 +222,12 @@ describe('schema', () => {
 	it('rejects an unknown action', () => {
 		expect(OverridesSchema.safeParse([{ action: 'explode', boss: 'X' }]).success).toBe(false);
 	});
-	it('accepts the committed file', () => {
-		expect(OverridesSchema.parse(JSON.parse(readFileSync('data/overrides.json', 'utf8')))).toEqual([]);
+	// Not the committed data/overrides.json: CI runs these tests after the pipeline, and a test on live data would
+	// stop the deploy and the problems.json commit that update.ts already handles with its own alert.
+	it('accepts every example in the README', () => {
+		const examples = [...readFileSync('README.md', 'utf8').matchAll(/```json\n(.+)\n```/g)].map((m) => JSON.parse(m[1]));
+		expect(examples.map((x) => x.action)).toEqual(['remove', 'edit', 'add', 'alias']);
+		expect(OverridesSchema.safeParse(examples).success).toBe(true);
+		expect(examples[3]).toMatchObject({ source: 'scrapedduck' });
 	});
 });
