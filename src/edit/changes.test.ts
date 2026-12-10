@@ -25,6 +25,11 @@ describe('applyChanges', () => {
     expect(out).toEqual([{ action: 'edit', boss: GENGAR, set: { shiny: true, ivFloor: 12 }, until: '2026-12-17T22:00' }]);
   });
 
+  it('keeps the later until when a merged edit brings an earlier one', () => {
+    const out = applyChanges([], [edit({ shiny: true }, '2026-12-17T22:00'), edit({ tier: 'elite' }, '2026-12-16T22:00')], now);
+    expect(out).toEqual([{ action: 'edit', boss: GENGAR, set: { shiny: true, tier: 'elite' }, until: '2026-12-17T22:00' }]);
+  });
+
   it('leaves only the remove after an edit', () => {
     const out = applyChanges([], [edit({ shiny: true }), { kind: 'remove', bossId: GENGAR, until: '2026-12-16T22:00', label: 'r' }], now);
     expect(out).toEqual([{ action: 'remove', boss: GENGAR, until: '2026-12-16T22:00' }]);
@@ -154,7 +159,7 @@ describe('describe', () => {
     expect(describeEntry(add(), nameOf)).toBe('Add Shadow Ho-Oh, 5-star raid, Sat Dec 19, 10:00 AM to 5:00 PM');
     expect(describeEntry(add({ tier: 'mega', end: '2026-12-20T17:00' }), nameOf))
       .toBe('Add Shadow Ho-Oh, Mega raid, Sat Dec 19, 10:00 AM to Sun Dec 20, 5:00 PM');
-    expect(describeEntry({ action: 'alias', source: 'Zorua (Hisui)', name: 'Zorua (Hisui)', boss: 'Hisuian Zorua' }, nameOf))
+    expect(describeEntry({ action: 'alias', source: 'scrapedduck', name: 'Zorua (Hisui)', boss: 'Hisuian Zorua' }, nameOf))
       .toBe('Match "Zorua (Hisui)" to Hisuian Zorua');
   });
 });

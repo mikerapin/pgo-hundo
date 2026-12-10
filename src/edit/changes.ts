@@ -32,7 +32,12 @@ export function applyChanges(entries: Overrides, changes: Change[], now: Date): 
     if (c.kind === 'edit') {
       const at = out.findIndex((e) => e.action === 'edit' && e.boss === c.bossId && !e.start);
       if (at < 0) out = [...out, { action: 'edit', boss: c.bossId, set: c.set, until: c.until }];
-      else out = out.map((e, i) => (i === at ? { ...(e as EditEntry), set: { ...(e as EditEntry).set, ...c.set }, until: c.until } : e));
+      else {
+        const old = out[at] as EditEntry;
+        // The later until wins, so a quick shiny toggle can't cut a longer fix short.
+        const merged = { ...old, set: { ...old.set, ...c.set }, until: ms(c.until) > ms(old.until) ? c.until : old.until };
+        out = out.map((e, i) => (i === at ? merged : e));
+      }
     } else if (c.kind === 'remove') {
       out = withEntry(out.filter((e) => !(e.action === 'edit' && e.boss === c.bossId)), { action: 'remove', boss: c.bossId, until: c.until });
     } else if (c.kind === 'delete') {
@@ -102,7 +107,7 @@ export function describe(entry: OverrideEntry, nameOf: (bossOrForm: string) => s
     case 'remove':
       return `Remove ${nameOf(entry.boss)} until ${at(entry.until)}`;
     case 'alias':
-      return `Match "${entry.source}" to ${nameOf(entry.boss)}`;
+      return `Match "${entry.name}" to ${nameOf(entry.boss)}`;
     case 'add': {
       const s = parseWhen(entry.start);
       const e = parseWhen(entry.end);
