@@ -1,6 +1,6 @@
 # PGo Hundo
 
-A static site that shows the 100% IV (hundo) CP values for Pokémon GO raid bosses and event spawns.
+A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up.
 
 ## Development
 
@@ -41,7 +41,12 @@ If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable
 The pipeline sends new problems to a Telegram chat. To set it up:
 
 1. Create a bot with @BotFather and note the bot token.
-2. Message the bot, then find your chat id.
+2. Send the bot any message. Then run this in a terminal. It asks for the token and prints your chat id:
+
+   ```sh
+   printf "Bot token: "; read -rs T; echo; curl -s "https://api.telegram.org/bot$T/getUpdates" | jq ".result[-1].message.chat.id"; unset T
+   ```
+
 3. Run `gh secret set TELEGRAM_BOT_TOKEN` and paste the token at the prompt.
 4. Run `gh secret set TELEGRAM_CHAT_ID` and paste the chat id at the prompt.
 
