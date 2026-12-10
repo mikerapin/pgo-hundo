@@ -83,6 +83,28 @@ describe('misses and rebuilds', () => {
 		expect(b.cp.max).not.toBe(slow.cp.max);
 		expect(b.cp.min).toBeLessThan(fresh.cp.min!);
 	});
+	it('keeps the old id and opens a problem when a form edit collides', () => {
+		const slow = ofForm(board, 'SLOWBRO_MEGA')[0];
+		const twin = makeBoss(parseName('Deino', dex, {})!, { battle: 'raid', tier: 'mega', start: slow.start, end: slow.end, eventIds: [], shiny: false }, dex);
+		const out = run([
+			{ ...deino, battle: 'raid', tier: 'mega', max: null, start: slow.start, end: '2027-01-01T00:00', event: undefined },
+			{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { form: 'DEINO', catchForm: 'DEINO' }, until: '2027-01-01T00:00' },
+		]);
+		const ids = out.bosses.map((b) => b.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(ids).toContain(slow.id);
+		expect(ids).toContain(twin.id);
+		expect(out.problems.map((p) => p.message)).toEqual([
+			'Override #2 would give Deino the same id as another boss; kept its old id. Check for a duplicate in data/overrides.json.',
+		]);
+		expect(ofForm(out, 'DEINO').find((b) => b.id === slow.id)).toMatchObject({ name: 'Deino', source: 'override' });
+		expect(BossesFileSchema.safeParse({ updatedAt: '2026-12-09T12:00', sources: {}, ...out }).success).toBe(true);
+	});
+	it('leaves the boss unchanged for an unknown form', () => {
+		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { form: 'NOPE', shiny: true }, until: '2027-01-01T00:00' }]);
+		expect(out.bosses).toEqual(board.bosses);
+		expect(out.problems.map((p) => p.id)).toEqual(['override:0']);
+	});
 	it('recomputes id when tier or start is edited', () => {
 		const out = run([{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { start: '2026-12-03T06:00' }, until: '2027-01-01T00:00' }]);
 		expect(ofForm(out, 'SLOWBRO_MEGA')[0].id).toBe('raid:mega:SLOWBRO_MEGA:2026-12-03T06:00');

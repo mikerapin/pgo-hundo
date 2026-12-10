@@ -127,6 +127,10 @@ export function applyOverrides(
 		}
 		const { ivFloor, cp, ...rest } = e.set;
 		for (const b of hits) {
+			if ((rest.form !== undefined || rest.catchForm !== undefined) && (!dex[rest.form ?? b.form] || !dex[rest.catchForm ?? b.catchForm])) {
+				problems.push({ id: `override:${i}`, message: `Unknown form "${rest.form ?? b.form}" or "${rest.catchForm ?? b.catchForm}" in override #${i + 1}; the boss was left unchanged.` });
+				continue;
+			}
 			Object.assign(b, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), { source: 'override' });
 			if (rest.form !== undefined || rest.catchForm !== undefined || rest.tier !== undefined || rest.start !== undefined) {
 				if (!dex[b.form] || !dex[b.catchForm]) {
@@ -138,7 +142,12 @@ export function applyOverrides(
 						{ battle: b.battle, tier: b.tier, start: b.start, end: b.end, eventIds: [], shiny: b.shiny },
 						dex,
 					);
-					b.id = r.id;
+					if (bosses.some((x) => x !== b && x.id === r.id)) {
+						problems.push({
+							id: `override:${i}`,
+							message: `Override #${i + 1} would give ${r.name} the same id as another boss; kept its old id. Check for a duplicate in data/overrides.json.`,
+						});
+					} else b.id = r.id;
 					if (rest.form !== undefined || rest.catchForm !== undefined) Object.assign(b, { name: r.name, catchName: r.catchName, sprite: r.sprite, weather: r.weather, cp: r.cp });
 				}
 			}
