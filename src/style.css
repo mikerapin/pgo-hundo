@@ -234,3 +234,20 @@ a.toggle { color: inherit; text-decoration: none; text-align: center; }
 .problem p, .fix p { margin: 0 0 4px; }
 .problem .toggle, .fix .toggle, .add { min-height: 40px; padding: 6px 14px; }
 .add { display: block; width: 100%; margin: 10px 0; }
+
+/* Boss editor */
+.editor { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px; color: var(--ink); background: var(--panel); border: 3px solid var(--ink); border-radius: 4px; }
+.editor::backdrop { background: rgb(0 0 0 / 0.5); }
+.editor h2 { font-size: 20px; margin: 0 0 8px; }
+.ef { margin-bottom: 8px; }
+.ef label { display: block; font-weight: 600; margin-bottom: 2px; }
+.ef input:not([type='checkbox']), .ef select { display: block; width: 100%; font-size: 17px; padding: 6px 8px; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 4px; }
+.ef input:disabled { opacity: 0.6; }
+.ef.check { display: flex; align-items: center; gap: 8px; }
+.ef.check label { margin: 0; }
+.ef.check input { width: 22px; height: 22px; }
+.cpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.err { margin: 0 0 6px; font-weight: 600; color: var(--red); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.actions .toggle, .actions .gate-go { min-height: 40px; }
+.actions button:disabled { opacity: 0.5; cursor: default; }

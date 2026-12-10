@@ -5,6 +5,8 @@ import { Gate } from './Gate';
 import { loadEditData, OverridesUnreadable, type EditData } from './load';
 import { forgetToken, savedToken } from './token';
 import type { Change } from './changes';
+import type { Boss } from '../data/schema';
+import { BossEditor } from './BossEditor';
 import { EditBoard } from './EditBoard';
 
 const OVERRIDES_URL = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
@@ -24,6 +26,8 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   const [state, setState] = useState<State>({ at: 'gate', error: null });
   // The owner's unsaved changes; Task 7 persists them.
   const [pending, setPending] = useState<Change[]>([]);
+  const [editing, setEditing] = useState<Boss | null>(null);
+  const [missing, setMissing] = useState(false);
   const live = useRef<Session | null>(null);
 
   async function start(t: string, saved: boolean) {
@@ -50,7 +54,13 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
   async function load(s: Session) {
     setState({ at: 'loading' });
     try {
-      setState({ at: 'ready', data: await loadEditData(s) });
+      const data = await loadEditData(s);
+      setState({ at: 'ready', data });
+      // ?boss=<id> opens that boss's editor.
+      const id = new URLSearchParams(location.search).get('boss');
+      const found = id === null ? undefined : data.board.bosses.find((b) => b.id === id);
+      setMissing(id !== null && !found);
+      if (found) setEditing(found);
     } catch (e) {
       if (e instanceof OverridesUnreadable) setState({ at: 'unreadable', issue: e.message });
       else setState({ at: 'retry', message: e instanceof GitHubError ? e.message : LOAD_FAILED, again: () => void load(s) });
@@ -69,6 +79,7 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
     live.current = null;
     forgetToken();
     setPending([]);
+    setEditing(null);
     setState({ at: 'gate', error: null });
   };
 
@@ -106,16 +117,26 @@ export function EditApp({ session = (t) => githubSession(t), now = () => new Dat
           <a href={OVERRIDES_URL}>overrides.json on GitHub</a>
         </div>
       )}
+      {at === 'ready' && missing && <p class="note" role="status">That boss isn't on the board anymore.</p>}
       {at === 'ready' && (
         <EditBoard
           data={state.data}
           now={now()}
           pending={pending}
           keyOf={() => null}
-          onEdit={() => {}} // Task 5
+          onEdit={setEditing}
           onAdd={() => {}} // Task 6
           onMatch={() => {}} // Task 6
           onChange={(c) => setPending((p) => [...p, c])}
+        />
+      )}
+      {at === 'ready' && editing && (
+        <BossEditor
+          key={editing.id} boss={editing} entries={state.data.entries} bosses={state.data.board.bosses} now={now()} keyOf={() => null}
+          onDone={(c) => {
+            if (c) setPending((p) => [...p, ...c]);
+            setEditing(null);
+          }}
         />
       )}
     </div>

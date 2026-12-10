@@ -24,3 +24,11 @@ window.matchMedia = (() => ({
 })) as unknown as typeof window.matchMedia;
 
 Element.prototype.scrollIntoView = () => {};
+
+// jsdom has no showModal or close on <dialog>.
+HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+  this.removeAttribute('open');
+};

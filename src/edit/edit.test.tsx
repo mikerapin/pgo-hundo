@@ -161,3 +161,35 @@ describe('EditApp', () => {
     expect(await ready()).toBeInTheDocument();
   });
 });
+
+describe('?boss= links', () => {
+  afterEach(() => history.replaceState(null, '', '/'));
+  const visit = async (id: string) => {
+    history.replaceState(null, '', `/edit?boss=${encodeURIComponent(id)}`);
+    rememberToken(TOKEN, NOW);
+    mount(fake());
+    await ready();
+  };
+
+  it('opens the editor for a known boss, and Cancel closes it', async () => {
+    await visit('raid:5:SHADOW_DIALGA:2026-12-02T06:00');
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText('Pokémon')).toHaveValue('Shadow Dialga');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says so for an unknown boss and opens no editor', async () => {
+    await visit('raid:5:NOPE:2026-01-01T00:00');
+    expect(screen.getByText("That boss isn't on the board anymore.")).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the editor from a row Edit button', async () => {
+    rememberToken(TOKEN, NOW);
+    mount(fake());
+    await ready();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+});
