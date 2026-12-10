@@ -15,7 +15,7 @@ export function Header({ now, theme, onToggle, font, onFont }: Props) {
           {fmtWeekday(now, 'short')} {fmtClock(now)}
         </span>
         <div class="btns">
-          <button type="button" class="toggle" onClick={onFont}>
+          <button type="button" class="toggle font-toggle" onClick={onFont}>
             {font === 'clean' ? 'Aa Digital' : 'Aa Clean'}
           </button>
           <button type="button" class="toggle" onClick={onToggle}>

@@ -42,11 +42,18 @@ button, input { font: inherit; color: inherit; }
 .digits, .now, h4, .num, .lo, .tag, .clock, .when, .note, .foot .upd { font-family: VT323, monospace; font-weight: 400; }
 
 /* Clean: IBM Plex in place of the pixel fonts. Plex Sans has Pixelify's cap height, so text keeps its size; the VT323
-   elements are sized up for VT323's short caps, so Plex there is scaled to VT323's cap height and the layout stays put. */
-[data-font='clean'] body, [data-font='clean'] .now .ev { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: none; }
-/* .foot .upd sits outside :is(), which takes its most specific argument and would outrank the Mono rule below. */
-[data-font='clean'] :is(.digits, .now, h4, .num, .lo, .tag, .clock, .when, .note), [data-font='clean'] .foot .upd { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: cap-height 0.56; }
-[data-font='clean'] :is(.num, .lo, .clock) { font-family: 'IBM Plex Mono', monospace; }
+   elements are sized up for VT323's short caps, so Plex there is scaled to VT323's cap height and the layout stays put.
+   That scaling needs two-value font-size-adjust (Safari 17, Chrome 127, Firefox 92). Without it the CP values run together,
+   so older browsers keep Digital and don't show the switch. */
+@supports (font-size-adjust: cap-height 0.56) {
+  [data-font='clean'] body, [data-font='clean'] .now .ev { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: none; }
+  /* .foot .upd sits outside :is(), which takes its most specific argument and would outrank the Mono rule below. */
+  [data-font='clean'] :is(.digits, .now, h4, .num, .lo, .tag, .clock, .when, .note), [data-font='clean'] .foot .upd { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: cap-height 0.56; }
+  [data-font='clean'] :is(.num, .lo, .clock) { font-family: 'IBM Plex Mono', monospace; }
+}
+@supports not (font-size-adjust: cap-height 0.56) {
+  .font-toggle { display: none; }
+}
 
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
