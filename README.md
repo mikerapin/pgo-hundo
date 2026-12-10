@@ -54,7 +54,7 @@ Paste values only into those prompts. Without the secrets, a local run prints th
 
 ### Fixing data with overrides
 
-`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. Times in overrides are read in UTC by the pipeline (5 hours ahead of Eastern); the site still shows bosses in each player's local time. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
+`data/overrides.json` is an array of entries, applied in order. Times are local `YYYY-MM-DDTHH:MM`, or end in `Z` for UTC. The pipeline reads local times as US Eastern (`npm run update-data` sets `TZ=America/New_York`); the site still shows bosses in each player’s local time. An entry stops applying after its `until` (or `end`) passes. `boss` is a form key, or a boss id when it contains `:`.
 
 Drop a boss that shouldn't show:
 

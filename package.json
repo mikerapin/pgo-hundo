@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "TZ=America/New_York vitest run",
     "check": "tsc --noEmit",
-    "update-data": "node pipeline/update.ts"
+    "update-data": "TZ=America/New_York node pipeline/update.ts"
   },
   "dependencies": {
     "preact": "^10.26.9",

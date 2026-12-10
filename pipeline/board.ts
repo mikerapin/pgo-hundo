@@ -245,6 +245,7 @@ export function buildBoard(
 	}
 
 	// Undated bosses: listed in raids.json, with no dated boss of the same key, tier, and shadow that has started.
+	// An ended window still counts: raids.json lags a rotation change, and the dated window is the better source.
 	const started = [...bosses.values()].filter((b) => ms(b.start) <= now.getTime());
 	const startedAt = now.toISOString().slice(0, 16) + 'Z';
 	for (const r of raids) {
