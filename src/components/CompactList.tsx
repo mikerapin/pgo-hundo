@@ -11,7 +11,7 @@ export function CompactList({ bosses }: { bosses: Boss[] }) {
           <div class="cmain">
             <div class="cname">
               <span class="nm">{b.name}</span>
-              {b.shiny && <span class="shiny"> ★ Shiny</span>}
+              {b.shiny && <span class="shiny"> ★ Shiny available</span>}
               {b.region && <span class="tag tag-region"> {b.region}</span>}
             </div>
             <div class="cnums">

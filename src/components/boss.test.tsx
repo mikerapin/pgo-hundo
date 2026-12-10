@@ -52,6 +52,7 @@ describe('CompactList', () => {
     const { container } = render(<CompactList bosses={[find('go-fest-2026-sunday', 'Kartana')]} />);
     expect(container.textContent).toContain('Northern Hemisphere only');
     expect(container.textContent).toContain('2101');
+    expect(container.textContent).toContain('★ Shiny available');
   });
   it('labels each row value for screen readers', () => {
     const b = find('normal-day', 'Regidrago');
