@@ -10,6 +10,7 @@ import { SectionView } from './components/SectionView';
 import { StaleBanner } from './components/StaleBanner';
 import { dataUrl } from './lib/data';
 import { useBosses, useNow } from './lib/hooks';
+import { initialFont, saveFont, type Font } from './lib/font';
 import { initialTheme, saveTheme, type Theme } from './lib/theme';
 import { clockOffset } from './lib/time';
 import { blockPreview, buildView, filterView, jumpFor, type Section, type View } from './lib/view';
@@ -39,10 +40,11 @@ export function App() {
   const [offset] = useState(() => clockOffset(location.search, new Date()));
   const { data, error } = useBosses(url);
   const now = useNow(offset);
-  // The head script in index.html has already applied the saved or system theme.
+  // The head script in index.html has already applied the saved or system theme, and the saved font.
   const [theme, setTheme] = useState<Theme>(() =>
     initialTheme(document.documentElement.dataset.theme ?? null, matchMedia('(prefers-color-scheme: dark)').matches),
   );
+  const [font, setFont] = useState<Font>(() => initialFont(document.documentElement.dataset.font ?? null));
   const [query, setQuery] = useState('');
   // null follows the live block, so the pressed tab moves by itself at a block boundary.
   const [picked, setPicked] = useState<string | null>(null);
@@ -59,6 +61,11 @@ export function App() {
     const t = theme === 'dark' ? 'light' : 'dark';
     saveTheme(t);
     setTheme(t);
+  };
+  const switchFont = () => {
+    const f = font === 'clean' ? 'digital' : 'clean';
+    saveFont(f);
+    setFont(f);
   };
 
   let view = base;
@@ -78,7 +85,7 @@ export function App() {
   return (
     <div class="app">
       {view?.stale && <StaleBanner updatedAt={view.updatedAt} />}
-      <Header now={now} theme={theme} onToggle={toggle} />
+      <Header now={now} theme={theme} onToggle={toggle} font={font} onFont={switchFont} />
       {!view ? (
         error ? <LoadError /> : <p class="note" role="status">Loading raid data.</p>
       ) : (

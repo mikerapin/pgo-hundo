@@ -1,8 +1,11 @@
 import logo from '../assets/logo-med.png';
+import type { Font } from '../lib/font';
 import { fmtClock, fmtWeekday } from '../lib/time';
 import type { Theme } from '../lib/theme';
 
-export function Header({ now, theme, onToggle }: { now: Date; theme: Theme; onToggle: () => void }) {
+type Props = { now: Date; theme: Theme; onToggle: () => void; font: Font; onFont: () => void };
+
+export function Header({ now, theme, onToggle, font, onFont }: Props) {
   return (
     <header class="top">
       <img src={logo} alt="PGo Hundo" />
@@ -11,9 +14,14 @@ export function Header({ now, theme, onToggle }: { now: Date; theme: Theme; onTo
         <span class="clock digits">
           {fmtWeekday(now, 'short')} {fmtClock(now)}
         </span>
-        <button type="button" class="toggle" onClick={onToggle}>
-          {theme === 'dark' ? '☀ Light' : '☾ Dark'}
-        </button>
+        <div class="btns">
+          <button type="button" class="toggle" onClick={onFont}>
+            {font === 'clean' ? 'Aa Digital' : 'Aa Clean'}
+          </button>
+          <button type="button" class="toggle" onClick={onToggle}>
+            {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { initialFont, saveFont } from '../lib/font';
 import { initialTheme, saveTheme } from '../lib/theme';
 import { loadFixture } from '../test/loadFixture';
 import type { FoldView } from '../lib/view';
@@ -18,6 +19,7 @@ const fold: FoldView = { ...closed, open: true };
 afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.font;
   vi.restoreAllMocks();
 });
 
@@ -43,16 +45,47 @@ describe('theme', () => {
   });
 });
 
+describe('font', () => {
+  it('is Digital unless Clean was saved', () => {
+    expect(initialFont(null)).toBe('digital');
+    expect(initialFont('clean')).toBe('clean');
+    expect(initialFont('bogus')).toBe('digital');
+  });
+  it('saveFont writes storage and the data attribute', () => {
+    saveFont('clean');
+    expect(localStorage.getItem('pgo-hundo-font')).toBe('clean');
+    expect(document.documentElement.dataset.font).toBe('clean');
+  });
+  it('saveFont still applies the font when storage is blocked', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    saveFont('clean');
+    expect(document.documentElement.dataset.font).toBe('clean');
+  });
+});
+
 describe('Header', () => {
   it('shows the clock and the right toggle copy, and calls onToggle', () => {
     const onToggle = vi.fn();
-    const { container, rerender } = render(<Header now={wed} theme="light" onToggle={onToggle} />);
+    const { container, rerender } = render(<Header now={wed} theme="light" onToggle={onToggle} font="digital" onFont={() => {}} />);
     expect(container.textContent).toContain('Wed 6:12 PM');
     expect(screen.getByText('See the current hundos!')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '☾ Dark' }));
     expect(onToggle).toHaveBeenCalledTimes(1);
-    rerender(<Header now={wed} theme="dark" onToggle={onToggle} />);
+    rerender(<Header now={wed} theme="dark" onToggle={onToggle} font="digital" onFont={() => {}} />);
     expect(screen.getByRole('button', { name: '☀ Light' })).toBeTruthy();
+  });
+  it('puts the font toggle beside the theme toggle, naming the font it switches to', () => {
+    const onFont = vi.fn();
+    const { rerender } = render(<Header now={wed} theme="light" onToggle={() => {}} font="digital" onFont={onFont} />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Aa Clean', '☾ Dark']);
+    expect(buttons[0].parentElement).toBe(buttons[1].parentElement);
+    fireEvent.click(buttons[0]);
+    expect(onFont).toHaveBeenCalledTimes(1);
+    rerender(<Header now={wed} theme="light" onToggle={() => {}} font="clean" onFont={onFont} />);
+    expect(screen.getByRole('button', { name: 'Aa Digital' })).toBeTruthy();
   });
 });
 

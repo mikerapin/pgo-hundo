@@ -2,6 +2,8 @@
 
 A static site that shows the 100% IV (hundo) CP values, normal and weather boosted, for the Pokémon GO raid and Max Battle bosses that are live now and coming up. It lives at https://pgohundo.com/. The old address, https://mikerapin.github.io/pgo-hundo/, and www.pgohundo.com redirect there.
 
+Two buttons in the header change the look, and the browser remembers each choice. **Light / Dark** starts from the device setting. **Digital / Clean** starts on Digital, the pixel fonts; Clean switches to IBM Plex Sans, with IBM Plex Mono for the CP values and the clock.
+
 ## Development
 
 - `npm run dev` starts a dev server at http://localhost:5173/.
@@ -118,6 +120,6 @@ The bot's data commits aren't tagged. `v2.0.0` is this rewrite; `v1-final` marks
 
 Data: ScrapedDuck, PvPoke, the Pokémon GO game master, and PokeAPI.
 
-Fonts: Pixelify Sans and VT323, served from Fontsource under the SIL Open Font License.
+Fonts: Pixelify Sans and VT323 from Fontsource, and IBM Plex Sans and IBM Plex Mono from Google Fonts, all under the SIL Open Font License and served from `public/fonts/`.
 
 Not affiliated with Scopely, Nintendo, or The Pokémon Company.

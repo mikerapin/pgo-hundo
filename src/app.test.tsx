@@ -217,6 +217,29 @@ describe('App', () => {
   });
 });
 
+describe('App: fonts', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.font;
+  });
+  it('switches to Clean and back, and remembers each choice', async () => {
+    open('?fixture=normal-day&now=2026-12-09T18:12');
+    serve('normal-day');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Aa Clean' }));
+    expect(document.documentElement.dataset.font).toBe('clean');
+    expect(localStorage.getItem('pgo-hundo-font')).toBe('clean');
+    fireEvent.click(screen.getByRole('button', { name: 'Aa Digital' }));
+    expect(document.documentElement.dataset.font).toBe('digital');
+    expect(localStorage.getItem('pgo-hundo-font')).toBe('digital');
+  });
+  it('starts from the font the head script applied', () => {
+    document.documentElement.dataset.font = 'clean';
+    serve('normal-day');
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Aa Digital' })).toBeTruthy();
+  });
+});
+
 describe('App: picking a block', () => {
   it('previews a picked block under its status, and the jump buttons follow it', async () => {
     open('?fixture=go-tour-kalos&now=2026-02-28T13:30');

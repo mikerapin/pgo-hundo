@@ -41,6 +41,13 @@ button, input { font: inherit; color: inherit; }
 /* VT323 for numbers, times, headings, and labels with digits. fonts.css also gives Pixelify Sans VT323's digits. */
 .digits, .now, h4, .num, .lo, .tag, .clock, .when, .note, .foot .upd { font-family: VT323, monospace; font-weight: 400; }
 
+/* Clean: IBM Plex in place of the pixel fonts. Plex Sans has Pixelify's cap height, so text keeps its size; the VT323
+   elements are sized up for VT323's short caps, so Plex there is scaled to VT323's cap height and the layout stays put. */
+[data-font='clean'] body, [data-font='clean'] .now .ev { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: none; }
+/* .foot .upd sits outside :is(), which takes its most specific argument and would outrank the Mono rule below. */
+[data-font='clean'] :is(.digits, .now, h4, .num, .lo, .tag, .clock, .when, .note), [data-font='clean'] .foot .upd { font-family: 'IBM Plex Sans', sans-serif; font-size-adjust: cap-height 0.56; }
+[data-font='clean'] :is(.num, .lo, .clock) { font-family: 'IBM Plex Mono', monospace; }
+
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .vh, .compact .wl {
@@ -52,13 +59,13 @@ button, input { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-/* Header */
-.top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+/* Header. Under 960px the tagline gets its own line below the logo and the controls; wide screens put it between them. */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
 .top img { display: block; width: 112px; height: auto; }
-/* Fills the gap between the logo and the clock, centered on both. */
-.tagline { flex: 1; min-width: 0; margin: 0 8px; align-self: center; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.tagline { order: 1; flex-basis: 100%; margin: 6px 0 0; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .clock { font-size: 19px; }
+.btns { display: flex; gap: 6px; }
 .toggle { font-size: 14px; background: var(--panel); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 8px; cursor: pointer; }
 
 /* The double-bordered text box: a 3 px ink border, then 2 px of panel, then 2 px of ink inside it. */
@@ -197,7 +204,9 @@ summary::-webkit-details-marker { display: none; }
    A block status note spans the columns, so it stays between the sections before it and the ones it describes. */
 @media (min-width: 960px) {
   .app { max-width: 1280px; }
-  .tagline { font-size: 24px; }
+  .top { flex-wrap: nowrap; }
+  /* Fills the gap between the logo and the controls, centered on both. */
+  .tagline { order: 0; flex: 1; min-width: 0; margin: 0 8px; align-self: center; font-size: 24px; }
   .sections { margin-top: 16px; }
   .sections, .fold > .inner { columns: 3 340px; column-gap: 24px; }
   .sections > section, .fold > .inner > section { break-inside: avoid; padding-bottom: 10px; }
