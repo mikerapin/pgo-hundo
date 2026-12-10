@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { MIN_RECORDS, runChecks, validSource } from './checks.ts';
+import { buildBoard } from './board.ts';
+import { buildPokedex } from './pokedex.ts';
+import type { Boss, PgEvent } from '../src/data/schema.ts';
+
+const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
+const now = new Date(2026, 11, 9, 12, 0);
+const board = buildBoard(load('scrapedduck-events.json'), load('scrapedduck-raids.json'), buildPokedex(load('pokedex.json'), load('pokeapi-list.json')), {}, null, now);
+const sources = [{ name: 'scrapedduck-events', ok: true }];
+const base = { board: { bosses: [] as Boss[], events: [] as PgEvent[], problems: [] }, prevBoard: null, sources, scrapedDuckCommit: null, pgaLastModified: null, now };
+const ids = (r: ReturnType<typeof runChecks>) => r.map((p) => p.id);
+const boss = (id: string, over: Partial<Boss> = {}): Boss => ({ ...board.bosses[0], id, battle: 'raid', start: '2026-12-01T00:00', end: null, eventIds: [], ...over });
+const raids = (n: number) => Array.from({ length: n }, (_, i) => boss(`r${i}`));
+const event = (id: string, kind: PgEvent['kind'], start: string, end: string): PgEvent => ({ id, name: `Name ${id}`, kind, start, end, featured: true, blocks: [] });
+const prevOf = (n: number) => ({ updatedAt: '2026-12-08T00:00', sources: {}, bosses: raids(n), events: [] });
+const days = (n: number) => new Date(now.getTime() - n * 864e5).toISOString();
+const list = (n: number) => Array.from({ length: n }, (_, i) => ({ i }));
+
+describe('validSource', () => {
+	it('accepts the ScrapedDuck snapshots', () => {
+		expect(validSource('scrapedduck-events', load('scrapedduck-events.json'))).toBe(true);
+		expect(validSource('scrapedduck-raids', load('scrapedduck-raids.json'))).toBe(true);
+	});
+	it('rejects empty, text, and wrong-shape bodies', () => {
+		for (const n of ['scrapedduck-events', 'scrapedduck-raids'] as const)
+			for (const b of [[], '<html>', {}, [{ x: 1 }], [{ name: 1 }]]) expect(validSource(n, b)).toBe(false);
+		for (const n of ['pokemon-go-api', 'pvpoke', 'pokeapi'] as const) for (const b of [[], '<html>', {}, null]) expect(validSource(n, b)).toBe(false);
+	});
+	it('needs more than 900 records', () => {
+		expect(MIN_RECORDS).toEqual({ 'pokemon-go-api': 900, pvpoke: 900, pokeapi: 900 });
+		expect(validSource('pokemon-go-api', list(901))).toBe(true);
+		expect(validSource('pokemon-go-api', list(900))).toBe(false);
+		expect(validSource('pvpoke', { pokemon: list(901) })).toBe(true);
+		expect(validSource('pvpoke', { pokemon: list(900) })).toBe(false);
+		expect(validSource('pvpoke', list(901))).toBe(false);
+		expect(validSource('pokeapi', { results: list(901) })).toBe(true);
+		expect(validSource('pokeapi', { results: list(900) })).toBe(false);
+		expect(validSource('pokeapi', { pokemon: list(901) })).toBe(false);
+	});
+	it('accepts the trimmed snapshots with a lowered minimum', () => {
+		const min = { 'pokemon-go-api': 10, pvpoke: 10, pokeapi: 10 };
+		expect(validSource('pokemon-go-api', load('pokedex.json'), min)).toBe(true);
+		expect(validSource('pvpoke', load('pvpoke.json'), min)).toBe(true);
+		expect(validSource('pokeapi', load('pokeapi-list.json'), min)).toBe(true);
+		expect(validSource('pvpoke', load('pvpoke.json'))).toBe(false);
+	});
+});
+
+describe('runChecks', () => {
+	it('reports nothing for a healthy run', () => {
+		expect(runChecks({ ...base, board })).toEqual(expect.not.arrayContaining([expect.objectContaining({ id: expect.stringMatching(/^(source|stale|drop)/) })]));
+	});
+	it('reports a failed source', () => {
+		const r = runChecks({ ...base, sources: [{ name: 'pvpoke', ok: false }] });
+		expect(r).toEqual([{ id: 'source:pvpoke', message: "Couldn't fetch pvpoke (or it returned unusable data). The site keeps its last data until the next run." }]);
+	});
+	it('flags stale sources past their limits only', () => {
+		expect(ids(runChecks({ ...base, scrapedDuckCommit: days(3) }))).toEqual(['stale:scrapedduck']);
+		expect(ids(runChecks({ ...base, scrapedDuckCommit: days(1) }))).toEqual([]);
+		expect(ids(runChecks({ ...base, pgaLastModified: new Date(now.getTime() - 46 * 864e5).toUTCString() }))).toEqual(['stale:pokemon-go-api']);
+		expect(ids(runChecks({ ...base, pgaLastModified: new Date(now.getTime() - 44 * 864e5).toUTCString() }))).toEqual([]);
+	});
+	it('flags a drop in live raids', () => {
+		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
+		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: prevOf(14) }))).toEqual(['drop:raids']);
+		expect(ids(runChecks({ ...base, board: cur(6), prevBoard: prevOf(14) }))).toEqual(['drop:raids']);
+		expect(ids(runChecks({ ...base, board: cur(13), prevBoard: prevOf(14) }))).toEqual([]);
+		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: null }))).toEqual([]);
+		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: prevOf(0) }))).toEqual([]);
+	});
+	it('counts only live raids, not max battles or ended ones', () => {
+		const bosses = [...raids(2), boss('m', { battle: 'max' }), boss('old', { end: '2026-12-02T00:00' })];
+		expect(ids(runChecks({ ...base, board: { ...base.board, bosses }, prevBoard: prevOf(4) }))).toEqual([]);
+		expect(ids(runChecks({ ...base, board: { ...base.board, bosses: [boss('m', { battle: 'max' })] }, prevBoard: prevOf(4) }))).toEqual(['drop:raids']);
+	});
+	it('flags a featured event with no bosses within 14 days', () => {
+		const run = (start: string, end: string) =>
+			runChecks({ ...base, board: { ...base.board, events: [event('mbd', 'max-battle-day', start, end)] } });
+		const r = run('2026-12-20T10:00', '2026-12-20T17:00');
+		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses yet. Add them in data/overrides.json.' }]);
+		expect(run('2026-12-24T10:00', '2026-12-24T17:00')).toEqual([]);
+		expect(run('2026-12-01T10:00', '2026-12-01T17:00')).toEqual([]);
+	});
+	it('does not flag an event that has bosses, or a non-featured one', () => {
+		const e = event('mbd', 'max-battle-day', '2026-12-20T10:00', '2026-12-20T17:00');
+		expect(runChecks({ ...base, board: { ...base.board, events: [e], bosses: [boss('b', { eventIds: ['mbd'] })] } })).toEqual([]);
+		expect(runChecks({ ...base, board: { ...base.board, events: [{ ...e, kind: 'raid-hour' }] } })).toEqual([]);
+	});
+	it('flags overlapping featured events once, not back-to-back ones', () => {
+		const bs = [boss('b', { eventIds: ['a', 'b', 'c'] })];
+		const run = (b: [string, string]) =>
+			ids(runChecks({ ...base, board: { ...base.board, bosses: bs, events: [event('b', 'raid-day', b[0], b[1]), event('a', 'go-fest', '2026-12-12T10:00', '2026-12-12T17:00')] } }));
+		expect(run(['2026-12-12T16:00', '2026-12-12T20:00'])).toEqual(['overlap:a:b']);
+		expect(run(['2026-12-12T17:00', '2026-12-12T20:00'])).toEqual([]);
+	});
+	it('passes board problems through', () => {
+		const p = { id: 'name:Foo', message: 'x' };
+		expect(runChecks({ ...base, board: { ...base.board, problems: [p] } })).toEqual([p]);
+	});
+});
