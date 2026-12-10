@@ -4,7 +4,7 @@ export function Footer({ updatedAt }: { updatedAt: Date }) {
   return (
     <footer class="foot">
       <span class="upd">
-        Data updated <span class="digits">{fmtDayTime(updatedAt)}</span>
+        Last updated: <span class="digits">{fmtDayTime(updatedAt)}</span>
       </span>
       <br />
       Events from ScrapedDuck and LeekDuck.com. Stats from pokemon-go-api and PvPoke. Sprites from PokeAPI.

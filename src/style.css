@@ -196,6 +196,7 @@ summary::-webkit-details-marker { display: none; }
    A block status note spans the columns, so it stays between the sections before it and the ones it describes. */
 @media (min-width: 960px) {
   .app { max-width: 1280px; }
+  .tagline { font-size: 24px; }
   .sections { margin-top: 16px; }
   .sections, .fold > .inner { columns: 3 340px; column-gap: 24px; }
   .sections > section, .fold > .inner > section { break-inside: avoid; padding-bottom: 10px; }

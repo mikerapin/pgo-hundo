@@ -171,7 +171,7 @@ describe('StaleBanner and Footer', () => {
   });
   it('footer credits and disclaimer', () => {
     const t = render(<Footer updatedAt={at} />).container.textContent!;
-    expect(t).toContain('Data updated Thu Dec 10, 12:17 PM');
+    expect(t).toContain('Last updated: Thu Dec 10, 12:17 PM');
     expect(t).toContain('Events from ScrapedDuck and LeekDuck.com. Stats from pokemon-go-api and PvPoke. Sprites from PokeAPI.');
     expect(t).toContain('Not affiliated with Scopely, Nintendo, or The Pokémon Company.');
     expect(t).not.toContain('Niantic');
