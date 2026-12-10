@@ -110,9 +110,12 @@ export function App() {
               />
             )}
             {noMatch && <p class="note">No bosses match "{q}".</p>}
-            {view.sections.slice(0, statusAt).map(section)}
-            {status && <p class="note">{status}</p>}
-            {view.sections.slice(statusAt).map(section)}
+            {/* style.css flows these sections into columns on wide screens. */}
+            <div class="sections">
+              {view.sections.slice(0, statusAt).map(section)}
+              {status && <p class="note">{status}</p>}
+              {view.sections.slice(statusAt).map(section)}
+            </div>
             {view.folds.map((f) => <Fold key={f.id} fold={f} />)}
             {view.tomorrow && (
               <>
