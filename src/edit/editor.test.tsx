@@ -89,6 +89,21 @@ describe('BossEditor', () => {
     expect(sent(onDone)[0]).toMatchObject({ set: { cp: { min: null, max: 1700, boostedMin: 1900, boostedMax: 2000 } } });
   });
 
+  it('keeps Keep changes disabled when Override CP is opened and left alone', () => {
+    open();
+    fireEvent.click(screen.getByLabelText('Override CP'));
+    expect(screen.getByRole('button', { name: 'Keep changes' })).toBeDisabled();
+  });
+
+  it('treats blank weather CP fields as none on a raid', () => {
+    const onDone = open({ ...REGI, cp: { min: null, max: 1600, boostedMin: null, boostedMax: null } });
+    fireEvent.click(screen.getByLabelText('Override CP'));
+    type('Hundo', '1700');
+    expect(screen.queryByRole('alert')).toBeNull();
+    click('Keep changes');
+    expect(sent(onDone)[0]).toMatchObject({ set: { cp: { min: null, max: 1700, boostedMin: null, boostedMax: null } } });
+  });
+
   it('hides the weather CP pair for a Max Battle', () => {
     open(MAX);
     fireEvent.click(screen.getByLabelText('Override CP'));

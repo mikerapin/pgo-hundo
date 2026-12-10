@@ -67,15 +67,16 @@ export function BossEditor({ boss, entries, bosses, now, keyOf, onDone }: Props)
   if (f.shiny !== boss.shiny) set.shiny = f.shiny;
   if (f.cpOn) {
     const max = boss.battle === 'max';
+    const opt = (s: string) => (s.trim() ? whole(s) : null); // blank means none
     const cp = {
-      max: whole(f.hundo), min: f.low.trim() ? whole(f.low) : null,
-      boostedMax: max ? boss.cp.boostedMax : whole(f.wHundo), boostedMin: max ? boss.cp.boostedMin : f.wLow.trim() ? whole(f.wLow) : null,
+      min: opt(f.low), max: whole(f.hundo),
+      boostedMin: max ? boss.cp.boostedMin : opt(f.wLow), boostedMax: max ? boss.cp.boostedMax : opt(f.wHundo),
     };
     const nums = Object.values(cp).filter((n) => n !== null);
     const bad = !nums.every((n) => n! >= 10) || (cp.min !== null && cp.min > cp.max)
       || (cp.boostedMin !== null && cp.boostedMax !== null && cp.boostedMin > cp.boostedMax);
     if (bad) errors.push(BAD_CP);
-    else if (JSON.stringify(cp) !== JSON.stringify(boss.cp)) set.cp = cp as EditSet['cp'];
+    else if ((['min', 'max', 'boostedMin', 'boostedMax'] as const).some((k) => cp[k] !== boss.cp[k])) set.cp = cp as EditSet['cp'];
   }
 
   const fresh = endsChanged && isWhen(f.end) ? defaultUntil({ ...boss, end: f.end }, now) : defaultUntil(boss, now);
