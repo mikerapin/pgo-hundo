@@ -160,14 +160,14 @@ export function buildBoard(
 	const problems = new Map<string, Problem>();
 	const open = (id: string, message: string) => problems.set(id, { id, message });
 	const noMatch = (raw: string) =>
-		open(`name:${raw}`, `Couldn't match "${raw}" to a Pokémon. Add an alias in data/overrides.json.`);
+		open(`name:${raw}`, `Couldn't match "${raw}" to a Pokémon, so it's missing from the site. Fix at a computer: add an alias in data/overrides.json.`);
 	const parse = (raw: string) => {
 		const p = parseName(raw, dex, aliases);
 		if (!p) noMatch(raw);
 		return p;
 	};
 	const noTier = (raw: string) =>
-		open(`tier:${raw}`, `Couldn't tell which raid tier "${raw}" is. Add it with an override in data/overrides.json.`);
+		open(`tier:${raw}`, `Couldn't tell which raid tier "${raw}" is, so it's missing from the site. Fix at a computer: add it with an override in data/overrides.json.`);
 
 	const bosses = new Map<string, Boss>();
 	const add = (b: Boss) => {
@@ -203,7 +203,7 @@ export function buildBoard(
 			const label = isStr(e?.name) ? e.name : id;
 			open(
 				`record:${id}`,
-				`Skipped a ScrapedDuck event with unusable data ("${label}"). Check it on Leek Duck; add it in data/overrides.json if it matters.`,
+				`Skipped a ScrapedDuck event with unusable data ("${label}"), so it's missing from the site. If it matters, fix at a computer: add it in data/overrides.json.`,
 			);
 			continue;
 		}

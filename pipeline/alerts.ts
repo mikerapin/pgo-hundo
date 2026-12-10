@@ -1,7 +1,8 @@
 import { appendFileSync } from 'node:fs';
 import type { Problem } from './problems.ts';
 
-const LINK = 'https://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json';
+// Each alert ends with the live site, to check what players see.
+const LINK = 'https://mikerapin.github.io/pgo-hundo/';
 const LIMIT = 4000;
 
 /** A problem saved as unsent never went out: it opens again, and its going away isn't news. */

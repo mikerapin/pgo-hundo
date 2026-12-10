@@ -89,7 +89,7 @@ describe('runChecks', () => {
 	it('keeps a raid drop open, with its count from before the drop, until half the raids are back', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
 		const [opened] = runChecks({ ...base, board: cur(3), prevBoard: prevOf(14) });
-		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3. Check ScrapedDuck before the site loses data.', baseline: 14 });
+		expect(opened).toEqual({ id: 'drop:raids', message: 'Live raid bosses fell from 14 to 3. Compare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.', baseline: 14 });
 		// The next run compares against a board that's already low; the drop stays open.
 		const prevProblems = JSON.parse(JSON.stringify([opened]));
 		expect(runChecks({ ...base, board: cur(3), prevBoard: prevOf(3), prevProblems })).toEqual([opened]);
@@ -105,7 +105,7 @@ describe('runChecks', () => {
 		const run = (start: string, end: string) =>
 			runChecks({ ...base, board: { ...base.board, events: [event('mbd', 'max-battle-day', start, end)] } });
 		const r = run('2026-12-20T10:00', '2026-12-20T17:00');
-		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses yet. Add them in data/overrides.json.' }]);
+		expect(r).toEqual([{ id: 'tba:mbd', message: 'Name mbd on Sun Dec 20 has no bosses listed yet, so the site shows "Full details not announced yet." This clears by itself once ScrapedDuck lists them; act only if it\'s still empty on the day.' }]);
 		expect(run('2026-12-24T10:00', '2026-12-24T17:00')).toEqual([]);
 		expect(run('2026-12-01T10:00', '2026-12-01T17:00')).toEqual([]);
 	});

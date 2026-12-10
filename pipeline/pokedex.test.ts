@@ -113,7 +113,7 @@ describe('crossCheck', () => {
 			{
 				id: 'stats:DUGTRIO',
 				message:
-					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111). Check which is right before trusting its CP.",
+					"pokemon-go-api and PvPoke disagree on Dugtrio's stats (167/134/111 vs 167/136/111). The site uses pokemon-go-api's, so its CP may be off.",
 			},
 		]);
 	});

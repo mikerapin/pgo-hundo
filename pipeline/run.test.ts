@@ -106,7 +106,7 @@ describe('run', () => {
 		// Exactly one new problem: overrides weren't reapplied (that would open override:remove:PYUKUMUKU) and name: carried over.
 		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
 		expect(alertOf(prev, r)).toBe(
-			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run. Changes to data/overrides.json won't publish until it's back.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
+			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run. Changes to data/overrides.json won't publish until it's back.\nhttps://mikerapin.github.io/pgo-hundo/",
 		);
 		expect(r.write).toBe(false);
 		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
@@ -271,7 +271,7 @@ describe('run', () => {
 
 	it('alerts on a new problem once', () => {
 		const a = run(inputs({}, { 'scrapedduck-raids': missingno }));
-		expect(alertOf({ problems: [] }, a)).toContain('Couldn\'t match "Missingno" to a Pokémon.');
+		expect(alertOf({ problems: [] }, a)).toContain('Couldn\'t match "Missingno" to a Pokémon, so it\'s missing from the site.');
 		const b = run(inputs({ prev: prevOf(a) }, { 'scrapedduck-raids': missingno }));
 		expect(alertOf(prevOf(a), b)).toBeNull();
 		expect(b.write).toBe(false);

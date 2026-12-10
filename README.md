@@ -38,7 +38,7 @@ If `update-data` hits a fatal error (an invalid `data/overrides.json`, no usable
 
 ### Telegram notifications
 
-The pipeline sends new problems to a Telegram chat. To set it up:
+The pipeline sends a Telegram message when a problem opens and again when it clears, never on every run. Each message says what the site is showing and whether the problem clears by itself; the ones that need a fix start that part with "Fix at a computer". It ends with a link to the live site. To set it up:
 
 1. Create a bot with @BotFather and note the bot token.
 2. Send the bot any message. Then run this in a terminal. It asks for the token and prints your chat id:

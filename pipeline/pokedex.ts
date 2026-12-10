@@ -152,7 +152,7 @@ export function crossCheck(dex: Record<string, PokedexEntry>, pvp: unknown, keys
 		if (!same(e.ownStats, theirs)) {
 			problems.push({
 				id: `stats:${key}`,
-				message: `pokemon-go-api and PvPoke disagree on ${e.name}'s stats (${fmt(e.ownStats)} vs ${fmt(theirs)}). Check which is right before trusting its CP.`,
+				message: `pokemon-go-api and PvPoke disagree on ${e.name}'s stats (${fmt(e.ownStats)} vs ${fmt(theirs)}). The site uses pokemon-go-api's, so its CP may be off.`,
 			});
 		}
 	}

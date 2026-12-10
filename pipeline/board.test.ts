@@ -240,7 +240,7 @@ describe('buildBoard on the 2026-12-09 snapshot', () => {
 		const raids2 = [...raids, { name: mewtwo, tier: '5-Star Raids', canBeShiny: false }];
 		const b = buildBoard(ev2, raids2, dex, {}, null, now);
 		expect(b.problems.filter((p) => p.id === `name:${mewtwo}`)).toEqual([
-			{ id: `name:${mewtwo}`, message: `Couldn't match "${mewtwo}" to a Pokémon. Add an alias in data/overrides.json.` },
+			{ id: `name:${mewtwo}`, message: `Couldn't match "${mewtwo}" to a Pokémon, so it's missing from the site. Fix at a computer: add an alias in data/overrides.json.` },
 		]);
 		expect(b.bosses.filter((x) => x.form.startsWith('MEWTWO'))).toEqual([]);
 		expect(b.bosses.length).toBe(board.bosses.length);
@@ -283,9 +283,9 @@ const wrap = (b: { bosses: unknown[]; events: unknown[] }) => ({
 });
 const record = (id: string, label: string) => ({
 	id: `record:${id}`,
-	message: `Skipped a ScrapedDuck event with unusable data ("${label}"). Check it on Leek Duck; add it in data/overrides.json if it matters.`,
+	message: `Skipped a ScrapedDuck event with unusable data ("${label}"), so it's missing from the site. If it matters, fix at a computer: add it in data/overrides.json.`,
 });
-const nameProblem = (raw: string) => ({ id: `name:${raw}`, message: `Couldn't match "${raw}" to a Pokémon. Add an alias in data/overrides.json.` });
+const nameProblem = (raw: string) => ({ id: `name:${raw}`, message: `Couldn't match "${raw}" to a Pokémon, so it's missing from the site. Fix at a computer: add an alias in data/overrides.json.` });
 
 describe('buildBoard with bad or tricky records', () => {
 	it('skips unusable records with a problem, and never throws', () => {
@@ -315,8 +315,8 @@ describe('buildBoard with bad or tricky records', () => {
 			record('backwards', 'Backwards'),
 			record('soon', 'Max Battle Weekend'),
 			record('No Id', 'No Id'),
-			{ id: 'tier:Shadow Ho-Oh', message: `Couldn't tell which raid tier "Shadow Ho-Oh" is. Add it with an override in data/overrides.json.` },
-			{ id: 'tier:Sandshrew', message: `Couldn't tell which raid tier "Sandshrew" is. Add it with an override in data/overrides.json.` },
+			{ id: 'tier:Shadow Ho-Oh', message: `Couldn't tell which raid tier "Shadow Ho-Oh" is, so it's missing from the site. Fix at a computer: add it with an override in data/overrides.json.` },
+			{ id: 'tier:Sandshrew', message: `Couldn't tell which raid tier "Sandshrew" is, so it's missing from the site. Fix at a computer: add it with an override in data/overrides.json.` },
 		]);
 		expect(b.events.filter((e) => !board.events.some((x) => x.id === e.id)).map((e) => e.id)).toEqual(['null-boss']);
 		expect(inEvent('null-boss', b).map((x) => x.form)).toEqual(['HO_OH']);

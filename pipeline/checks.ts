@@ -62,7 +62,7 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 	// the next run compares against the already-low board.
 	const was = prevProblems.find((p) => p.id === 'drop:raids')?.baseline ?? (prevBoard ? liveRaids(prevBoard.bosses) : 0);
 	if (was > 0 && (cur === 0 || cur < was / 2)) {
-		out.push({ id: 'drop:raids', message: `Live raid bosses fell from ${was} to ${cur}. Check ScrapedDuck before the site loses data.`, baseline: was });
+		out.push({ id: 'drop:raids', message: `Live raid bosses fell from ${was} to ${cur}. Compare the site with Leek Duck; if bosses are missing, fix at a computer: add them in data/overrides.json.`, baseline: was });
 	}
 
 	const withBosses = new Set(board.bosses.flatMap((b) => b.eventIds));
@@ -70,7 +70,7 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 	for (const e of featured) {
 		const start = parseWhen(e.start).getTime();
 		if (withBosses.has(e.id) || parseWhen(e.end).getTime() <= t || start > t + 14 * DAY) continue;
-		open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses yet. Add them in data/overrides.json.`);
+		open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses listed yet, so the site shows "Full details not announced yet." This clears by itself once ScrapedDuck lists them; act only if it's still empty on the day.`);
 	}
 
 	const unended = featured.filter((e) => parseWhen(e.end).getTime() > t);
@@ -78,7 +78,7 @@ export function runChecks({ board, prevBoard, prevProblems, sources, scrapedDuck
 		for (const b of unended.slice(i + 1)) {
 			if (!overlaps(a, b)) continue;
 			const [x, y] = a.id < b.id ? [a, b] : [b, a];
-			open(`overlap:${x.id}:${y.id}`, `${x.name} and ${y.name} overlap. Check their times on Leek Duck.`);
+			open(`overlap:${x.id}:${y.id}`, `${x.name} and ${y.name} overlap, so the site may show the wrong one. Check their times on Leek Duck.`);
 		}
 	}
 
