@@ -100,6 +100,16 @@ describe('verify', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('refuses a token without the prefix on every call, without calling GitHub or storing it', async () => {
+    const s = githubSession('ghp_abc');
+    for (const p of [s.read('data/overrides.json'), s.writeOverrides('[]', 's', 'm')]) {
+      const e = await fail(p);
+      expect([e.kind, e.message]).toEqual(['auth', 'Use a fine-grained token made for pgo-hundo only. It starts with github_pat_.']);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+  });
+
   it('reads data/overrides.json and remembers the token', async () => {
     fetchMock.mockResolvedValue(readOk());
     await session().verify();
@@ -182,6 +192,14 @@ describe('errors', () => {
     });
     const e = await fail(read());
     expect([e.kind, e.sent, e.message]).toEqual(['other', false, 'GitHub returned an error (HTTP 203). Try again in a minute.']);
+  });
+
+  it('maps a read whose connection drops mid-body to network, not an HTTP 200 error', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true, status: 200, headers: new Headers(), json: () => Promise.reject(new TypeError('network error')),
+    });
+    const e = await fail(read());
+    expect([e.kind, e.sent, e.message]).toEqual(['network', false, NOREACH]);
   });
 
   it('never puts the token in a message or a console call', async () => {

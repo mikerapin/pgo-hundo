@@ -72,6 +72,10 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
 
   // The 20 s timeout covers the whole request, body read included.
   async function request(path: string, init: { method?: string; body?: string } = {}, wantJson = false): Promise<{ body: unknown; status: number }> {
+    // Every call checks, so a token pasted anywhere on the page is held to it.
+    if (!token.startsWith('github_pat_')) {
+      throw new GitHubError('auth', 'Use a fine-grained token made for pgo-hundo only. It starts with github_pat_.');
+    }
     const write = init.method === 'PUT';
     const ctl = new AbortController();
     const timedOut = new Promise<never>((_, reject) => {
@@ -96,8 +100,8 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
         try {
           body = await Promise.race([res.json(), timedOut]);
         } catch (e) {
-          // A body that arrived but doesn't parse is GitHub's fault, not the network's.
-          if (ctl.signal.aborted) throw e;
+          // A body that arrived but doesn't parse is GitHub's fault; a timeout or a dropped connection is the network's.
+          if (!(e instanceof SyntaxError)) throw e;
           throw other(res.status);
         }
       }
@@ -129,9 +133,6 @@ export function githubSession(token: string, clock: () => Date = () => new Date(
   return {
     read,
     async verify() {
-      if (!token.startsWith('github_pat_')) {
-        throw new GitHubError('auth', 'Use a fine-grained token made for pgo-hundo only. It starts with github_pat_.');
-      }
       await read(OVERRIDES);
     },
     async writeOverrides(text, sha, message) {
