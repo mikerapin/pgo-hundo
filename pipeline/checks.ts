@@ -41,9 +41,14 @@ export function runChecks({ board, prevBoard, sources, scrapedDuckCommit, pgaLas
 		if (!s.ok) open(`source:${s.name}`, `Couldn't fetch ${s.name} (or it returned unusable data). The site keeps its last data until the next run.`);
 	}
 
-	const age = (s: string | null) => (s === null ? 0 : (t - Date.parse(s)) / DAY);
-	if (age(scrapedDuckCommit) > 2) open('stale:scrapedduck', 'ScrapedDuck has no new data in over 2 days. The site keeps its last data.');
-	if (age(pgaLastModified) > 45) open('stale:pokemon-go-api', 'pokemon-go-api has no new data in over 45 days. New Pokémon may be missing.');
+	const stale = (name: string, label: string, date: string | null, days: number, message: string) => {
+		if (date === null) return;
+		const age = (t - Date.parse(date)) / DAY;
+		if (Number.isNaN(age)) open(`stale:${name}`, `Couldn't read when ${label} last updated, so there's no telling whether its data is stale.`);
+		else if (age > days) open(`stale:${name}`, message);
+	};
+	stale('scrapedduck', 'ScrapedDuck', scrapedDuckCommit, 2, 'ScrapedDuck has no new data in over 2 days. The site keeps its last data.');
+	stale('pokemon-go-api', 'pokemon-go-api', pgaLastModified, 45, 'pokemon-go-api has no new data in over 45 days. New Pokémon may be missing.');
 
 	const liveRaids = (bs: Boss[]) => bs.filter((b) => b.battle === 'raid' && isLive(b, now)).length;
 	const cur = liveRaids(board.bosses);
@@ -60,8 +65,9 @@ export function runChecks({ board, prevBoard, sources, scrapedDuckCommit, pgaLas
 		open(`tba:${e.id}`, `${e.name} on ${fmtDay(parseWhen(e.start))} has no bosses yet. Add them in data/overrides.json.`);
 	}
 
-	for (const [i, a] of featured.entries()) {
-		for (const b of featured.slice(i + 1)) {
+	const unended = featured.filter((e) => parseWhen(e.end).getTime() > t);
+	for (const [i, a] of unended.entries()) {
+		for (const b of unended.slice(i + 1)) {
 			if (!overlaps(a, b)) continue;
 			const [x, y] = a.id < b.id ? [a, b] : [b, a];
 			open(`overlap:${x.id}:${y.id}`, `${x.name} and ${y.name} overlap. Check their times on Leek Duck.`);

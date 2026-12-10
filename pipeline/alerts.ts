@@ -30,6 +30,7 @@ export async function sendTelegram(text: string, env: Record<string, string | un
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({ chat_id: chat, text }),
+		signal: AbortSignal.timeout(15000),
 	});
 	if (!res.ok) throw new Error(`Telegram sendMessage failed with status ${res.status}`);
 }

@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { NoPokedex, OverridesInvalid, run } from './run.ts';
+import type { SourceName } from './checks.ts';
+import { BossesFileSchema } from '../src/data/schema.ts';
+import type { BossesFile } from '../src/data/schema.ts';
+
+type Inputs = Parameters<typeof run>[0];
+type Out = ReturnType<typeof run>;
+
+const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
+const snap: Record<SourceName, unknown> = {
+	'scrapedduck-events': load('scrapedduck-events.json'),
+	'scrapedduck-raids': load('scrapedduck-raids.json'),
+	'pokemon-go-api': load('pokedex.json'),
+	pvpoke: load('pvpoke.json'),
+	pokeapi: load('pokeapi-list.json'),
+};
+const HOUR = 36e5;
+const now = new Date(2026, 11, 9, 12, 0);
+const later = new Date(now.getTime() + 6 * HOUR);
+const utcMinute = (d: Date) => d.toISOString().slice(0, 16) + 'Z';
+// update.ts reads prev from disk, so it arrives as plain JSON.
+const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+const overrides = [{ action: 'remove', boss: 'PYUKUMUKU', until: '2027-01-01T00:00' }];
+const missingno = [...(snap['scrapedduck-raids'] as unknown[]), { name: 'Missingno', tier: '1-Star Raids', canBeShiny: false }];
+
+const inputs = (over: Partial<Inputs> = {}, bodies: Partial<Record<SourceName, unknown>> = {}): Inputs => ({
+	fetched: Object.fromEntries(Object.entries({ ...snap, ...bodies }).map(([k, body]) => [k, { ok: true, body }])) as Inputs['fetched'],
+	scrapedDuckCommit: '2026-12-09T10:00:00Z',
+	pgaLastModified: null,
+	overridesRaw: overrides,
+	prev: { board: null, pokedex: null, problems: [] },
+	now,
+	min: { 'pokemon-go-api': 10, pvpoke: 10, pokeapi: 10 },
+	...over,
+});
+const prevOf = (o: Out, board: BossesFile = o.board) => json({ board, pokedex: o.pokedex, problems: o.problems });
+const ids = (ps: { id: string }[]) => ps.map((p) => p.id).sort();
+const undated = (b: BossesFile) => b.bosses.filter((x) => x.end === null).map((x) => [x.id, x.start]);
+
+const first = run(inputs());
+
+describe('run', () => {
+	it('builds a valid board from the snapshots with no previous data', () => {
+		const b = first.board;
+		expect(() => BossesFileSchema.parse(b)).not.toThrow();
+		expect(first.write).toBe(true);
+		expect(b.updatedAt).toBe(utcMinute(now));
+		const of = (form: string) => b.bosses.filter((x) => x.form === form);
+		expect(of('SLOWBRO_MEGA').map((x) => [x.id, x.cp.max])).toEqual([['raid:mega:SLOWBRO_MEGA:2026-12-02T06:00', 1454]]);
+		expect(of('DIALGA').map((x) => [x.id, x.cp.min, x.shiny])).toEqual([['raid:5:SHADOW_DIALGA:2026-12-02T06:00', 2145, true]]);
+		expect(b.bosses.filter((x) => x.eventIds.includes('max-mondays-2026-12-07')).map((x) => [x.form, x.battle, x.max])).toEqual([['DEINO', 'max', 'dynamax']]);
+		expect(of('PYUKUMUKU')).toEqual([]);
+		expect(b.sources).toStrictEqual({
+			scrapedduck: { fetchedAt: utcMinute(now), lastModified: '2026-12-09T10:00:00Z' },
+			'pokemon-go-api': { fetchedAt: utcMinute(now) },
+			pvpoke: { fetchedAt: utcMinute(now) },
+			pokeapi: { fetchedAt: utcMinute(now) },
+		});
+		expect(first.pokedex.SLOWBRO_MEGA.name).toBe('Mega Slowbro');
+	});
+
+	it('writes nothing on a quiet run 6 hours later and keeps undated starts and ids', () => {
+		const r = run(inputs({ prev: prevOf(first), now: later }));
+		expect(r.write).toBe(false);
+		expect(r.board.updatedAt).toBe(first.board.updatedAt);
+		expect(undated(first.board).length).toBeGreaterThan(0);
+		expect(undated(r.board)).toEqual(undated(first.board));
+		expect(r.alert).toBeNull();
+	});
+
+	it('writes once the published board is 24 hours old (the heartbeat)', () => {
+		const aged = (h: number) => run(inputs({ prev: prevOf(first, { ...first.board, updatedAt: utcMinute(new Date(later.getTime() - h * HOUR)) }), now: later }));
+		expect(aged(23).write).toBe(false);
+		expect(aged(24).write).toBe(true);
+		const r = aged(25);
+		expect(r.write).toBe(true);
+		expect(r.board.updatedAt).toBe(utcMinute(later));
+		expect(r.board.bosses).toEqual(first.board.bosses);
+	});
+
+	it('keeps the previous board and its problems when ScrapedDuck returns []', () => {
+		const withName = run(inputs({}, { 'scrapedduck-raids': missingno }));
+		expect(ids(withName.problems)).toContain('name:Missingno');
+		const prev = prevOf(withName);
+		const r = run(inputs({ prev, now: later }, { 'scrapedduck-events': [] }));
+		expect(r.board.bosses).toEqual(prev.board!.bosses);
+		expect(r.board.events).toEqual(prev.board!.events);
+		expect(new Set(r.board.bosses.map((b) => b.id)).size).toBe(r.board.bosses.length);
+		// Exactly one new problem: overrides weren't reapplied (that would open override:0) and name: carried over.
+		expect(ids(r.problems)).toEqual(ids([...prev.problems, { id: 'source:scrapedduck' }]));
+		expect(r.alert).toBe(
+			"Couldn't fetch scrapedduck (or it returned unusable data). The site keeps its last data until the next run.\nhttps://github.com/mikerapin/pgo-hundo/blob/main/data/overrides.json",
+		);
+		expect(r.write).toBe(false);
+		expect(r.board.sources.scrapedduck).toEqual(prev.board!.sources.scrapedduck);
+	});
+
+	it('never writes an empty board when ScrapedDuck is down and nothing was published', () => {
+		const r = run(inputs({}, { 'scrapedduck-raids': '<html>' }));
+		expect(r.write).toBe(false);
+		expect(r.board.bosses).toEqual([]);
+	});
+
+	it('throws OverridesInvalid with the first issue', () => {
+		const bad = () => run(inputs({ overridesRaw: [{ action: 'remove', boss: 'X', until: 'soon' }] }));
+		expect(bad).toThrow(OverridesInvalid);
+		expect(bad).toThrow('data/overrides.json is invalid: 0.until: not a valid time. The site keeps its last data.');
+	});
+
+	it('falls back to the previous Pokédex, and throws NoPokedex with none', () => {
+		const garbage = Array.from({ length: 11 }, () => ({ id: 'X' }));
+		for (const body of [[], garbage]) {
+			expect(() => run(inputs({}, { 'pokemon-go-api': body }))).toThrow(NoPokedex);
+			const r = run(inputs({ prev: { board: null, pokedex: first.pokedex, problems: [] } }, { 'pokemon-go-api': body }));
+			expect(r.board.bosses).toEqual(first.board.bosses);
+			expect(r.pokedex).toBe(first.pokedex);
+			expect(ids(r.problems)).toContain('source:pokemon-go-api');
+		}
+	});
+
+	it('carries stats problems for board forms while PvPoke is down, and drops board problems that rebuilt', () => {
+		const old = [{ id: 'stats:DIALGA', message: 'x' }, { id: 'stats:MEWTWO', message: 'y' }, { id: 'name:Gone', message: 'z' }];
+		const r = run(inputs({ prev: { board: null, pokedex: null, problems: old } }, { pvpoke: {} }));
+		expect(ids(r.problems)).toContain('source:pvpoke');
+		expect(ids(r.problems)).toContain('stats:DIALGA');
+		expect(ids(r.problems)).not.toContain('stats:MEWTWO');
+		expect(ids(r.problems)).not.toContain('name:Gone');
+		expect(ids(first.problems)).not.toContain('stats:DIALGA');
+	});
+
+	it('alerts on a new problem once', () => {
+		const a = run(inputs({}, { 'scrapedduck-raids': missingno }));
+		expect(a.alert).toContain('Couldn\'t match "Missingno" to a Pokémon.');
+		const b = run(inputs({ prev: prevOf(a) }, { 'scrapedduck-raids': missingno }));
+		expect(b.alert).toBeNull();
+		expect(b.write).toBe(false);
+	});
+});

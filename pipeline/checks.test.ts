@@ -62,6 +62,13 @@ describe('runChecks', () => {
 		expect(ids(runChecks({ ...base, pgaLastModified: new Date(now.getTime() - 46 * 864e5).toUTCString() }))).toEqual(['stale:pokemon-go-api']);
 		expect(ids(runChecks({ ...base, pgaLastModified: new Date(now.getTime() - 44 * 864e5).toUTCString() }))).toEqual([]);
 	});
+	it('flags a freshness date it can’t read', () => {
+		const r = runChecks({ ...base, scrapedDuckCommit: 'yesterday', pgaLastModified: 'Not a date' });
+		expect(r).toEqual([
+			{ id: 'stale:scrapedduck', message: "Couldn't read when ScrapedDuck last updated, so there's no telling whether its data is stale." },
+			{ id: 'stale:pokemon-go-api', message: "Couldn't read when pokemon-go-api last updated, so there's no telling whether its data is stale." },
+		]);
+	});
 	it('flags a drop in live raids', () => {
 		const cur = (n: number) => ({ ...base.board, bosses: raids(n) });
 		expect(ids(runChecks({ ...base, board: cur(0), prevBoard: prevOf(14) }))).toEqual(['drop:raids']);
@@ -94,6 +101,14 @@ describe('runChecks', () => {
 			ids(runChecks({ ...base, board: { ...base.board, bosses: bs, events: [event('b', 'raid-day', b[0], b[1]), event('a', 'go-fest', '2026-12-12T10:00', '2026-12-12T17:00')] } }));
 		expect(run(['2026-12-12T16:00', '2026-12-12T20:00'])).toEqual(['overlap:a:b']);
 		expect(run(['2026-12-12T17:00', '2026-12-12T20:00'])).toEqual([]);
+	});
+	it('ignores overlaps with a featured event that has ended', () => {
+		const bs = [boss('b', { eventIds: ['a', 'b'] })];
+		const run = (a: [string, string], b: [string, string]) =>
+			ids(runChecks({ ...base, board: { ...base.board, bosses: bs, events: [event('a', 'raid-day', ...a), event('b', 'go-fest', ...b)] } }));
+		expect(run(['2026-12-05T10:00', '2026-12-05T17:00'], ['2026-12-05T16:00', '2026-12-05T20:00'])).toEqual([]);
+		expect(run(['2026-12-08T10:00', '2026-12-09T11:00'], ['2026-12-09T10:00', '2026-12-09T20:00'])).toEqual([]);
+		expect(run(['2026-12-08T10:00', '2026-12-09T13:00'], ['2026-12-09T10:00', '2026-12-09T20:00'])).toEqual(['overlap:a:b']);
 	});
 	it('passes board problems through', () => {
 		const p = { id: 'name:Foo', message: 'x' };

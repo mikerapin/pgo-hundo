@@ -49,6 +49,15 @@ describe('sendTelegram', () => {
 		expect(url).toContain('/bottok/sendMessage');
 		expect(JSON.parse(init.body)).toMatchObject({ chat_id: '42', text: 'hi' });
 	});
+	it('gives up after 15 seconds', async () => {
+		const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+		vi.stubGlobal('fetch', fetch);
+		const timeout = vi.spyOn(AbortSignal, 'timeout');
+		await sendTelegram('hi', { TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '42' });
+		expect(timeout).toHaveBeenCalledWith(15000);
+		expect(fetch.mock.calls[0][1].signal).toBe(timeout.mock.results[0].value);
+		timeout.mockRestore();
+	});
 	it('throws on a non-2xx response without leaking the token', async () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
 		const err = await sendTelegram('hi', { TELEGRAM_BOT_TOKEN: 'secret', TELEGRAM_CHAT_ID: '1' }).catch((e) => e);

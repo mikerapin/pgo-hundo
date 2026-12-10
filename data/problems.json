@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "tba:clone-special-raid-day-2026",
+    "message": "Clone Special Raid Day on Sat Dec 19 has no bosses yet. Add them in data/overrides.json."
+  },
+  {
+    "id": "record:max-mondays-2026-12-07",
+    "message": "Skipped a ScrapedDuck event with unusable data (\"Dynamax Deino during Max Monday\"). Check it on Leek Duck; add it in data/overrides.json if it matters."
+  },
+  {
+    "id": "record:gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-1",
+    "message": "Skipped a ScrapedDuck event with unusable data (\"Great League: Mega Edition, Ultra League: Mega Edition, and Master League: Mega Edition | Daydream Destinations\"). Check it on Leek Duck; add it in data/overrides.json if it matters."
+  }
+]
