@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-11T05:52Z",
+  "updatedAt": "2026-12-12T14:48Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-11T05:52Z",
-      "lastModified": "2026-12-11T00:56:14Z"
+      "fetchedAt": "2026-12-12T14:48Z",
+      "lastModified": "2026-12-12T08:09:19Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-11T05:52Z",
+      "fetchedAt": "2026-12-12T14:48Z",
       "lastModified": "Thu, 10 Dec 2026 09:25:49 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-11T05:52Z"
+      "fetchedAt": "2026-12-12T14:48Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-11T05:52Z"
+      "fetchedAt": "2026-12-12T14:48Z"
     }
   },
   "bosses": [
@@ -44,69 +44,6 @@
       "source": "auto",
       "eventIds": [
         "shadow-dialga-in-shadow-raids-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:mega:SLOWBRO_MEGA:2026-12-02T06:00",
-      "battle": "raid",
-      "tier": "mega",
-      "shadow": false,
-      "max": null,
-      "form": "SLOWBRO_MEGA",
-      "catchForm": "SLOWBRO",
-      "name": "Mega Slowbro",
-      "catchName": "Slowbro",
-      "sprite": 10071,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "windy"
-      ],
-      "cp": {
-        "min": 1382,
-        "max": 1454,
-        "boostedMin": 1728,
-        "boostedMax": 1817
-      },
-      "start": "2026-12-02T06:00",
-      "end": "2026-12-08T22:00",
-      "source": "auto",
-      "eventIds": [
-        "mega-slowbro-in-mega-raids-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:REGIDRAGO:2026-12-02T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "REGIDRAGO",
-      "catchForm": "REGIDRAGO",
-      "name": "Regidrago",
-      "catchName": null,
-      "sprite": 895,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1614,
-        "max": 1699,
-        "boostedMin": 2017,
-        "boostedMax": 2124
-      },
-      "start": "2026-12-02T06:00",
-      "end": "2026-12-08T22:00",
-      "source": "auto",
-      "eventIds": [
-        "regidrago-in-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -169,8 +106,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -201,8 +137,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -234,8 +169,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -267,8 +201,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -300,8 +233,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -333,8 +265,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -365,8 +296,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -397,8 +327,7 @@
       "end": "2026-12-15T22:00",
       "source": "auto",
       "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-        "raidhour20261209"
+        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -1109,33 +1038,6 @@
     }
   ],
   "events": [
-    {
-      "id": "mega-slowbro-in-mega-raids-december-2026",
-      "name": "Mega Slowbro in Mega Raids",
-      "kind": "other",
-      "start": "2026-12-02T06:00",
-      "end": "2026-12-08T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "regidrago-in-5-star-raid-battles-december-2026",
-      "name": "Regidrago in 5-star Raid Battles",
-      "kind": "other",
-      "start": "2026-12-02T06:00",
-      "end": "2026-12-08T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "raidhour20261209",
-      "name": "Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki, and Regidrago Raid Hour",
-      "kind": "raid-hour",
-      "start": "2026-12-09T18:00",
-      "end": "2026-12-09T19:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "max-mondays-2026-12-14",
       "name": "Dynamax Eevee during Max Monday",
