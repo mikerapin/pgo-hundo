@@ -15149,6 +15149,32 @@
     "sprite": 478,
     "pokeapiMatched": true
   },
+  "FROSLASS_MEGA": {
+    "key": "FROSLASS_MEGA",
+    "species": "FROSLASS",
+    "dex": 478,
+    "name": "Mega Froslass",
+    "ownStats": {
+      "atk": 289,
+      "def": 194,
+      "sta": 172
+    },
+    "catchStats": {
+      "atk": 171,
+      "def": 150,
+      "sta": 172
+    },
+    "types": [
+      "Ice",
+      "Ghost"
+    ],
+    "catchTypes": [
+      "Ice",
+      "Ghost"
+    ],
+    "sprite": 10285,
+    "pokeapiMatched": true
+  },
   "ROTOM": {
     "key": "ROTOM",
     "species": "ROTOM",

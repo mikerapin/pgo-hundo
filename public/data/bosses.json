@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-16T02:20Z",
+  "updatedAt": "2026-12-16T17:14Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-16T02:20Z",
-      "lastModified": "2026-12-15T15:04:51Z"
+      "fetchedAt": "2026-12-16T17:14Z",
+      "lastModified": "2026-12-16T07:21:05Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-16T02:20Z",
-      "lastModified": "Wed, 16 Dec 2026 02:12:52 GMT"
+      "fetchedAt": "2026-12-16T17:14Z",
+      "lastModified": "Wed, 16 Dec 2026 17:02:03 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-16T02:20Z"
+      "fetchedAt": "2026-12-16T17:14Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-16T02:20Z"
+      "fetchedAt": "2026-12-16T17:14Z"
     }
   },
   "bosses": [
@@ -875,6 +875,210 @@
         "reshiram-in-5-star-raid-battles-january-2027",
         "raidhour20270127"
       ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:SABLEYE:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "SABLEYE",
+      "catchForm": "SABLEYE",
+      "name": "Sableye",
+      "catchName": null,
+      "sprite": 302,
+      "shiny": true,
+      "weather": [
+        "fog"
+      ],
+      "cp": {
+        "min": 789,
+        "max": 843,
+        "boostedMin": 986,
+        "boostedMax": 1054
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:MEDITITE:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "MEDITITE",
+      "catchForm": "MEDITITE",
+      "name": "Meditite",
+      "catchName": null,
+      "sprite": 307,
+      "shiny": true,
+      "weather": [
+        "cloudy",
+        "windy"
+      ],
+      "cp": {
+        "min": 359,
+        "max": 396,
+        "boostedMin": 449,
+        "boostedMax": 495
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:TIMBURR:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "TIMBURR",
+      "catchForm": "TIMBURR",
+      "name": "Timburr",
+      "catchName": null,
+      "sprite": 532,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 699,
+        "max": 751,
+        "boostedMin": 874,
+        "boostedMax": 939
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:YAMASK:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "YAMASK",
+      "catchForm": "YAMASK",
+      "name": "Yamask",
+      "catchName": null,
+      "sprite": 562,
+      "shiny": true,
+      "weather": [
+        "fog"
+      ],
+      "cp": {
+        "min": 516,
+        "max": 561,
+        "boostedMin": 646,
+        "boostedMax": 701
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:WOBBUFFET:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "WOBBUFFET",
+      "catchForm": "WOBBUFFET",
+      "name": "Wobbuffet",
+      "catchName": null,
+      "sprite": 202,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 532,
+        "max": 586,
+        "boostedMin": 665,
+        "boostedMax": 733
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:CHIMECHO:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "CHIMECHO",
+      "catchForm": "CHIMECHO",
+      "name": "Chimecho",
+      "catchName": null,
+      "sprite": 358,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1224,
+        "max": 1291,
+        "boostedMin": 1530,
+        "boostedMax": 1614
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:BRAVIARY_HISUIAN:2026-12-16T17:14Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "BRAVIARY_HISUIAN",
+      "catchForm": "BRAVIARY_HISUIAN",
+      "name": "Hisuian Braviary",
+      "catchName": null,
+      "sprite": 10240,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1531,
+        "max": 1608,
+        "boostedMin": 1914,
+        "boostedMax": 2010
+      },
+      "start": "2026-12-16T17:14Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
       "blockId": null,
       "region": null,
       "costume": null
