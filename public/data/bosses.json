@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-14T03:47Z",
+  "updatedAt": "2026-12-16T02:20Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-14T03:47Z",
-      "lastModified": "2026-12-13T12:44:16Z"
+      "fetchedAt": "2026-12-16T02:20Z",
+      "lastModified": "2026-12-15T15:04:51Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-14T03:47Z",
-      "lastModified": "Sat, 12 Dec 2026 21:59:55 GMT"
+      "fetchedAt": "2026-12-16T02:20Z",
+      "lastModified": "Wed, 16 Dec 2026 02:12:52 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-14T03:47Z"
+      "fetchedAt": "2026-12-16T02:20Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-14T03:47Z"
+      "fetchedAt": "2026-12-16T02:20Z"
     }
   },
   "bosses": [
@@ -44,6 +44,38 @@
       "source": "auto",
       "eventIds": [
         "shadow-dialga-in-shadow-raids-december-2026"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:SHADOW_PALKIA:2027-01-06T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": true,
+      "max": null,
+      "form": "PALKIA",
+      "catchForm": "PALKIA",
+      "name": "Shadow Palkia",
+      "catchName": null,
+      "sprite": 484,
+      "shiny": false,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2118,
+        "max": 2280,
+        "boostedMin": 2648,
+        "boostedMax": 2850
+      },
+      "start": "2027-01-06T06:00",
+      "end": "2027-02-02T22:00",
+      "source": "auto",
+      "eventIds": [
+        "shadow-palkia-in-shadow-raids-january-2027"
       ],
       "blockId": null,
       "region": null,
@@ -591,177 +623,258 @@
       "costume": null
     },
     {
-      "id": "raid:1:BAGON:2026-12-10T03:17Z",
+      "id": "raid:mega:LATIOS_MEGA:2027-01-06T06:00",
       "battle": "raid",
-      "tier": 1,
+      "tier": "mega",
       "shadow": false,
       "max": null,
-      "form": "BAGON",
-      "catchForm": "BAGON",
-      "name": "Bagon",
-      "catchName": null,
-      "sprite": 371,
+      "form": "LATIOS_MEGA",
+      "catchForm": "LATIOS",
+      "name": "Mega Latios",
+      "catchName": "Latios",
+      "sprite": 10063,
       "shiny": true,
       "weather": [
         "windy"
       ],
       "cp": {
-        "min": 612,
-        "max": 660,
-        "boostedMin": 765,
-        "boostedMax": 826
+        "min": 2090,
+        "max": 2178,
+        "boostedMin": 2613,
+        "boostedMax": 2723
       },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
+      "start": "2027-01-06T06:00",
+      "end": "2027-01-12T22:00",
       "source": "auto",
-      "eventIds": [],
+      "eventIds": [
+        "mega-latios-in-mega-raids-january-2027",
+        "raidhour20270106"
+      ],
       "blockId": null,
       "region": null,
       "costume": null
     },
     {
-      "id": "raid:1:LITTEN:2026-12-10T03:17Z",
+      "id": "raid:mega:LATIAS_MEGA:2027-01-13T06:00",
       "battle": "raid",
-      "tier": 1,
+      "tier": "mega",
       "shadow": false,
       "max": null,
-      "form": "LITTEN",
-      "catchForm": "LITTEN",
-      "name": "Litten",
-      "catchName": null,
-      "sprite": 725,
+      "form": "LATIAS_MEGA",
+      "catchForm": "LATIAS",
+      "name": "Mega Latias",
+      "catchName": "Latias",
+      "sprite": 10062,
       "shiny": true,
       "weather": [
-        "sunny"
+        "windy"
       ],
       "cp": {
-        "min": 545,
-        "max": 591,
-        "boostedMin": 682,
-        "boostedMax": 739
+        "min": 1921,
+        "max": 2006,
+        "boostedMin": 2402,
+        "boostedMax": 2507
       },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
+      "start": "2027-01-13T06:00",
+      "end": "2027-01-19T22:00",
       "source": "auto",
-      "eventIds": [],
+      "eventIds": [
+        "mega-latias-in-mega-raids-january-2027",
+        "raidhour20270113"
+      ],
       "blockId": null,
       "region": null,
       "costume": null
     },
     {
-      "id": "raid:1:FRIGIBAX:2026-12-10T03:17Z",
+      "id": "raid:mega:MAWILE_MEGA:2027-01-20T06:00",
       "battle": "raid",
-      "tier": 1,
+      "tier": "mega",
       "shadow": false,
       "max": null,
-      "form": "FRIGIBAX",
-      "catchForm": "FRIGIBAX",
-      "name": "Frigibax",
-      "catchName": null,
-      "sprite": 996,
+      "form": "MAWILE_MEGA",
+      "catchForm": "MAWILE",
+      "name": "Mega Mawile",
+      "catchName": "Mawile",
+      "sprite": 10052,
       "shiny": true,
       "weather": [
-        "windy",
+        "cloudy",
         "snow"
       ],
       "cp": {
-        "min": 662,
-        "max": 712,
-        "boostedMin": 827,
-        "boostedMax": 891
+        "min": 877,
+        "max": 934,
+        "boostedMin": 1096,
+        "boostedMax": 1167
       },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
       "source": "auto",
-      "eventIds": [],
+      "eventIds": [
+        "mega-mawile-in-mega-raids-january-2027"
+      ],
       "blockId": null,
       "region": null,
       "costume": null
     },
     {
-      "id": "raid:3:RAICHU:2026-12-10T03:17Z",
+      "id": "raid:5:RAIKOU:2027-01-20T06:00",
       "battle": "raid",
-      "tier": 3,
+      "tier": 5,
       "shadow": false,
       "max": null,
-      "form": "RAICHU",
-      "catchForm": "RAICHU",
-      "name": "Raichu",
+      "form": "RAIKOU",
+      "catchForm": "RAIKOU",
+      "name": "Raikou",
       "catchName": null,
-      "sprite": 26,
+      "sprite": 243,
       "shiny": true,
       "weather": [
         "rain"
       ],
       "cp": {
-        "min": 1180,
-        "max": 1247,
-        "boostedMin": 1476,
-        "boostedMax": 1558
+        "min": 1889,
+        "max": 1972,
+        "boostedMin": 2361,
+        "boostedMax": 2466
       },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
       "source": "auto",
-      "eventIds": [],
+      "eventIds": [
+        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
+        "raidhour20270120"
+      ],
       "blockId": null,
       "region": null,
       "costume": null
     },
     {
-      "id": "raid:3:GARCHOMP:2026-12-10T03:17Z",
+      "id": "raid:5:ENTEI:2027-01-20T06:00",
       "battle": "raid",
-      "tier": 3,
+      "tier": 5,
       "shadow": false,
       "max": null,
-      "form": "GARCHOMP",
-      "catchForm": "GARCHOMP",
-      "name": "Garchomp",
+      "form": "ENTEI",
+      "catchForm": "ENTEI",
+      "name": "Entei",
       "catchName": null,
-      "sprite": 445,
+      "sprite": 244,
+      "shiny": true,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 1900,
+        "max": 1984,
+        "boostedMin": 2375,
+        "boostedMax": 2480
+      },
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
+      "source": "auto",
+      "eventIds": [
+        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
+        "raidhour20270120"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:SUICUNE:2027-01-20T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "SUICUNE",
+      "catchForm": "SUICUNE",
+      "name": "Suicune",
+      "catchName": null,
+      "sprite": 245,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1627,
+        "max": 1704,
+        "boostedMin": 2033,
+        "boostedMax": 2130
+      },
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
+      "source": "auto",
+      "eventIds": [
+        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
+        "raidhour20270120"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:mega:STEELIX_MEGA:2027-01-27T06:00",
+      "battle": "raid",
+      "tier": "mega",
+      "shadow": false,
+      "max": null,
+      "form": "STEELIX_MEGA",
+      "catchForm": "STEELIX",
+      "name": "Mega Steelix",
+      "catchName": "Steelix",
+      "sprite": 10072,
+      "shiny": true,
+      "weather": [
+        "sunny",
+        "snow"
+      ],
+      "cp": {
+        "min": 1308,
+        "max": 1379,
+        "boostedMin": 1635,
+        "boostedMax": 1724
+      },
+      "start": "2027-01-27T06:00",
+      "end": "2027-02-02T22:00",
+      "source": "auto",
+      "eventIds": [
+        "mega-steelix-in-mega-raids-january-2027"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:RESHIRAM:2027-01-27T06:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RESHIRAM",
+      "catchForm": "RESHIRAM",
+      "name": "Reshiram",
+      "catchName": null,
+      "sprite": 643,
       "shiny": true,
       "weather": [
         "sunny",
         "windy"
       ],
       "cp": {
-        "min": 2174,
-        "max": 2264,
-        "boostedMin": 2718,
-        "boostedMax": 2830
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
       },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
+      "start": "2027-01-27T06:00",
+      "end": "2027-02-02T22:00",
       "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:RILLABOOM:2026-12-10T03:17Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "RILLABOOM",
-      "catchForm": "RILLABOOM",
-      "name": "Rillaboom",
-      "catchName": null,
-      "sprite": 812,
-      "shiny": true,
-      "weather": [
-        "sunny"
+      "eventIds": [
+        "reshiram-in-5-star-raid-battles-january-2027",
+        "raidhour20270127"
       ],
-      "cp": {
-        "min": 1817,
-        "max": 1899,
-        "boostedMin": 2272,
-        "boostedMax": 2374
-      },
-      "start": "2026-12-10T03:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
       "blockId": null,
       "region": null,
       "costume": null
@@ -944,37 +1057,6 @@
       "costume": null
     },
     {
-      "id": "max:1:EEVEE:2026-12-14T06:00",
-      "battle": "max",
-      "tier": 1,
-      "shadow": false,
-      "max": "dynamax",
-      "form": "EEVEE",
-      "catchForm": "EEVEE",
-      "name": "Dynamax Eevee",
-      "catchName": null,
-      "sprite": 133,
-      "shiny": false,
-      "weather": [
-        "partly-cloudy"
-      ],
-      "cp": {
-        "min": 565,
-        "max": 612,
-        "boostedMin": null,
-        "boostedMax": null
-      },
-      "start": "2026-12-14T06:00",
-      "end": "2026-12-14T21:00",
-      "source": "auto",
-      "eventIds": [
-        "max-mondays-2026-12-14"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
       "id": "max:1:SANDSHREW_ALOLA:2026-12-21T06:00",
       "battle": "max",
       "tier": 1,
@@ -1035,18 +1117,135 @@
       "blockId": null,
       "region": null,
       "costume": null
+    },
+    {
+      "id": "max:1:ROGGENROLA:2027-01-04T06:00",
+      "battle": "max",
+      "tier": 1,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "ROGGENROLA",
+      "catchForm": "ROGGENROLA",
+      "name": "Dynamax Roggenrola",
+      "catchName": null,
+      "sprite": 524,
+      "shiny": false,
+      "weather": [
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 639,
+        "max": 688,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2027-01-04T06:00",
+      "end": "2027-01-04T21:00",
+      "source": "auto",
+      "eventIds": [
+        "max-mondays-2027-01-04"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:1:SLOWPOKE:2027-01-11T06:00",
+      "battle": "max",
+      "tier": 1,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "SLOWPOKE",
+      "catchForm": "SLOWPOKE",
+      "name": "Dynamax Slowpoke",
+      "catchName": null,
+      "sprite": 79,
+      "shiny": false,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 650,
+        "max": 700,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2027-01-11T06:00",
+      "end": "2027-01-11T21:00",
+      "source": "auto",
+      "eventIds": [
+        "max-mondays-2027-01-11"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:1:MAREANIE:2027-01-18T06:00",
+      "battle": "max",
+      "tier": 1,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "MAREANIE",
+      "catchForm": "MAREANIE",
+      "name": "Dynamax Mareanie",
+      "catchName": null,
+      "sprite": 747,
+      "shiny": false,
+      "weather": [
+        "rain",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 511,
+        "max": 555,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2027-01-18T06:00",
+      "end": "2027-01-18T21:00",
+      "source": "auto",
+      "eventIds": [
+        "max-mondays-2027-01-18"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "max:1:TRAPINCH:2027-01-25T06:00",
+      "battle": "max",
+      "tier": 1,
+      "shadow": false,
+      "max": "dynamax",
+      "form": "TRAPINCH",
+      "catchForm": "TRAPINCH",
+      "name": "Dynamax Trapinch",
+      "catchName": null,
+      "sprite": 328,
+      "shiny": false,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 676,
+        "max": 728,
+        "boostedMin": null,
+        "boostedMax": null
+      },
+      "start": "2027-01-25T06:00",
+      "end": "2027-01-25T21:00",
+      "source": "auto",
+      "eventIds": [
+        "max-mondays-2027-01-25"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
     }
   ],
   "events": [
-    {
-      "id": "max-mondays-2026-12-14",
-      "name": "Dynamax Eevee during Max Monday",
-      "kind": "max-monday",
-      "start": "2026-12-14T06:00",
-      "end": "2026-12-14T21:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "mega-gengar-in-mega-raids-december-2026",
       "name": "Mega Gengar in Mega Raids",
@@ -1156,6 +1355,15 @@
       "blocks": []
     },
     {
+      "id": "max-mondays-2027-01-04",
+      "name": "Dynamax Roggenrola during Max Monday",
+      "kind": "max-monday",
+      "start": "2027-01-04T06:00",
+      "end": "2027-01-04T21:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
       "id": "shadow-dialga-in-shadow-raids-december-2026",
       "name": "Shadow Dialga in Shadow Raids",
       "kind": "other",
@@ -1183,12 +1391,75 @@
       "blocks": []
     },
     {
+      "id": "raidhour20270106",
+      "name": "Mega Latios Raid Hour",
+      "kind": "raid-hour",
+      "start": "2027-01-06T18:00",
+      "end": "2027-01-06T19:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
       "id": "super-mega-raid-day-january-2027",
       "name": "Super Mega Raid Day",
       "kind": "super-mega-raid-day",
       "start": "2027-01-09T14:00",
       "end": "2027-01-09T17:00",
       "featured": true,
+      "blocks": []
+    },
+    {
+      "id": "max-mondays-2027-01-11",
+      "name": "Dynamax Slowpoke during Max Monday",
+      "kind": "max-monday",
+      "start": "2027-01-11T06:00",
+      "end": "2027-01-11T21:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "mega-latios-in-mega-raids-january-2027",
+      "name": "Mega Latios in Mega Raids",
+      "kind": "other",
+      "start": "2027-01-06T06:00",
+      "end": "2027-01-12T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "raidhour20270113",
+      "name": "Mega Latias Raid Hour",
+      "kind": "raid-hour",
+      "start": "2027-01-13T18:00",
+      "end": "2027-01-13T19:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "max-mondays-2027-01-18",
+      "name": "Dynamax Mareanie during Max Monday",
+      "kind": "max-monday",
+      "start": "2027-01-18T06:00",
+      "end": "2027-01-18T21:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "mega-latias-in-mega-raids-january-2027",
+      "name": "Mega Latias in Mega Raids",
+      "kind": "other",
+      "start": "2027-01-13T06:00",
+      "end": "2027-01-19T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "raidhour20270120",
+      "name": "Raikou, Entei, and Suicune Raid Hour",
+      "kind": "raid-hour",
+      "start": "2027-01-20T18:00",
+      "end": "2027-01-20T19:00",
+      "featured": false,
       "blocks": []
     },
     {
@@ -1201,12 +1472,75 @@
       "blocks": []
     },
     {
+      "id": "max-mondays-2027-01-25",
+      "name": "Dynamax Trapinch during Max Monday",
+      "kind": "max-monday",
+      "start": "2027-01-25T06:00",
+      "end": "2027-01-25T21:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "mega-mawile-in-mega-raids-january-2027",
+      "name": "Mega Mawile in Mega Raids",
+      "kind": "other",
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
+      "name": "Raikou, Entei, and Suicune in 5-star Raid Battles",
+      "kind": "other",
+      "start": "2027-01-20T06:00",
+      "end": "2027-01-26T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "raidhour20270127",
+      "name": "Reshiram Raid Hour",
+      "kind": "raid-hour",
+      "start": "2027-01-27T18:00",
+      "end": "2027-01-27T19:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
       "id": "super-mega-raid-day-january-30-2027",
       "name": "Super Mega Raid Day",
       "kind": "super-mega-raid-day",
       "start": "2027-01-30T14:00",
       "end": "2027-01-30T17:00",
       "featured": true,
+      "blocks": []
+    },
+    {
+      "id": "shadow-palkia-in-shadow-raids-january-2027",
+      "name": "Shadow Palkia in Shadow Raids",
+      "kind": "other",
+      "start": "2027-01-06T06:00",
+      "end": "2027-02-02T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "mega-steelix-in-mega-raids-january-2027",
+      "name": "Mega Steelix in Mega Raids",
+      "kind": "other",
+      "start": "2027-01-27T06:00",
+      "end": "2027-02-02T22:00",
+      "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "reshiram-in-5-star-raid-battles-january-2027",
+      "name": "Reshiram in 5-star Raid Battles",
+      "kind": "other",
+      "start": "2027-01-27T06:00",
+      "end": "2027-02-02T22:00",
+      "featured": false,
       "blocks": []
     },
     {
