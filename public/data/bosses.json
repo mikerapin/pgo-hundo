@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-16T17:14Z",
+  "updatedAt": "2026-12-17T05:52Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-16T17:14Z",
-      "lastModified": "2026-12-16T07:21:05Z"
+      "fetchedAt": "2026-12-17T05:52Z",
+      "lastModified": "2026-12-17T00:10:28Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-16T17:14Z",
-      "lastModified": "Wed, 16 Dec 2026 17:02:03 GMT"
+      "fetchedAt": "2026-12-17T05:52Z",
+      "lastModified": "Wed, 16 Dec 2026 23:58:13 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-16T17:14Z"
+      "fetchedAt": "2026-12-17T05:52Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-16T17:14Z"
+      "fetchedAt": "2026-12-17T05:52Z"
     }
   },
   "bosses": [
@@ -76,290 +76,6 @@
       "source": "auto",
       "eventIds": [
         "shadow-palkia-in-shadow-raids-january-2027"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:mega:GENGAR_MEGA:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": "mega",
-      "shadow": false,
-      "max": null,
-      "form": "GENGAR_MEGA",
-      "catchForm": "GENGAR",
-      "name": "Mega Gengar",
-      "catchName": "Gengar",
-      "sprite": 10038,
-      "shiny": true,
-      "weather": [
-        "cloudy",
-        "fog"
-      ],
-      "cp": {
-        "min": 1566,
-        "max": 1644,
-        "boostedMin": 1958,
-        "boostedMax": 2055
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "mega-gengar-in-mega-raids-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:LATIAS:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "LATIAS",
-      "catchForm": "LATIAS",
-      "name": "Latias",
-      "catchName": null,
-      "sprite": 380,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1921,
-        "max": 2006,
-        "boostedMin": 2402,
-        "boostedMax": 2507
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:LATIOS:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "LATIOS",
-      "catchForm": "LATIOS",
-      "name": "Latios",
-      "catchName": null,
-      "sprite": 381,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 2090,
-        "max": 2178,
-        "boostedMin": 2613,
-        "boostedMax": 2723
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:HEATRAN:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "HEATRAN",
-      "catchForm": "HEATRAN",
-      "name": "Heatran",
-      "catchName": null,
-      "sprite": 485,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "snow"
-      ],
-      "cp": {
-        "min": 2058,
-        "max": 2145,
-        "boostedMin": 2573,
-        "boostedMax": 2681
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:COBALION:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "COBALION",
-      "catchForm": "COBALION",
-      "name": "Cobalion",
-      "catchName": null,
-      "sprite": 638,
-      "shiny": true,
-      "weather": [
-        "cloudy",
-        "snow"
-      ],
-      "cp": {
-        "min": 1649,
-        "max": 1727,
-        "boostedMin": 2061,
-        "boostedMax": 2159
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:TERRAKION:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "TERRAKION",
-      "catchForm": "TERRAKION",
-      "name": "Terrakion",
-      "catchName": null,
-      "sprite": 639,
-      "shiny": true,
-      "weather": [
-        "partly-cloudy",
-        "cloudy"
-      ],
-      "cp": {
-        "min": 2026,
-        "max": 2113,
-        "boostedMin": 2533,
-        "boostedMax": 2641
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:VIRIZION:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "VIRIZION",
-      "catchForm": "VIRIZION",
-      "name": "Virizion",
-      "catchName": null,
-      "sprite": 640,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "cloudy"
-      ],
-      "cp": {
-        "min": 1649,
-        "max": 1727,
-        "boostedMin": 2061,
-        "boostedMax": 2159
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:REGIELEKI:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "REGIELEKI",
-      "catchForm": "REGIELEKI",
-      "name": "Regieleki",
-      "catchName": null,
-      "sprite": 894,
-      "shiny": true,
-      "weather": [
-        "rain"
-      ],
-      "cp": {
-        "min": 1524,
-        "max": 1602,
-        "boostedMin": 1905,
-        "boostedMax": 2002
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:REGIDRAGO:2026-12-09T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "REGIDRAGO",
-      "catchForm": "REGIDRAGO",
-      "name": "Regidrago",
-      "catchName": null,
-      "sprite": 895,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1614,
-        "max": 1699,
-        "boostedMin": 2017,
-        "boostedMax": 2124
-      },
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "source": "auto",
-      "eventIds": [
-        "pokemon-champions-celebration-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -880,27 +596,28 @@
       "costume": null
     },
     {
-      "id": "raid:1:SABLEYE:2026-12-16T17:14Z",
+      "id": "raid:1:GROWLITHE_HISUIAN:2026-12-17T05:52Z",
       "battle": "raid",
       "tier": 1,
       "shadow": false,
       "max": null,
-      "form": "SABLEYE",
-      "catchForm": "SABLEYE",
-      "name": "Sableye",
+      "form": "GROWLITHE_HISUIAN",
+      "catchForm": "GROWLITHE_HISUIAN",
+      "name": "Hisuian Growlithe",
       "catchName": null,
-      "sprite": 302,
+      "sprite": 10229,
       "shiny": true,
       "weather": [
-        "fog"
+        "sunny",
+        "partly-cloudy"
       ],
       "cp": {
-        "min": 789,
-        "max": 843,
-        "boostedMin": 986,
-        "boostedMax": 1054
+        "min": 703,
+        "max": 755,
+        "boostedMin": 879,
+        "boostedMax": 944
       },
-      "start": "2026-12-16T17:14Z",
+      "start": "2026-12-17T05:52Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -909,28 +626,28 @@
       "costume": null
     },
     {
-      "id": "raid:1:MEDITITE:2026-12-16T17:14Z",
+      "id": "raid:1:BRONZOR:2026-12-17T05:52Z",
       "battle": "raid",
       "tier": 1,
       "shadow": false,
       "max": null,
-      "form": "MEDITITE",
-      "catchForm": "MEDITITE",
-      "name": "Meditite",
+      "form": "BRONZOR",
+      "catchForm": "BRONZOR",
+      "name": "Bronzor",
       "catchName": null,
-      "sprite": 307,
+      "sprite": 436,
       "shiny": true,
       "weather": [
-        "cloudy",
-        "windy"
+        "windy",
+        "snow"
       ],
       "cp": {
-        "min": 359,
-        "max": 396,
-        "boostedMin": 449,
-        "boostedMax": 495
+        "min": 305,
+        "max": 344,
+        "boostedMin": 381,
+        "boostedMax": 430
       },
-      "start": "2026-12-16T17:14Z",
+      "start": "2026-12-17T05:52Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -939,27 +656,58 @@
       "costume": null
     },
     {
-      "id": "raid:1:TIMBURR:2026-12-16T17:14Z",
+      "id": "raid:1:HELIOPTILE:2026-12-17T05:52Z",
       "battle": "raid",
       "tier": 1,
       "shadow": false,
       "max": null,
-      "form": "TIMBURR",
-      "catchForm": "TIMBURR",
-      "name": "Timburr",
+      "form": "HELIOPTILE",
+      "catchForm": "HELIOPTILE",
+      "name": "Helioptile",
       "catchName": null,
-      "sprite": 532,
+      "sprite": 694,
       "shiny": true,
       "weather": [
+        "rain",
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 489,
+        "max": 533,
+        "boostedMin": 612,
+        "boostedMax": 666
+      },
+      "start": "2026-12-17T05:52Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:1:DEDENNE:2026-12-17T05:52Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "DEDENNE",
+      "catchForm": "DEDENNE",
+      "name": "Dedenne",
+      "catchName": null,
+      "sprite": 702,
+      "shiny": true,
+      "weather": [
+        "rain",
         "cloudy"
       ],
       "cp": {
-        "min": 699,
-        "max": 751,
-        "boostedMin": 874,
-        "boostedMax": 939
+        "min": 991,
+        "max": 1051,
+        "boostedMin": 1239,
+        "boostedMax": 1315
       },
-      "start": "2026-12-16T17:14Z",
+      "start": "2026-12-17T05:52Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -968,114 +716,88 @@
       "costume": null
     },
     {
-      "id": "raid:1:YAMASK:2026-12-16T17:14Z",
+      "id": "raid:3:GOLEM_ALOLA:2026-12-17T05:52Z",
       "battle": "raid",
-      "tier": 1,
+      "tier": 3,
       "shadow": false,
       "max": null,
-      "form": "YAMASK",
-      "catchForm": "YAMASK",
-      "name": "Yamask",
+      "form": "GOLEM_ALOLA",
+      "catchForm": "GOLEM_ALOLA",
+      "name": "Alolan Golem",
       "catchName": null,
-      "sprite": 562,
+      "sprite": 10111,
       "shiny": true,
       "weather": [
+        "rain",
+        "partly-cloudy"
+      ],
+      "cp": {
+        "min": 1608,
+        "max": 1685,
+        "boostedMin": 2010,
+        "boostedMax": 2106
+      },
+      "start": "2026-12-17T05:52Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:MAGNETON:2026-12-17T05:52Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "MAGNETON",
+      "catchForm": "MAGNETON",
+      "name": "Magneton",
+      "catchName": null,
+      "sprite": 82,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "snow"
+      ],
+      "cp": {
+        "min": 1348,
+        "max": 1420,
+        "boostedMin": 1686,
+        "boostedMax": 1775
+      },
+      "start": "2026-12-17T05:52Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:MAROWAK_ALOLA:2026-12-17T05:52Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "MAROWAK_ALOLA",
+      "catchForm": "MAROWAK_ALOLA",
+      "name": "Alolan Marowak",
+      "catchName": null,
+      "sprite": 10115,
+      "shiny": true,
+      "weather": [
+        "sunny",
         "fog"
       ],
       "cp": {
-        "min": 516,
-        "max": 561,
-        "boostedMin": 646,
-        "boostedMax": 701
+        "min": 988,
+        "max": 1048,
+        "boostedMin": 1235,
+        "boostedMax": 1311
       },
-      "start": "2026-12-16T17:14Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:WOBBUFFET:2026-12-16T17:14Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "WOBBUFFET",
-      "catchForm": "WOBBUFFET",
-      "name": "Wobbuffet",
-      "catchName": null,
-      "sprite": 202,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 532,
-        "max": 586,
-        "boostedMin": 665,
-        "boostedMax": 733
-      },
-      "start": "2026-12-16T17:14Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:CHIMECHO:2026-12-16T17:14Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "CHIMECHO",
-      "catchForm": "CHIMECHO",
-      "name": "Chimecho",
-      "catchName": null,
-      "sprite": 358,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1224,
-        "max": 1291,
-        "boostedMin": 1530,
-        "boostedMax": 1614
-      },
-      "start": "2026-12-16T17:14Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:BRAVIARY_HISUIAN:2026-12-16T17:14Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "BRAVIARY_HISUIAN",
-      "catchForm": "BRAVIARY_HISUIAN",
-      "name": "Hisuian Braviary",
-      "catchName": null,
-      "sprite": 10240,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1531,
-        "max": 1608,
-        "boostedMin": 1914,
-        "boostedMax": 2010
-      },
-      "start": "2026-12-16T17:14Z",
+      "start": "2026-12-17T05:52Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -1450,24 +1172,6 @@
     }
   ],
   "events": [
-    {
-      "id": "mega-gengar-in-mega-raids-december-2026",
-      "name": "Mega Gengar in Mega Raids",
-      "kind": "other",
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "pokemon-champions-celebration-5-star-raid-battles-december-2026",
-      "name": "Pokémon Champions Celebration 5-star Raid Battles",
-      "kind": "other",
-      "start": "2026-12-09T06:00",
-      "end": "2026-12-15T22:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "raidhour20261216",
       "name": "Ho-Oh Raid Hour",

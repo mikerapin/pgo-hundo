@@ -2,5 +2,13 @@
   {
     "id": "tba:clone-special-raid-day-2026",
     "message": "Clone Special Raid Day on Sat Dec 19 has no bosses listed yet, so the site shows \"Full details not announced yet.\"\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert."
+  },
+  {
+    "id": "record:mega-gengar-in-mega-raids-december-2026",
+    "message": "Skipped a ScrapedDuck event with unusable data (\"Mega Gengar in Mega Raids\"), so it's missing from the site.\nFix on the edit page if it matters: add its bosses with Add a boss."
+  },
+  {
+    "id": "record:pokemon-champions-celebration-5-star-raid-battles-december-2026",
+    "message": "Skipped a ScrapedDuck event with unusable data (\"Pokémon Champions Celebration 5-star Raid Battles\"), so it's missing from the site.\nFix on the edit page if it matters: add its bosses with Add a boss."
   }
 ]
