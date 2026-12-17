@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-17T05:52Z",
+  "updatedAt": "2026-12-17T13:04Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-17T05:52Z",
-      "lastModified": "2026-12-17T00:10:28Z"
+      "fetchedAt": "2026-12-17T13:04Z",
+      "lastModified": "2026-12-17T12:31:12Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-17T05:52Z",
-      "lastModified": "Wed, 16 Dec 2026 23:58:13 GMT"
+      "fetchedAt": "2026-12-17T13:04Z",
+      "lastModified": "Thu, 17 Dec 2026 12:51:44 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-17T05:52Z"
+      "fetchedAt": "2026-12-17T13:04Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-17T05:52Z"
+      "fetchedAt": "2026-12-17T13:04Z"
     }
   },
   "bosses": [
@@ -107,8 +107,7 @@
       "end": "2026-12-22T22:00",
       "source": "auto",
       "eventIds": [
-        "ho-oh-in-5-star-raid-battles-december-2026",
-        "raidhour20261216"
+        "ho-oh-in-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -1172,15 +1171,6 @@
     }
   ],
   "events": [
-    {
-      "id": "raidhour20261216",
-      "name": "Ho-Oh Raid Hour",
-      "kind": "raid-hour",
-      "start": "2026-12-16T18:00",
-      "end": "2026-12-16T19:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "clone-special-raid-day-2026",
       "name": "Clone Special Raid Day",
