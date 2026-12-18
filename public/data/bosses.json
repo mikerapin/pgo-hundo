@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-17T22:05Z",
+  "updatedAt": "2026-12-18T12:45Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-17T22:05Z",
-      "lastModified": "2026-12-17T21:58:13Z"
+      "fetchedAt": "2026-12-18T12:45Z",
+      "lastModified": "2026-12-18T06:39:37Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-17T22:05Z",
+      "fetchedAt": "2026-12-18T12:45Z",
       "lastModified": "Thu, 17 Dec 2026 12:51:44 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-17T22:05Z"
+      "fetchedAt": "2026-12-18T12:45Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-17T22:05Z"
+      "fetchedAt": "2026-12-18T12:45Z"
     }
   },
   "bosses": [
@@ -1331,6 +1331,15 @@
       "start": "2027-01-13T18:00",
       "end": "2027-01-13T19:00",
       "featured": false,
+      "blocks": []
+    },
+    {
+      "id": "gigantamax-inteleon-max-battle-day-makeup",
+      "name": "[Makeup] Gigantamax Inteleon Max Battle Day",
+      "kind": "max-battle-day",
+      "start": "2027-01-17T14:00",
+      "end": "2027-01-17T17:00",
+      "featured": true,
       "blocks": []
     },
     {
