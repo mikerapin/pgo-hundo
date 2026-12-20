@@ -6,7 +6,7 @@ import { buildBoard } from './board.ts';
 import { MIN_RECORDS, runChecks, validSource } from './checks.ts';
 import type { SourceName } from './checks.ts';
 import { OverridesSchema, aliasesFrom, applyOverrides } from './overrides.ts';
-import { buildPokedex, crossCheck, pokedexIssue, spriteProblems, validPokedex } from './pokedex.ts';
+import { PVPOKE_FORMS, buildPokedex, crossCheck, pokedexIssue, spriteProblems, validPokedex } from './pokedex.ts';
 import type { PokedexEntry } from './pokedex.ts';
 import type { Problem } from './problems.ts';
 
@@ -78,7 +78,11 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	if (fresh['pokemon-go-api'] && fresh.pokeapi) {
 		// validSource counts records only, so a renamed field shows up here, as a throw or as an entry that fails
 		// pokedexIssue. Either way both files count as unusable and the saved Pokédex stays in use.
-		const built = attempt('Building the Pokédex', () => buildPokedex(fetched['pokemon-go-api'].body, fetched.pokeapi.body));
+		const built = attempt('Building the Pokédex', () =>
+			buildPokedex(fetched['pokemon-go-api'].body, fetched.pokeapi.body, fresh.pvpoke ? fetched.pvpoke.body : null),
+		);
+		// A PvPoke form this build lacks (PvPoke down, or its record unusable) carries over from the saved Pokédex.
+		if (built && dex) for (const k of PVPOKE_FORMS) if (!built[k] && dex[k]) built[k] = dex[k];
 		const issue = built && pokedexIssue(built);
 		if (issue) console.warn(`The new Pokédex is unusable (${issue}); keeping data/pokemon.json.`);
 		if (built && !issue) dex = built;

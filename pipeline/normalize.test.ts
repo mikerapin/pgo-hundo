@@ -42,6 +42,16 @@ describe('parseName', () => {
 		expect(p('Modern Jacket Machamp')).toMatchObject({ key: 'MACHAMP', costume: 'Modern Jacket' });
 		expect(p('Clone Charizard')).toEqual({ key: 'CHARIZARD', catchKey: 'CHARIZARD', ...plain, costume: 'Clone' });
 	});
+	it('reads a form by its full name when no rule covers it', () => {
+		const withArmored = buildPokedex(load('pokedex.json'), load('pokeapi-list.json'), load('pvpoke.json'));
+		const q = (raw: string) => parseName(raw, withArmored, {});
+		expect(q('Armored Mewtwo')).toEqual({ key: 'MEWTWO_ARMORED', catchKey: 'MEWTWO_ARMORED', ...plain });
+		expect(q('Shadow Armored Mewtwo')).toMatchObject({ key: 'MEWTWO_ARMORED', shadow: true });
+		expect(q('armored Mewtwo')).toBeNull();
+		expect(q('Mewtwo')?.key).toBe('MEWTWO');
+		expect(q('Charizard')?.key).toBe('CHARIZARD');
+		expect(q('Gigantamax Charizard')?.key).toBe('CHARIZARD_GIGANTAMAX');
+	});
 	it('never lets costume words swallow a form word', () => {
 		expect(dex.DIGLETT_ALOLA).toBeDefined();
 		expect(dex.SLOWBRO_MEGA).toBeDefined();

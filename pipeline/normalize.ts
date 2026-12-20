@@ -1,4 +1,4 @@
-import type { PokedexEntry } from './pokedex.ts';
+import { PVPOKE_FORMS, type PokedexEntry } from './pokedex.ts';
 
 type Dex = Record<string, PokedexEntry>;
 
@@ -96,8 +96,11 @@ export function parseName(raw: string, dex: Dex, aliases: Record<string, string>
 				}
 			}
 		}
-		if (!base) return null;
-		key = base + suffix;
+		// A form taken from PvPoke, named in full as the Pokédex names it ("Armored Mewtwo").
+		const named = base || suffix ? undefined : PVPOKE_FORMS.map((k) => dex[k]).find((e) => e?.name === rest);
+		if (named) key = named.key;
+		else if (!base) return null;
+		else key = base + suffix;
 	}
 
 	if (max === 'gigantamax') key += '_GIGANTAMAX';

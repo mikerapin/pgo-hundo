@@ -104,6 +104,21 @@ describe('buildPokedex', () => {
 		expect(dex.ONIX.types).toEqual(['Rock', 'Ground']);
 		expect(dex.MAGIKARP.types).toEqual(['Water']);
 	});
+
+	it('takes Armored Mewtwo, which pokemon-go-api lacks, from PvPoke', () => {
+		expect(dex.MEWTWO_ARMORED).toBeUndefined();
+		const e = buildPokedex(pga, pokeapi, pvp).MEWTWO_ARMORED;
+		expect(e).toMatchObject({ species: 'MEWTWO', dex: 150, name: 'Armored Mewtwo', types: ['Psychic'], catchTypes: ['Psychic'] });
+		expect(e.ownStats).toEqual({ atk: 182, def: 278, sta: 214 });
+		expect(e.catchStats).toEqual(e.ownStats);
+		expect(pokedexIssue(buildPokedex(pga, pokeapi, pvp))).toBeNull();
+	});
+
+	it('skips a PvPoke form with unusable stats rather than spoiling the Pokédex', () => {
+		const bad = { pokemon: pvp.pokemon.map((m: { speciesId: string }) => (m.speciesId === 'mewtwo_armored' ? { ...m, baseStats: {} } : m)) };
+		expect(buildPokedex(pga, pokeapi, bad).MEWTWO_ARMORED).toBeUndefined();
+		expect(buildPokedex(pga, pokeapi, {}).MEWTWO_ARMORED).toBeUndefined();
+	});
 });
 
 describe('crossCheck', () => {

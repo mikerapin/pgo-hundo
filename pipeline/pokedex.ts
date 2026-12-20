@@ -46,7 +46,10 @@ function formName(key: string, raw: string, base: string): string {
 	return m[2].endsWith(m[1]) ? m[2] : raw;
 }
 
-export function buildPokedex(pga: unknown, pokeapi: unknown): Record<string, PokedexEntry> {
+/** Forms pokemon-go-api leaves out, keyed as PvPoke's id in upper case. Their stats and types come from PvPoke. */
+export const PVPOKE_FORMS = ['MEWTWO_ARMORED'];
+
+export function buildPokedex(pga: unknown, pokeapi: unknown, pvp: unknown = null): Record<string, PokedexEntry> {
 	const ids = new Map<string, number>();
 	for (const r of (pokeapi as { results: { name: string; url: string }[] }).results) {
 		ids.set(r.name, Number(r.url.split('/').at(-2)));
@@ -91,12 +94,33 @@ export function buildPokedex(pga: unknown, pokeapi: unknown): Record<string, Pok
 			add(`${sp.id}_GIGANTAMAX`, sp, {});
 		}
 	}
+
+	const mons = (pvp as { pokemon?: unknown } | null)?.pokemon;
+	for (const key of PVPOKE_FORMS) {
+		const m = Array.isArray(mons) ? (mons as PvpMon[]).find((x) => x?.speciesId === key.toLowerCase()) : null;
+		const sp = m && Object.values(out).find((e) => e.key === e.species && e.dex === m.dex);
+		if (!m || !sp || out[key]) continue;
+		const stats = { atk: Number(m.baseStats?.atk), def: Number(m.baseStats?.def), sta: Number(m.baseStats?.hp) };
+		const types = Array.isArray(m.types)
+			? m.types.filter((t): t is string => typeof t === 'string' && t !== '' && t !== 'none').map((t) => t[0].toUpperCase() + t.slice(1))
+			: [];
+		if (!finite(stats) || !typeList(types) || typeof m.speciesName !== 'string') continue;
+		// "Mewtwo (Armored)" becomes "Armored Mewtwo".
+		const name = m.speciesName.replace(/^(.+) \((.+)\)$/, '$2 $1');
+		out[key] = { ...sp, key, name, ownStats: stats, catchStats: stats, types, catchTypes: types, pokeapiMatched: false };
+	}
 	return out;
 }
 
 const fmt = (s: Stats) => `${s.atk}/${s.def}/${s.sta}`;
 
-type PvpMon = { speciesId?: unknown; baseStats?: { atk?: unknown; def?: unknown; hp?: unknown } } | null;
+type PvpMon = {
+	speciesId?: unknown;
+	speciesName?: unknown;
+	dex?: unknown;
+	types?: unknown[];
+	baseStats?: { atk?: unknown; def?: unknown; hp?: unknown };
+} | null;
 const REGIONS: [RegExp, string][] = [
 	[/_alola(?=_|$)/, '_alolan'],
 	[/_galar(?=_|$)/, '_galarian'],

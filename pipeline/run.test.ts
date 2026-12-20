@@ -195,6 +195,13 @@ describe('run', () => {
 		expect(ids(first.problems)).not.toContain('stats:DIALGA');
 	});
 
+	it('keeps Armored Mewtwo from the saved Pokédex while PvPoke is down', () => {
+		expect(first.pokedex.MEWTWO_ARMORED?.name).toBe('Armored Mewtwo');
+		const r = run(inputs({ prev: { board: null, pokedex: json(first.pokedex), problems: [] } }, { pvpoke: {} }));
+		expect(r.pokedex.MEWTWO_ARMORED).toEqual(first.pokedex.MEWTWO_ARMORED);
+		expect(run(inputs({}, { pvpoke: {} })).pokedex.MEWTWO_ARMORED).toBeUndefined();
+	});
+
 	it('throws BoardInvalid instead of publishing a board that fails the schema', () => {
 		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
 		const bad = () => run(inputs({ overridesRaw: typo }));
