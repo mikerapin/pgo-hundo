@@ -17,7 +17,7 @@ const squash = (s: string) =>
 		.replace(/[^\p{L}\p{N}]/gu, '')
 		.toLowerCase();
 
-const COSTUME_WORD = /^(Hat|Cap|Jacket|Bow|Crown|Scarf|Shirt|Costume|Outfit|Glasses|Flower)$/i;
+const COSTUME_WORD = /^(Hat|Cap|Jacket|Bow|Crown|Scarf|Shirt|Costume|Outfit|Glasses|Flower|Clone)$/i;
 const isCostumeWord = (w: string) => /['’]s/.test(w) || COSTUME_WORD.test(w);
 const FORM_WORD = /^(Shadow|Dynamax|Gigantamax|Mega|Primal|Alolan|Galarian|Hisuian|Paldean|White|Black|Origin|Forme)$/i;
 const REGION: Record<string, string> = { Alolan: 'ALOLA', Galarian: 'GALARIAN', Hisuian: 'HISUIAN', Paldean: 'PALDEA' };

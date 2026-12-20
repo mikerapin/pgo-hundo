@@ -40,6 +40,7 @@ describe('parseName', () => {
 		expect(p("Calem's Hat Pikachu")).toEqual({ key: 'PIKACHU', catchKey: 'PIKACHU', ...plain, costume: "Calem's Hat" });
 		expect(p('Calem’s Hat Pikachu')?.costume).toBe('Calem’s Hat');
 		expect(p('Modern Jacket Machamp')).toMatchObject({ key: 'MACHAMP', costume: 'Modern Jacket' });
+		expect(p('Clone Charizard')).toEqual({ key: 'CHARIZARD', catchKey: 'CHARIZARD', ...plain, costume: 'Clone' });
 	});
 	it('never lets costume words swallow a form word', () => {
 		expect(dex.DIGLETT_ALOLA).toBeDefined();
