@@ -100,7 +100,9 @@ export function buildPokedex(pga: unknown, pokeapi: unknown, pvp: unknown = null
 		const m = Array.isArray(mons) ? (mons as PvpMon[]).find((x) => x?.speciesId === key.toLowerCase()) : null;
 		const sp = m && Object.values(out).find((e) => e.key === e.species && e.dex === m.dex);
 		if (!m || !sp || out[key]) continue;
-		const stats = { atk: Number(m.baseStats?.atk), def: Number(m.baseStats?.def), sta: Number(m.baseStats?.hp) };
+		// Number(null) is 0, which finite() passes, so only a positive number counts.
+		const num = (v: unknown) => (typeof v === 'number' && v > 0 ? v : NaN);
+		const stats = { atk: num(m.baseStats?.atk), def: num(m.baseStats?.def), sta: num(m.baseStats?.hp) };
 		const types = Array.isArray(m.types)
 			? m.types.filter((t): t is string => typeof t === 'string' && t !== '' && t !== 'none').map((t) => t[0].toUpperCase() + t.slice(1))
 			: [];

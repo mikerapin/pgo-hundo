@@ -202,6 +202,25 @@ describe('run', () => {
 		expect(run(inputs({}, { pvpoke: {} })).pokedex.MEWTWO_ARMORED).toBeUndefined();
 	});
 
+	it('opens a problem when PvPoke answers without a usable Armored Mewtwo, and keeps it while PvPoke is down', () => {
+		const pvp = json(snap.pvpoke) as { pokemon: { speciesId: string; baseStats: object }[] };
+		pvp.pokemon.find((m) => m.speciesId === 'mewtwo_armored')!.baseStats = {};
+		const saved = { board: null, pokedex: json(first.pokedex), problems: [] };
+		expect(ids(first.problems)).not.toContain('pvpoke-form:MEWTWO_ARMORED');
+
+		const kept = run(inputs({ prev: saved }, { pvpoke: pvp }));
+		expect(kept.pokedex.MEWTWO_ARMORED).toEqual(first.pokedex.MEWTWO_ARMORED);
+		expect(kept.problems.find((p) => p.id === 'pvpoke-form:MEWTWO_ARMORED')?.message).toMatch(/^PvPoke has no usable record for Armored Mewtwo, so the site keeps its saved stats/);
+
+		const none = run(inputs({}, { pvpoke: pvp }));
+		expect(none.pokedex.MEWTWO_ARMORED).toBeUndefined();
+		expect(none.problems.find((p) => p.id === 'pvpoke-form:MEWTWO_ARMORED')?.message).toMatch(/so it's missing from the site/);
+
+		const down = run(inputs({ prev: { ...saved, problems: kept.problems } }, { pvpoke: {} }));
+		expect(ids(down.problems)).toContain('pvpoke-form:MEWTWO_ARMORED');
+		expect(ids(run(inputs({ prev: saved }, { pvpoke: {} })).problems)).not.toContain('pvpoke-form:MEWTWO_ARMORED');
+	});
+
 	it('throws BoardInvalid instead of publishing a board that fails the schema', () => {
 		const typo = [{ action: 'edit', boss: 'SLOWBRO_MEGA', set: { end: '2026-12-01T00:00' }, until: '2027-01-01T00:00' }];
 		const bad = () => run(inputs({ overridesRaw: typo }));

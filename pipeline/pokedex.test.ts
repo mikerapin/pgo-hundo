@@ -117,6 +117,8 @@ describe('buildPokedex', () => {
 	it('skips a PvPoke form with unusable stats rather than spoiling the Pokédex', () => {
 		const bad = { pokemon: pvp.pokemon.map((m: { speciesId: string }) => (m.speciesId === 'mewtwo_armored' ? { ...m, baseStats: {} } : m)) };
 		expect(buildPokedex(pga, pokeapi, bad).MEWTWO_ARMORED).toBeUndefined();
+		const nullAtk = { pokemon: pvp.pokemon.map((m: { speciesId: string; baseStats: object }) => (m.speciesId === 'mewtwo_armored' ? { ...m, baseStats: { ...m.baseStats, atk: null } } : m)) };
+		expect(buildPokedex(pga, pokeapi, nullAtk).MEWTWO_ARMORED).toBeUndefined();
 		expect(buildPokedex(pga, pokeapi, {}).MEWTWO_ARMORED).toBeUndefined();
 	});
 });

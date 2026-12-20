@@ -75,18 +75,29 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 	const savedIssue = prev.pokedex === null ? null : pokedexIssue(prev.pokedex);
 	if (savedIssue) console.warn(`data/pokemon.json is unusable (${savedIssue}); ignoring it.`);
 	let dex = validPokedex(prev.pokedex) ? prev.pokedex : null;
+	// Null when this run couldn't check PvPoke's forms, so the last run's problems stay open.
+	let lostForms: Problem[] | null = null;
 	if (fresh['pokemon-go-api'] && fresh.pokeapi) {
 		// validSource counts records only, so a renamed field shows up here, as a throw or as an entry that fails
 		// pokedexIssue. Either way both files count as unusable and the saved Pokédex stays in use.
 		const built = attempt('Building the Pokédex', () =>
 			buildPokedex(fetched['pokemon-go-api'].body, fetched.pokeapi.body, fresh.pvpoke ? fetched.pvpoke.body : null),
 		);
+		const saved = dex;
+		const lost = built && fresh.pvpoke ? PVPOKE_FORMS.filter((k) => !built[k]) : null;
 		// A PvPoke form this build lacks (PvPoke down, or its record unusable) carries over from the saved Pokédex.
-		if (built && dex) for (const k of PVPOKE_FORMS) if (!built[k] && dex[k]) built[k] = dex[k];
+		if (built && saved) for (const k of PVPOKE_FORMS) if (!built[k] && saved[k]) built[k] = saved[k];
 		const issue = built && pokedexIssue(built);
 		if (issue) console.warn(`The new Pokédex is unusable (${issue}); keeping data/pokemon.json.`);
-		if (built && !issue) dex = built;
-		else fresh['pokemon-go-api'] = fresh.pokeapi = false;
+		if (built && !issue) {
+			dex = built;
+			lostForms = lost?.map((k) => ({
+				id: `pvpoke-form:${k}`,
+				message: saved?.[k]
+					? `PvPoke has no usable record for ${saved[k].name}, so the site keeps its saved stats and won't pick up a change.\nFix at a computer: find its PvPoke id and update PVPOKE_FORMS in pipeline/pokedex.ts.`
+					: `PvPoke has no usable record for ${k}, so it's missing from the site.\nFix at a computer: find its PvPoke id and update PVPOKE_FORMS in pipeline/pokedex.ts.`,
+			})) ?? null;
+		} else fresh['pokemon-go-api'] = fresh.pokeapi = false;
 	}
 	if (!dex) throw new NoPokedex();
 
@@ -119,6 +130,7 @@ export function run({ fetched, scrapedDuckCommit, pgaLastModified, overridesRaw,
 				// Sprite problems come from the Pokédex in use, so they match the last run's whether or not it rebuilt.
 				...spriteProblems(dex, keys),
 				...(stats ?? prev.problems.filter((p) => p.id.startsWith('stats:') && keys.includes(p.id.slice('stats:'.length)))),
+				...(lostForms ?? prev.problems.filter((p) => p.id.startsWith('pvpoke-form:'))),
 				// With no date this run there's nothing to check, so a stale problem stays open instead of reading as fixed.
 				...prev.problems.filter((p) => p.id.startsWith('stale:') && lastModified[p.id.slice('stale:'.length)] === null),
 			],
