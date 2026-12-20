@@ -1,10 +1,22 @@
 [
   {
-    "id": "tba:clone-special-raid-day-2026",
-    "message": "Clone Special Raid Day on Sat Dec 19 has no bosses listed yet, so the site shows \"Full details not announced yet.\"\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert."
+    "id": "name:Clone Pikachu",
+    "message": "Couldn't match \"Clone Pikachu\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
   },
   {
-    "id": "tba-live:clone-special-raid-day-2026",
-    "message": "Clone Special Raid Day has started with no bosses listed, so the site shows \"Full details not announced yet.\"\nFix on the edit page: Add bosses."
+    "id": "name:Clone Venusaur",
+    "message": "Couldn't match \"Clone Venusaur\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
+  },
+  {
+    "id": "name:Clone Charizard",
+    "message": "Couldn't match \"Clone Charizard\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
+  },
+  {
+    "id": "name:Clone Blastoise",
+    "message": "Couldn't match \"Clone Blastoise\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
+  },
+  {
+    "id": "name:Armored Mewtwo",
+    "message": "Couldn't match \"Armored Mewtwo\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
   }
 ]
