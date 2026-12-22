@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-22T00:36Z",
+  "updatedAt": "2026-12-22T23:06Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-22T00:36Z",
-      "lastModified": "2026-12-21T21:49:18Z"
+      "fetchedAt": "2026-12-22T23:06Z",
+      "lastModified": "2026-12-22T22:03:23Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-22T00:36Z",
-      "lastModified": "Thu, 17 Dec 2026 12:51:44 GMT"
+      "fetchedAt": "2026-12-22T23:06Z",
+      "lastModified": "Tue, 22 Dec 2026 22:58:02 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-22T00:36Z"
+      "fetchedAt": "2026-12-22T23:06Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-22T00:36Z"
+      "fetchedAt": "2026-12-22T23:06Z"
     }
   },
   "bosses": [
@@ -595,208 +595,27 @@
       "costume": null
     },
     {
-      "id": "raid:1:GROWLITHE_HISUIAN:2026-12-20T12:17Z",
+      "id": "raid:1:ROLYCOLY:2026-12-22T23:06Z",
       "battle": "raid",
       "tier": 1,
       "shadow": false,
       "max": null,
-      "form": "GROWLITHE_HISUIAN",
-      "catchForm": "GROWLITHE_HISUIAN",
-      "name": "Hisuian Growlithe",
+      "form": "ROLYCOLY",
+      "catchForm": "ROLYCOLY",
+      "name": "Rolycoly",
       "catchName": null,
-      "sprite": 10229,
+      "sprite": 837,
       "shiny": true,
       "weather": [
-        "sunny",
         "partly-cloudy"
       ],
       "cp": {
-        "min": 703,
-        "max": 755,
-        "boostedMin": 879,
-        "boostedMax": 944
+        "min": 315,
+        "max": 349,
+        "boostedMin": 393,
+        "boostedMax": 437
       },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:1:BRONZOR:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 1,
-      "shadow": false,
-      "max": null,
-      "form": "BRONZOR",
-      "catchForm": "BRONZOR",
-      "name": "Bronzor",
-      "catchName": null,
-      "sprite": 436,
-      "shiny": true,
-      "weather": [
-        "windy",
-        "snow"
-      ],
-      "cp": {
-        "min": 305,
-        "max": 344,
-        "boostedMin": 381,
-        "boostedMax": 430
-      },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:1:HELIOPTILE:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 1,
-      "shadow": false,
-      "max": null,
-      "form": "HELIOPTILE",
-      "catchForm": "HELIOPTILE",
-      "name": "Helioptile",
-      "catchName": null,
-      "sprite": 694,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "partly-cloudy"
-      ],
-      "cp": {
-        "min": 489,
-        "max": 533,
-        "boostedMin": 612,
-        "boostedMax": 666
-      },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:1:DEDENNE:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 1,
-      "shadow": false,
-      "max": null,
-      "form": "DEDENNE",
-      "catchForm": "DEDENNE",
-      "name": "Dedenne",
-      "catchName": null,
-      "sprite": 702,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "cloudy"
-      ],
-      "cp": {
-        "min": 991,
-        "max": 1051,
-        "boostedMin": 1239,
-        "boostedMax": 1315
-      },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:GOLEM_ALOLA:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "GOLEM_ALOLA",
-      "catchForm": "GOLEM_ALOLA",
-      "name": "Alolan Golem",
-      "catchName": null,
-      "sprite": 10111,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "partly-cloudy"
-      ],
-      "cp": {
-        "min": 1608,
-        "max": 1685,
-        "boostedMin": 2010,
-        "boostedMax": 2106
-      },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:MAGNETON:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "MAGNETON",
-      "catchForm": "MAGNETON",
-      "name": "Magneton",
-      "catchName": null,
-      "sprite": 82,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "snow"
-      ],
-      "cp": {
-        "min": 1348,
-        "max": 1420,
-        "boostedMin": 1686,
-        "boostedMax": 1775
-      },
-      "start": "2026-12-20T12:17Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:MAROWAK_ALOLA:2026-12-20T12:17Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "MAROWAK_ALOLA",
-      "catchForm": "MAROWAK_ALOLA",
-      "name": "Alolan Marowak",
-      "catchName": null,
-      "sprite": 10115,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "fog"
-      ],
-      "cp": {
-        "min": 988,
-        "max": 1048,
-        "boostedMin": 1235,
-        "boostedMax": 1311
-      },
-      "start": "2026-12-20T12:17Z",
+      "start": "2026-12-22T23:06Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -982,37 +801,6 @@
       "costume": null
     },
     {
-      "id": "max:1:SANDSHREW_ALOLA:2026-12-21T06:00",
-      "battle": "max",
-      "tier": 1,
-      "shadow": false,
-      "max": "dynamax",
-      "form": "SANDSHREW_ALOLA",
-      "catchForm": "SANDSHREW_ALOLA",
-      "name": "Dynamax Alolan Sandshrew",
-      "catchName": null,
-      "sprite": 10101,
-      "shiny": false,
-      "weather": [
-        "snow"
-      ],
-      "cp": {
-        "min": 688,
-        "max": 739,
-        "boostedMin": null,
-        "boostedMax": null
-      },
-      "start": "2026-12-21T06:00",
-      "end": "2026-12-21T21:00",
-      "source": "auto",
-      "eventIds": [
-        "max-mondays-2026-12-21"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
       "id": "max:1:MAGIKARP:2026-12-28T06:00",
       "battle": "max",
       "tier": 1,
@@ -1171,15 +959,6 @@
     }
   ],
   "events": [
-    {
-      "id": "max-mondays-2026-12-21",
-      "name": "Dynamax Alolan Sandshrew during Max Monday",
-      "kind": "max-monday",
-      "start": "2026-12-21T06:00",
-      "end": "2026-12-21T21:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "ho-oh-in-5-star-raid-battles-december-2026",
       "name": "Ho-Oh in 5-star Raid Battles",
