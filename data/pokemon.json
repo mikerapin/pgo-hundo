@@ -34915,5 +34915,29 @@
     ],
     "sprite": 1025,
     "pokeapiMatched": true
+  },
+  "MEWTWO_ARMORED": {
+    "key": "MEWTWO_ARMORED",
+    "species": "MEWTWO",
+    "dex": 150,
+    "name": "Armored Mewtwo",
+    "ownStats": {
+      "atk": 182,
+      "def": 278,
+      "sta": 214
+    },
+    "catchStats": {
+      "atk": 182,
+      "def": 278,
+      "sta": 214
+    },
+    "types": [
+      "Psychic"
+    ],
+    "catchTypes": [
+      "Psychic"
+    ],
+    "sprite": 150,
+    "pokeapiMatched": false
   }
 }
