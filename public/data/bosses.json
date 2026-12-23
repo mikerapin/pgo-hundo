@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-22T23:06Z",
+  "updatedAt": "2026-12-23T22:56Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-22T23:06Z",
-      "lastModified": "2026-12-22T22:03:23Z"
+      "fetchedAt": "2026-12-23T22:56Z",
+      "lastModified": "2026-12-23T21:15:25Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-22T23:06Z",
-      "lastModified": "Tue, 22 Dec 2026 22:58:02 GMT"
+      "fetchedAt": "2026-12-23T22:56Z",
+      "lastModified": "Wed, 23 Dec 2026 22:50:40 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-22T23:06Z"
+      "fetchedAt": "2026-12-23T22:56Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-22T23:06Z"
+      "fetchedAt": "2026-12-23T22:56Z"
     }
   },
   "bosses": [
@@ -76,70 +76,6 @@
       "source": "auto",
       "eventIds": [
         "shadow-palkia-in-shadow-raids-january-2027"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:HO_OH:2026-12-16T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "HO_OH",
-      "catchForm": "HO_OH",
-      "name": "Ho-Oh",
-      "catchName": null,
-      "sprite": 250,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "windy"
-      ],
-      "cp": {
-        "min": 2119,
-        "max": 2207,
-        "boostedMin": 2649,
-        "boostedMax": 2759
-      },
-      "start": "2026-12-16T06:00",
-      "end": "2026-12-22T22:00",
-      "source": "auto",
-      "eventIds": [
-        "ho-oh-in-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:mega:SKARMORY_MEGA:2026-12-16T06:00",
-      "battle": "raid",
-      "tier": "mega",
-      "shadow": false,
-      "max": null,
-      "form": "SKARMORY_MEGA",
-      "catchForm": "SKARMORY",
-      "name": "Mega Skarmory",
-      "catchName": "Skarmory",
-      "sprite": 10284,
-      "shiny": true,
-      "weather": [
-        "windy",
-        "snow"
-      ],
-      "cp": {
-        "min": 1139,
-        "max": 1204,
-        "boostedMin": 1424,
-        "boostedMax": 1506
-      },
-      "start": "2026-12-16T06:00",
-      "end": "2026-12-22T22:00",
-      "source": "auto",
-      "eventIds": [
-        "mega-skarmory-in-mega-raids-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -959,24 +895,6 @@
     }
   ],
   "events": [
-    {
-      "id": "ho-oh-in-5-star-raid-battles-december-2026",
-      "name": "Ho-Oh in 5-star Raid Battles",
-      "kind": "other",
-      "start": "2026-12-16T06:00",
-      "end": "2026-12-22T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "mega-skarmory-in-mega-raids-december-2026",
-      "name": "Mega Skarmory in Mega Raids",
-      "kind": "other",
-      "start": "2026-12-16T06:00",
-      "end": "2026-12-22T22:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "raidhour20261223",
       "name": "Lugia Raid Hour",
