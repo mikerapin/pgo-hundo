@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-23T22:56Z",
+  "updatedAt": "2026-12-24T22:55Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-23T22:56Z",
-      "lastModified": "2026-12-23T21:15:25Z"
+      "fetchedAt": "2026-12-24T22:55Z",
+      "lastModified": "2026-12-24T20:36:08Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-23T22:56Z",
-      "lastModified": "Wed, 23 Dec 2026 22:50:40 GMT"
+      "fetchedAt": "2026-12-24T22:55Z",
+      "lastModified": "Wed, 23 Dec 2026 22:50:37 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-23T22:56Z"
+      "fetchedAt": "2026-12-24T22:55Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-23T22:56Z"
+      "fetchedAt": "2026-12-24T22:55Z"
     }
   },
   "bosses": [
@@ -106,8 +106,7 @@
       "end": "2026-12-29T22:00",
       "source": "auto",
       "eventIds": [
-        "lugia-in-5-star-raid-battles-december-2026",
-        "raidhour20261223"
+        "lugia-in-5-star-raid-battles-december-2026"
       ],
       "blockId": null,
       "region": null,
@@ -895,15 +894,6 @@
     }
   ],
   "events": [
-    {
-      "id": "raidhour20261223",
-      "name": "Lugia Raid Hour",
-      "kind": "raid-hour",
-      "start": "2026-12-23T18:00",
-      "end": "2026-12-23T19:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "max-mondays-2026-12-28",
       "name": "Dynamax Magikarp during Max Monday",

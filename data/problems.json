@@ -22,13 +22,5 @@
   {
     "id": "name:Clodsire wearing holiday attire",
     "message": "Couldn't match \"Clodsire wearing holiday attire\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
-  },
-  {
-    "id": "record:ho-oh-in-5-star-raid-battles-december-2026",
-    "message": "Skipped a ScrapedDuck event with unusable data (\"Ho-Oh in 5-star Raid Battles\"), so it's missing from the site.\nFix on the edit page if it matters: add its bosses with Add a boss."
-  },
-  {
-    "id": "record:mega-skarmory-in-mega-raids-december-2026",
-    "message": "Skipped a ScrapedDuck event with unusable data (\"Mega Skarmory in Mega Raids\"), so it's missing from the site.\nFix on the edit page if it matters: add its bosses with Add a boss."
   }
 ]
