@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-24T22:55Z",
+  "updatedAt": "2026-12-25T22:55Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-24T22:55Z",
-      "lastModified": "2026-12-24T20:36:08Z"
+      "fetchedAt": "2026-12-25T22:55Z",
+      "lastModified": "2026-12-25T20:03:56Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-24T22:55Z",
-      "lastModified": "Wed, 23 Dec 2026 22:50:37 GMT"
+      "fetchedAt": "2026-12-25T22:55Z",
+      "lastModified": "Wed, 23 Dec 2026 22:50:40 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-24T22:55Z"
+      "fetchedAt": "2026-12-25T22:55Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-24T22:55Z"
+      "fetchedAt": "2026-12-25T22:55Z"
     }
   },
   "bosses": [
