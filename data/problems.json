@@ -1,5 +1,9 @@
 [
   {
+    "id": "source:pvpoke",
+    "message": "Couldn't fetch pvpoke (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back."
+  },
+  {
     "id": "name:Dedenne wearing Holiday Attire",
     "message": "Couldn't match \"Dedenne wearing Holiday Attire\" to a Pokémon, so it's missing from the site.\nFix on the edit page: Match to a Pokémon."
   },
