@@ -1,5 +1,9 @@
 [
   {
+    "id": "source:scrapedduck",
+    "message": "Couldn't fetch scrapedduck (or it returned unusable data), so the site keeps its last data.\nClears by itself once it's back; changes to data/overrides.json wait until then."
+  },
+  {
     "id": "tba:froslass-super-mega-raid-day-2027",
     "message": "Froslass Super Mega Raid Day on Sat Jan 9 has no bosses listed yet, so the site shows \"Full details not announced yet.\"\nClears by itself once ScrapedDuck lists them. If it starts with no bosses listed, you get another alert."
   },
