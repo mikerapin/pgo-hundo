@@ -17,7 +17,9 @@ const squash = (s: string) =>
 		.replace(/[^\p{L}\p{N}]/gu, '')
 		.toLowerCase();
 
-const COSTUME_WORD = /^(Hat|Cap|Jacket|Bow|Crown|Scarf|Shirt|Costume|Outfit|Glasses|Flower|Clone)$/i;
+// Words that mark a costume in front of the name: "Winter Attire Sudowoodo", "World Championships 2024 Pikachu".
+const COSTUME_WORD =
+	/^(Hat|Cap|Beanie|Visor|Headband|Kerchief|Crown|Bow|Ribbon|Scarf|Jacket|Shirt|Costume|Outfit|Attire|Glasses|Flower|Clone|Fashionable|Holiday|Halloween|Festival|Treat|Championships)$/i;
 const isCostumeWord = (w: string) => /['’]s/.test(w) || COSTUME_WORD.test(w);
 const FORM_WORD = /^(Shadow|Dynamax|Gigantamax|Mega|Primal|Alolan|Galarian|Hisuian|Paldean|White|Black|Origin|Forme)$/i;
 const REGION: Record<string, string> = { Alolan: 'ALOLA', Galarian: 'GALARIAN', Hisuian: 'HISUIAN', Paldean: 'PALDEA' };
@@ -39,6 +41,23 @@ export function baseName(raw: string): string {
 	return rest;
 }
 
+/** A costume after the name, then maybe a form: "Wooloo wearing Holiday Attire", "Sinistea wearing a bow (Phony Form)". */
+const WEARING = /^(.+?) wearing (?:an? |the )?(.+?)( \(.+\))?$/i;
+/** "winter attire" and "Winter Attire" are one costume, so every word gets a capital. */
+const costumeTitle = (s: string) => s.replace(/(^|\s)(?!(?:and|of|or)\s)\p{Ll}/gu, (c) => c.toUpperCase());
+
+/** Whether a costume's words name another form of the species with its own stats or types: "armor" is Armored Mewtwo. */
+function namesForm(costume: string, key: string, dex: Dex): boolean {
+	const e = dex[key];
+	const facts = (x?: PokedexEntry) => JSON.stringify([x?.ownStats, x?.types]);
+	const long = (xs: string[]) => xs.filter((x) => x.length > 3);
+	const words = long(costume.toLowerCase().split(/[^\p{L}]+/u));
+	return [...Object.keys(dex), ...PVPOKE_FORMS]
+		.filter((k) => k !== key && k.startsWith(`${e.species}_`) && facts(dex[k]) !== facts(e))
+		.flatMap((k) => long(k.slice(e.species.length + 1).toLowerCase().split('_')))
+		.some((f) => words.some((w) => f.startsWith(w) || w.startsWith(f)));
+}
+
 /** Parses a source's boss name to an exact form key, or null. Never falls back to a base species. */
 export function parseName(raw: string, dex: Dex, aliases: Record<string, string>): Parsed | null {
 	let rest = raw.trim();
@@ -54,7 +73,13 @@ export function parseName(raw: string, dex: Dex, aliases: Record<string, string>
 			break;
 		}
 		const prefix = PREFIX.exec(rest)?.[1];
-		if (!prefix) break;
+		if (!prefix) {
+			const worn = WEARING.exec(rest);
+			if (!worn) break;
+			rest = worn[1] + (worn[3] ?? '');
+			costume = costumeTitle(worn[2]);
+			continue;
+		}
 		if (prefix === 'Shadow') shadow = true;
 		else max = prefix === 'Dynamax' ? 'dynamax' : 'gigantamax';
 		rest = rest.slice(prefix.length + 1);
@@ -103,6 +128,7 @@ export function parseName(raw: string, dex: Dex, aliases: Record<string, string>
 		else key = base + suffix;
 	}
 
+	if (costume && dex[key] && namesForm(costume, key, dex)) return null;
 	if (max === 'gigantamax') key += '_GIGANTAMAX';
 	const entry = dex[key];
 	if (!entry) return null;

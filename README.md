@@ -80,6 +80,8 @@ Add a boss the sources missed:
 
 With an `event` such as `"Max Battle Weekend"` that runs over several days, the add becomes one event and one boss per day, with the same hours each day.
 
+A costume in a name, like `Wooloo wearing Holiday Attire` or `Party Hat Gengar`, shows as a tag on the boss, which keeps its species' CP. In front of the name, only the words in `COSTUME_WORD` in `pipeline/normalize.ts` count as a costume. Any other name the matcher doesn't know opens a problem.
+
 Teach the matcher a name it can't resolve. `name` is the raw ScrapedDuck name, and `boss` is the form key it means:
 
 ```json

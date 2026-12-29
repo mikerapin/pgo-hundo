@@ -118,6 +118,18 @@ describe('buildBoard on the 2026-12-09 snapshot', () => {
 		expect(s[0].cp.max).toBe(1454);
 	});
 
+	it('publishes a costumed raid boss with its species\' CP, beside the plain one', () => {
+		const costumed = ['Delibird wearing a holiday ribbon', 'Delibird'].map((name) => ({ name, tier: '1-Star Raids', canBeShiny: true }));
+		const b = buildBoard(events, [...raids, ...costumed], dex, {}, null, now);
+		const [worn, plain] = b.bosses.filter((x) => x.form === 'DELIBIRD');
+		expect(worn).toMatchObject({
+			id: 'raid:1:DELIBIRD:holiday-ribbon:2026-12-09T17:00Z', name: 'Delibird', costume: 'Holiday Ribbon', sprite: 225, shiny: true,
+		});
+		expect(plain).toMatchObject({ id: 'raid:1:DELIBIRD:2026-12-09T17:00Z', costume: null });
+		expect(worn.cp).toEqual(plain.cp);
+		expect(b.problems.filter((x) => x.id.startsWith('name:'))).toEqual([]);
+	});
+
 	it('takes Shadow from the event name and shiny from raids.json', () => {
 		const d = ofForm('DIALGA');
 		expect(d).toHaveLength(1);

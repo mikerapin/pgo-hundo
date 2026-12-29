@@ -6,6 +6,16 @@ import { baseName, parseName, speciesKey } from './normalize.ts';
 const load = (f: string) => JSON.parse(readFileSync(`pipeline/test-data/${f}`, 'utf8'));
 const dex = buildPokedex(load('pokedex.json'), load('pokeapi-list.json'));
 const p = (raw: string, aliases: Record<string, string> = {}) => parseName(raw, dex, aliases);
+// Costumed bosses that the snapshot's Pokédex lacks. Only their names matter here.
+const holiday = {
+	...dex,
+	...Object.fromEntries(
+		['Dedenne', 'Wooloo', 'Sudowoodo', 'Tangrowth', 'Charjabug', 'Clodsire', 'Jigglypuff', 'Hoothoot'].map((name) => {
+			const key = name.toUpperCase();
+			return [key, { ...dex.PIKACHU, key, species: key, name }];
+		}),
+	),
+};
 const plain = { shadow: false, max: null, costume: null };
 
 describe('parseName', () => {
@@ -41,6 +51,67 @@ describe('parseName', () => {
 		expect(p('Calem’s Hat Pikachu')?.costume).toBe('Calem’s Hat');
 		expect(p('Modern Jacket Machamp')).toMatchObject({ key: 'MACHAMP', costume: 'Modern Jacket' });
 		expect(p('Clone Charizard')).toEqual({ key: 'CHARIZARD', catchKey: 'CHARIZARD', ...plain, costume: 'Clone' });
+	});
+	it('reads a costume named after the Pokémon', () => {
+		const wearing = (raw: string) => parseName(raw, holiday, {});
+		// Winter Holiday 2026, as ScrapedDuck wrote them.
+		expect(wearing('Dedenne wearing Holiday Attire')).toEqual({ key: 'DEDENNE', catchKey: 'DEDENNE', ...plain, costume: 'Holiday Attire' });
+		expect(wearing('Wooloo wearing Holiday Attire')).toMatchObject({ key: 'WOOLOO', costume: 'Holiday Attire' });
+		expect(wearing('Sudowoodo wearing winter attire')).toMatchObject({ key: 'SUDOWOODO', costume: 'Winter Attire' });
+		expect(wearing('Tangrowth wearing holiday attire')).toMatchObject({ key: 'TANGROWTH', costume: 'Holiday Attire' });
+		expect(wearing('Charjabug wearing winter attire')).toMatchObject({ key: 'CHARJABUG', costume: 'Winter Attire' });
+		expect(wearing('Clodsire wearing holiday attire')).toMatchObject({ key: 'CLODSIRE', costume: 'Holiday Attire' });
+		// New Year's 2027, Halloween 2026, and PokémonXP 2026.
+		expect(wearing('Jigglypuff wearing a ribbon')).toMatchObject({ key: 'JIGGLYPUFF', costume: 'Ribbon' });
+		expect(wearing("Hoothoot wearing a New Year's outfit")).toMatchObject({ key: 'HOOTHOOT', costume: "New Year's Outfit" });
+		expect(wearing('Pikachu wearing a hat and capelet')).toMatchObject({ key: 'PIKACHU', costume: 'Hat and Capelet' });
+		expect(wearing('Pikachu wearing a Cosmog-themed spacesuit')).toMatchObject({ key: 'PIKACHU', costume: 'Cosmog-themed Spacesuit' });
+		expect(wearing('Gengar wearing a Tricks & Treats costume')).toMatchObject({ key: 'GENGAR', costume: 'Tricks & Treats Costume' });
+	});
+	it.each([
+		['Winter Attire Sudowoodo', 'SUDOWOODO', 'Winter Attire'],
+		['Holiday Pikachu', 'PIKACHU', 'Holiday'],
+		['Ribbon Jigglypuff', 'JIGGLYPUFF', 'Ribbon'],
+		['New Years Hat Hoothoot', 'HOOTHOOT', 'New Years Hat'],
+		['Halloween Pikachu', 'PIKACHU', 'Halloween'],
+		['Trick or Treat Gengar', 'GENGAR', 'Trick or Treat'],
+		['Fashionable Diglett', 'DIGLETT', 'Fashionable'],
+		['Winter Beanie Pikachu', 'PIKACHU', 'Winter Beanie'],
+		['Headband Pikachu', 'PIKACHU', 'Headband'],
+		['World Championships 2024 Pikachu', 'PIKACHU', 'World Championships 2024'],
+	])('reads the costume in "%s"', (raw, key, costume) => {
+		expect(parseName(raw, holiday, {})).toMatchObject({ key, costume });
+	});
+	it('keeps the form of a costumed Pokémon', () => {
+		expect(p('Shadow Stantler wearing holiday bells')).toMatchObject({ key: 'STANTLER', shadow: true, costume: 'Holiday Bells' });
+		expect(p('Dynamax Pikachu wearing a party hat')).toMatchObject({ key: 'PIKACHU', max: 'dynamax', costume: 'Party Hat' });
+		expect(p('Alolan Diglett wearing a scarf')).toMatchObject({ key: 'DIGLETT_ALOLA', costume: 'Scarf' });
+		expect(p('Frillish (Female) wearing a crown')).toMatchObject({ key: 'FRILLISH_FEMALE', costume: 'Crown' });
+		expect(p('Diglett wearing a scarf (Alola)')).toMatchObject({ key: 'DIGLETT_ALOLA', costume: 'Scarf' });
+		expect(p('Mega Slowbro wearing a scarf')).toMatchObject({ key: 'SLOWBRO_MEGA', catchKey: 'SLOWBRO', costume: 'Scarf' });
+	});
+	it('never reads a form with its own stats or types as a costume', () => {
+		const withArmored = buildPokedex(load('pokedex.json'), load('pokeapi-list.json'), load('pvpoke.json'));
+		for (const d of [dex, withArmored]) {
+			expect(parseName('Mewtwo wearing armor', d, {})).toBeNull();
+			expect(parseName('Mewtwo wearing a suit of armor', d, {})).toBeNull();
+			expect(parseName('Armored Costume Mewtwo', d, {})).toBeNull();
+		}
+		expect(p('Diglett wearing an Alolan shirt')).toBeNull();
+		expect(p('Pikachu wearing a bow (Phony Form)')).toBeNull();
+		expect(p('mega Slowbro wearing a scarf')).toBeNull();
+		expect(p('Mega Diglett wearing a scarf')).toBeNull();
+		expect(p('Rapid Strike Style Pikachu')).toBeNull();
+	});
+	it('returns null for a costumed name whose Pokémon is unknown', () => {
+		expect(p('Missingno wearing holiday attire')).toBeNull();
+		expect(p('Holiday Attire Missingno')).toBeNull();
+		expect(p('Pikachu wearing')).toBeNull();
+		expect(p('wearing a hat')).toBeNull();
+	});
+	it('lets an alias win over the costume, and reads an aliased Pokémon in one', () => {
+		expect(p('Mewtwo wearing armor', { 'Mewtwo wearing armor': 'MEWTWO' })).toEqual({ key: 'MEWTWO', catchKey: 'MEWTWO', ...plain });
+		expect(p('Shadow Pika wearing a hat', { Pika: 'PIKACHU' })).toMatchObject({ key: 'PIKACHU', shadow: true, costume: 'Hat' });
 	});
 	it('reads a form by its full name when no rule covers it', () => {
 		const withArmored = buildPokedex(load('pokedex.json'), load('pokeapi-list.json'), load('pvpoke.json'));
