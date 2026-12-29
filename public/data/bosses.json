@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-29T19:57Z",
+  "updatedAt": "2026-12-29T23:21Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-29T19:57Z",
-      "lastModified": "2026-12-29T17:44:39Z"
+      "fetchedAt": "2026-12-29T23:21Z",
+      "lastModified": "2026-12-29T22:52:06Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-29T19:57Z",
-      "lastModified": "Tue, 29 Dec 2026 14:54:34 GMT"
+      "fetchedAt": "2026-12-29T23:21Z",
+      "lastModified": "Tue, 29 Dec 2026 14:54:37 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-29T19:57Z"
+      "fetchedAt": "2026-12-29T23:21Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-29T19:57Z"
+      "fetchedAt": "2026-12-29T23:21Z"
     }
   },
   "bosses": [
@@ -301,6 +301,95 @@
       "blockId": null,
       "region": null,
       "costume": null
+    },
+    {
+      "id": "raid:1:PIKACHU:party-top-hat:2026-12-29T23:21Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "PIKACHU",
+      "catchForm": "PIKACHU",
+      "name": "Pikachu",
+      "catchName": null,
+      "sprite": 25,
+      "shiny": true,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 493,
+        "max": 536,
+        "boostedMin": 616,
+        "boostedMax": 670
+      },
+      "start": "2026-12-29T23:21Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": "Party Top Hat"
+    },
+    {
+      "id": "raid:1:JIGGLYPUFF:ribbon:2026-12-29T23:21Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "JIGGLYPUFF",
+      "catchForm": "JIGGLYPUFF",
+      "name": "Jigglypuff",
+      "catchName": null,
+      "sprite": 39,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "cloudy"
+      ],
+      "cp": {
+        "min": 370,
+        "max": 413,
+        "boostedMin": 463,
+        "boostedMax": 517
+      },
+      "start": "2026-12-29T23:21Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": "Ribbon"
+    },
+    {
+      "id": "raid:1:HOOTHOOT:new-years-outfit:2026-12-29T23:21Z",
+      "battle": "raid",
+      "tier": 1,
+      "shadow": false,
+      "max": null,
+      "form": "HOOTHOOT",
+      "catchForm": "HOOTHOOT",
+      "name": "Hoothoot",
+      "catchName": null,
+      "sprite": 163,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "windy"
+      ],
+      "cp": {
+        "min": 349,
+        "max": 387,
+        "boostedMin": 436,
+        "boostedMax": 484
+      },
+      "start": "2026-12-29T23:21Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": "New Year's Outfit"
     },
     {
       "id": "raid:1:SHADOW_DRATINI:2026-12-10T03:17Z",
