@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-28T22:28Z",
+  "updatedAt": "2026-12-29T19:57Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-28T22:28Z",
-      "lastModified": "2026-12-28T19:23:51Z"
+      "fetchedAt": "2026-12-29T19:57Z",
+      "lastModified": "2026-12-29T17:44:39Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-28T22:28Z",
-      "lastModified": "Wed, 23 Dec 2026 22:50:37 GMT"
+      "fetchedAt": "2026-12-29T19:57Z",
+      "lastModified": "Tue, 29 Dec 2026 14:54:34 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-28T22:28Z"
+      "fetchedAt": "2026-12-29T19:57Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-28T22:28Z"
+      "fetchedAt": "2026-12-29T19:57Z"
     }
   },
   "bosses": [
@@ -175,104 +175,6 @@
       "costume": null
     },
     {
-      "id": "raid:5:TORNADUS_THERIAN:2026-12-30T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "TORNADUS_THERIAN",
-      "catchForm": "TORNADUS_THERIAN",
-      "name": "Therian Tornadus",
-      "catchName": null,
-      "sprite": 10019,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1756,
-        "max": 1837,
-        "boostedMin": 2196,
-        "boostedMax": 2296
-      },
-      "start": "2026-12-30T06:00",
-      "end": "2027-01-05T22:00",
-      "source": "auto",
-      "eventIds": [
-        "tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026",
-        "raidhour20261230"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:THUNDURUS_THERIAN:2026-12-30T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "THUNDURUS_THERIAN",
-      "catchForm": "THUNDURUS_THERIAN",
-      "name": "Therian Thundurus",
-      "catchName": null,
-      "sprite": 10020,
-      "shiny": true,
-      "weather": [
-        "rain",
-        "windy"
-      ],
-      "cp": {
-        "min": 2002,
-        "max": 2091,
-        "boostedMin": 2503,
-        "boostedMax": 2614
-      },
-      "start": "2026-12-30T06:00",
-      "end": "2027-01-05T22:00",
-      "source": "auto",
-      "eventIds": [
-        "tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026",
-        "raidhour20261230"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:LANDORUS_THERIAN:2026-12-30T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "LANDORUS_THERIAN",
-      "catchForm": "LANDORUS_THERIAN",
-      "name": "Therian Landorus",
-      "catchName": null,
-      "sprite": 10021,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "windy"
-      ],
-      "cp": {
-        "min": 2151,
-        "max": 2241,
-        "boostedMin": 2688,
-        "boostedMax": 2801
-      },
-      "start": "2026-12-30T06:00",
-      "end": "2027-01-05T22:00",
-      "source": "auto",
-      "eventIds": [
-        "tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026",
-        "raidhour20261230"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
       "id": "raid:mega:LATIOS_MEGA:2027-01-06T06:00",
       "battle": "raid",
       "tier": "mega",
@@ -369,102 +271,6 @@
       "costume": null
     },
     {
-      "id": "raid:5:RAIKOU:2027-01-20T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "RAIKOU",
-      "catchForm": "RAIKOU",
-      "name": "Raikou",
-      "catchName": null,
-      "sprite": 243,
-      "shiny": true,
-      "weather": [
-        "rain"
-      ],
-      "cp": {
-        "min": 1889,
-        "max": 1972,
-        "boostedMin": 2361,
-        "boostedMax": 2466
-      },
-      "start": "2027-01-20T06:00",
-      "end": "2027-01-26T22:00",
-      "source": "auto",
-      "eventIds": [
-        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
-        "raidhour20270120"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:ENTEI:2027-01-20T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "ENTEI",
-      "catchForm": "ENTEI",
-      "name": "Entei",
-      "catchName": null,
-      "sprite": 244,
-      "shiny": true,
-      "weather": [
-        "sunny"
-      ],
-      "cp": {
-        "min": 1900,
-        "max": 1984,
-        "boostedMin": 2375,
-        "boostedMax": 2480
-      },
-      "start": "2027-01-20T06:00",
-      "end": "2027-01-26T22:00",
-      "source": "auto",
-      "eventIds": [
-        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
-        "raidhour20270120"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:SUICUNE:2027-01-20T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "SUICUNE",
-      "catchForm": "SUICUNE",
-      "name": "Suicune",
-      "catchName": null,
-      "sprite": 245,
-      "shiny": true,
-      "weather": [
-        "rain"
-      ],
-      "cp": {
-        "min": 1627,
-        "max": 1704,
-        "boostedMin": 2033,
-        "boostedMax": 2130
-      },
-      "start": "2027-01-20T06:00",
-      "end": "2027-01-26T22:00",
-      "source": "auto",
-      "eventIds": [
-        "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
-        "raidhour20270120"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
       "id": "raid:mega:STEELIX_MEGA:2027-01-27T06:00",
       "battle": "raid",
       "tier": "mega",
@@ -492,68 +298,6 @@
       "eventIds": [
         "mega-steelix-in-mega-raids-january-2027"
       ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:RESHIRAM:2027-01-27T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "RESHIRAM",
-      "catchForm": "RESHIRAM",
-      "name": "Reshiram",
-      "catchName": null,
-      "sprite": 643,
-      "shiny": true,
-      "weather": [
-        "sunny",
-        "windy"
-      ],
-      "cp": {
-        "min": 2217,
-        "max": 2307,
-        "boostedMin": 2771,
-        "boostedMax": 2884
-      },
-      "start": "2027-01-27T06:00",
-      "end": "2027-02-02T22:00",
-      "source": "auto",
-      "eventIds": [
-        "reshiram-in-5-star-raid-battles-january-2027",
-        "raidhour20270127"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:1:ROLYCOLY:2026-12-22T23:06Z",
-      "battle": "raid",
-      "tier": 1,
-      "shadow": false,
-      "max": null,
-      "form": "ROLYCOLY",
-      "catchForm": "ROLYCOLY",
-      "name": "Rolycoly",
-      "catchName": null,
-      "sprite": 837,
-      "shiny": true,
-      "weather": [
-        "partly-cloudy"
-      ],
-      "cp": {
-        "min": 315,
-        "max": 349,
-        "boostedMin": 393,
-        "boostedMax": 437
-      },
-      "start": "2026-12-22T23:06Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
       "blockId": null,
       "region": null,
       "costume": null
@@ -736,31 +480,95 @@
       "costume": null
     },
     {
-      "id": "max:1:MAGIKARP:2026-12-28T06:00",
-      "battle": "max",
-      "tier": 1,
+      "id": "raid:5:TORNADUS_THERIAN:2026-12-30T18:00",
+      "battle": "raid",
+      "tier": 5,
       "shadow": false,
-      "max": "dynamax",
-      "form": "MAGIKARP",
-      "catchForm": "MAGIKARP",
-      "name": "Dynamax Magikarp",
+      "max": null,
+      "form": "TORNADUS_THERIAN",
+      "catchForm": "TORNADUS_THERIAN",
+      "name": "Therian Tornadus",
       "catchName": null,
-      "sprite": 129,
+      "sprite": 10019,
       "shiny": false,
       "weather": [
-        "rain"
+        "windy"
       ],
       "cp": {
-        "min": 132,
-        "max": 157,
-        "boostedMin": null,
-        "boostedMax": null
+        "min": 1756,
+        "max": 1837,
+        "boostedMin": 2196,
+        "boostedMax": 2296
       },
-      "start": "2026-12-28T06:00",
-      "end": "2026-12-28T21:00",
+      "start": "2026-12-30T18:00",
+      "end": "2026-12-30T19:00",
       "source": "auto",
       "eventIds": [
-        "max-mondays-2026-12-28"
+        "raidhour20261230"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:THUNDURUS_THERIAN:2026-12-30T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "THUNDURUS_THERIAN",
+      "catchForm": "THUNDURUS_THERIAN",
+      "name": "Therian Thundurus",
+      "catchName": null,
+      "sprite": 10020,
+      "shiny": false,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 2002,
+        "max": 2091,
+        "boostedMin": 2503,
+        "boostedMax": 2614
+      },
+      "start": "2026-12-30T18:00",
+      "end": "2026-12-30T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20261230"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:LANDORUS_THERIAN:2026-12-30T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "LANDORUS_THERIAN",
+      "catchForm": "LANDORUS_THERIAN",
+      "name": "Therian Landorus",
+      "catchName": null,
+      "sprite": 10021,
+      "shiny": false,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2151,
+        "max": 2241,
+        "boostedMin": 2688,
+        "boostedMax": 2801
+      },
+      "start": "2026-12-30T18:00",
+      "end": "2026-12-30T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20261230"
       ],
       "blockId": null,
       "region": null,
@@ -862,6 +670,99 @@
       "costume": null
     },
     {
+      "id": "raid:5:RAIKOU:2027-01-20T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RAIKOU",
+      "catchForm": "RAIKOU",
+      "name": "Raikou",
+      "catchName": null,
+      "sprite": 243,
+      "shiny": false,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1889,
+        "max": 1972,
+        "boostedMin": 2361,
+        "boostedMax": 2466
+      },
+      "start": "2027-01-20T18:00",
+      "end": "2027-01-20T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20270120"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:ENTEI:2027-01-20T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "ENTEI",
+      "catchForm": "ENTEI",
+      "name": "Entei",
+      "catchName": null,
+      "sprite": 244,
+      "shiny": false,
+      "weather": [
+        "sunny"
+      ],
+      "cp": {
+        "min": 1900,
+        "max": 1984,
+        "boostedMin": 2375,
+        "boostedMax": 2480
+      },
+      "start": "2027-01-20T18:00",
+      "end": "2027-01-20T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20270120"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:SUICUNE:2027-01-20T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "SUICUNE",
+      "catchForm": "SUICUNE",
+      "name": "Suicune",
+      "catchName": null,
+      "sprite": 245,
+      "shiny": false,
+      "weather": [
+        "rain"
+      ],
+      "cp": {
+        "min": 1627,
+        "max": 1704,
+        "boostedMin": 2033,
+        "boostedMax": 2130
+      },
+      "start": "2027-01-20T18:00",
+      "end": "2027-01-20T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20270120"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
       "id": "max:1:TRAPINCH:2027-01-25T06:00",
       "battle": "max",
       "tier": 1,
@@ -891,18 +792,41 @@
       "blockId": null,
       "region": null,
       "costume": null
+    },
+    {
+      "id": "raid:5:RESHIRAM:2027-01-27T18:00",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "RESHIRAM",
+      "catchForm": "RESHIRAM",
+      "name": "Reshiram",
+      "catchName": null,
+      "sprite": 643,
+      "shiny": false,
+      "weather": [
+        "sunny",
+        "windy"
+      ],
+      "cp": {
+        "min": 2217,
+        "max": 2307,
+        "boostedMin": 2771,
+        "boostedMax": 2884
+      },
+      "start": "2027-01-27T18:00",
+      "end": "2027-01-27T19:00",
+      "source": "auto",
+      "eventIds": [
+        "raidhour20270127"
+      ],
+      "blockId": null,
+      "region": null,
+      "costume": null
     }
   ],
   "events": [
-    {
-      "id": "max-mondays-2026-12-28",
-      "name": "Dynamax Magikarp during Max Monday",
-      "kind": "max-monday",
-      "start": "2026-12-28T06:00",
-      "end": "2026-12-28T21:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "lugia-in-5-star-raid-battles-december-2026",
       "name": "Lugia in 5-star Raid Battles",
@@ -951,15 +875,6 @@
     {
       "id": "mega-falinks-in-mega-raids-december-2026",
       "name": "Mega Falinks in Mega Raids",
-      "kind": "other",
-      "start": "2026-12-30T06:00",
-      "end": "2027-01-05T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026",
-      "name": "Tornadus, Thundurus, and Landorus (Therian Formes) in 5-star Raid Battles",
       "kind": "other",
       "start": "2026-12-30T06:00",
       "end": "2027-01-05T22:00",
@@ -1075,15 +990,6 @@
       "blocks": []
     },
     {
-      "id": "raikou-entei-suicune-in-5-star-raid-battles-january-2027",
-      "name": "Raikou, Entei, and Suicune in 5-star Raid Battles",
-      "kind": "other",
-      "start": "2027-01-20T06:00",
-      "end": "2027-01-26T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
       "id": "raidhour20270127",
       "name": "Reshiram Raid Hour",
       "kind": "raid-hour",
@@ -1113,15 +1019,6 @@
     {
       "id": "mega-steelix-in-mega-raids-january-2027",
       "name": "Mega Steelix in Mega Raids",
-      "kind": "other",
-      "start": "2027-01-27T06:00",
-      "end": "2027-02-02T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "reshiram-in-5-star-raid-battles-january-2027",
-      "name": "Reshiram in 5-star Raid Battles",
       "kind": "other",
       "start": "2027-01-27T06:00",
       "end": "2027-02-02T22:00",
