@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-29T23:21Z",
+  "updatedAt": "2026-12-30T19:32Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-29T23:21Z",
-      "lastModified": "2026-12-29T22:52:06Z"
+      "fetchedAt": "2026-12-30T19:32Z",
+      "lastModified": "2026-12-30T18:11:50Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-29T23:21Z",
-      "lastModified": "Tue, 29 Dec 2026 14:54:37 GMT"
+      "fetchedAt": "2026-12-30T19:32Z",
+      "lastModified": "Wed, 30 Dec 2026 14:04:36 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-29T23:21Z"
+      "fetchedAt": "2026-12-30T19:32Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-29T23:21Z"
+      "fetchedAt": "2026-12-30T19:32Z"
     }
   },
   "bosses": [
@@ -390,6 +390,94 @@
       "blockId": null,
       "region": null,
       "costume": "New Year's Outfit"
+    },
+    {
+      "id": "raid:3:RAICHU_ALOLA:2026-12-30T19:32Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "RAICHU_ALOLA",
+      "catchForm": "RAICHU_ALOLA",
+      "name": "Alolan Raichu",
+      "catchName": null,
+      "sprite": 10100,
+      "shiny": true,
+      "weather": [
+        "rain",
+        "windy"
+      ],
+      "cp": {
+        "min": 1238,
+        "max": 1306,
+        "boostedMin": 1548,
+        "boostedMax": 1633
+      },
+      "start": "2026-12-30T19:32Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:PRIMEAPE:2026-12-30T19:32Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "PRIMEAPE",
+      "catchForm": "PRIMEAPE",
+      "name": "Primeape",
+      "catchName": null,
+      "sprite": 57,
+      "shiny": true,
+      "weather": [
+        "cloudy"
+      ],
+      "cp": {
+        "min": 1239,
+        "max": 1307,
+        "boostedMin": 1549,
+        "boostedMax": 1634
+      },
+      "start": "2026-12-30T19:32Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:ABSOL:2026-12-30T19:32Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "ABSOL",
+      "catchForm": "ABSOL",
+      "name": "Absol",
+      "catchName": null,
+      "sprite": 359,
+      "shiny": true,
+      "weather": [
+        "fog"
+      ],
+      "cp": {
+        "min": 1370,
+        "max": 1443,
+        "boostedMin": 1712,
+        "boostedMax": 1805
+      },
+      "start": "2026-12-30T19:32Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
     },
     {
       "id": "raid:1:SHADOW_DRATINI:2026-12-10T03:17Z",
