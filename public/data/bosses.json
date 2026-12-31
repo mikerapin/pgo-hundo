@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-30T19:32Z",
+  "updatedAt": "2026-12-31T19:51Z",
   "sources": {
     "scrapedduck": {
-      "fetchedAt": "2026-12-30T19:32Z",
-      "lastModified": "2026-12-30T18:11:50Z"
+      "fetchedAt": "2026-12-31T19:51Z",
+      "lastModified": "2026-12-31T19:04:50Z"
     },
     "pokemon-go-api": {
-      "fetchedAt": "2026-12-30T19:32Z",
-      "lastModified": "Wed, 30 Dec 2026 14:04:36 GMT"
+      "fetchedAt": "2026-12-31T19:51Z",
+      "lastModified": "Wed, 30 Dec 2026 14:04:39 GMT"
     },
     "pvpoke": {
-      "fetchedAt": "2026-12-30T19:32Z"
+      "fetchedAt": "2026-12-31T19:51Z"
     },
     "pokeapi": {
-      "fetchedAt": "2026-12-30T19:32Z"
+      "fetchedAt": "2026-12-31T19:51Z"
     }
   },
   "bosses": [
@@ -82,68 +82,6 @@
       "costume": null
     },
     {
-      "id": "raid:5:LUGIA:2026-12-23T06:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "LUGIA",
-      "catchForm": "LUGIA",
-      "name": "Lugia",
-      "catchName": null,
-      "sprite": 249,
-      "shiny": true,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 2028,
-        "max": 2115,
-        "boostedMin": 2535,
-        "boostedMax": 2645
-      },
-      "start": "2026-12-23T06:00",
-      "end": "2026-12-29T22:00",
-      "source": "auto",
-      "eventIds": [
-        "lugia-in-5-star-raid-battles-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:mega:GLALIE_MEGA:2026-12-23T06:00",
-      "battle": "raid",
-      "tier": "mega",
-      "shadow": false,
-      "max": null,
-      "form": "GLALIE_MEGA",
-      "catchForm": "GLALIE",
-      "name": "Mega Glalie",
-      "catchName": "Glalie",
-      "sprite": 10074,
-      "shiny": true,
-      "weather": [
-        "snow"
-      ],
-      "cp": {
-        "min": 1138,
-        "max": 1203,
-        "boostedMin": 1423,
-        "boostedMax": 1504
-      },
-      "start": "2026-12-23T06:00",
-      "end": "2026-12-29T22:00",
-      "source": "auto",
-      "eventIds": [
-        "mega-glalie-in-mega-raids-december-2026"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
       "id": "raid:mega:FALINKS_MEGA:2026-12-30T06:00",
       "battle": "raid",
       "tier": "mega",
@@ -154,7 +92,7 @@
       "name": "Mega Falinks",
       "catchName": "Falinks",
       "sprite": 10303,
-      "shiny": true,
+      "shiny": false,
       "weather": [
         "cloudy"
       ],
@@ -392,28 +330,147 @@
       "costume": "New Year's Outfit"
     },
     {
-      "id": "raid:3:RAICHU_ALOLA:2026-12-30T19:32Z",
+      "id": "raid:3:MR_MIME_GALARIAN:2026-12-31T19:51Z",
       "battle": "raid",
       "tier": 3,
       "shadow": false,
       "max": null,
-      "form": "RAICHU_ALOLA",
-      "catchForm": "RAICHU_ALOLA",
-      "name": "Alolan Raichu",
+      "form": "MR_MIME_GALARIAN",
+      "catchForm": "MR_MIME_GALARIAN",
+      "name": "Galarian Mr. Mime",
       "catchName": null,
-      "sprite": 10100,
+      "sprite": 10168,
+      "shiny": true,
+      "weather": [
+        "windy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1117,
+        "max": 1181,
+        "boostedMin": 1396,
+        "boostedMax": 1477
+      },
+      "start": "2026-12-31T19:51Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:AGGRON:2026-12-31T19:51Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "AGGRON",
+      "catchForm": "AGGRON",
+      "name": "Aggron",
+      "catchName": null,
+      "sprite": 306,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1636,
+        "max": 1714,
+        "boostedMin": 2045,
+        "boostedMax": 2143
+      },
+      "start": "2026-12-31T19:51Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:3:AVALUGG_HISUIAN:2026-12-31T19:51Z",
+      "battle": "raid",
+      "tier": 3,
+      "shadow": false,
+      "max": null,
+      "form": "AVALUGG_HISUIAN",
+      "catchForm": "AVALUGG_HISUIAN",
+      "name": "Hisuian Avalugg",
+      "catchName": null,
+      "sprite": 10243,
+      "shiny": true,
+      "weather": [
+        "partly-cloudy",
+        "snow"
+      ],
+      "cp": {
+        "min": 1892,
+        "max": 1975,
+        "boostedMin": 2365,
+        "boostedMax": 2469
+      },
+      "start": "2026-12-31T19:51Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:TORNADUS_THERIAN:2026-12-31T19:51Z",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "TORNADUS_THERIAN",
+      "catchForm": "TORNADUS_THERIAN",
+      "name": "Therian Tornadus",
+      "catchName": null,
+      "sprite": 10019,
+      "shiny": true,
+      "weather": [
+        "windy"
+      ],
+      "cp": {
+        "min": 1756,
+        "max": 1837,
+        "boostedMin": 2196,
+        "boostedMax": 2296
+      },
+      "start": "2026-12-31T19:51Z",
+      "end": null,
+      "source": "auto",
+      "eventIds": [],
+      "blockId": null,
+      "region": null,
+      "costume": null
+    },
+    {
+      "id": "raid:5:THUNDURUS_THERIAN:2026-12-31T19:51Z",
+      "battle": "raid",
+      "tier": 5,
+      "shadow": false,
+      "max": null,
+      "form": "THUNDURUS_THERIAN",
+      "catchForm": "THUNDURUS_THERIAN",
+      "name": "Therian Thundurus",
+      "catchName": null,
+      "sprite": 10020,
       "shiny": true,
       "weather": [
         "rain",
         "windy"
       ],
       "cp": {
-        "min": 1238,
-        "max": 1306,
-        "boostedMin": 1548,
-        "boostedMax": 1633
+        "min": 2002,
+        "max": 2091,
+        "boostedMin": 2503,
+        "boostedMax": 2614
       },
-      "start": "2026-12-30T19:32Z",
+      "start": "2026-12-31T19:51Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -422,56 +479,28 @@
       "costume": null
     },
     {
-      "id": "raid:3:PRIMEAPE:2026-12-30T19:32Z",
+      "id": "raid:5:LANDORUS_THERIAN:2026-12-31T19:51Z",
       "battle": "raid",
-      "tier": 3,
+      "tier": 5,
       "shadow": false,
       "max": null,
-      "form": "PRIMEAPE",
-      "catchForm": "PRIMEAPE",
-      "name": "Primeape",
+      "form": "LANDORUS_THERIAN",
+      "catchForm": "LANDORUS_THERIAN",
+      "name": "Therian Landorus",
       "catchName": null,
-      "sprite": 57,
+      "sprite": 10021,
       "shiny": true,
       "weather": [
-        "cloudy"
+        "sunny",
+        "windy"
       ],
       "cp": {
-        "min": 1239,
-        "max": 1307,
-        "boostedMin": 1549,
-        "boostedMax": 1634
+        "min": 2151,
+        "max": 2241,
+        "boostedMin": 2688,
+        "boostedMax": 2801
       },
-      "start": "2026-12-30T19:32Z",
-      "end": null,
-      "source": "auto",
-      "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:3:ABSOL:2026-12-30T19:32Z",
-      "battle": "raid",
-      "tier": 3,
-      "shadow": false,
-      "max": null,
-      "form": "ABSOL",
-      "catchForm": "ABSOL",
-      "name": "Absol",
-      "catchName": null,
-      "sprite": 359,
-      "shiny": true,
-      "weather": [
-        "fog"
-      ],
-      "cp": {
-        "min": 1370,
-        "max": 1443,
-        "boostedMin": 1712,
-        "boostedMax": 1805
-      },
-      "start": "2026-12-30T19:32Z",
+      "start": "2026-12-31T19:51Z",
       "end": null,
       "source": "auto",
       "eventIds": [],
@@ -652,101 +681,6 @@
       "end": null,
       "source": "auto",
       "eventIds": [],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:TORNADUS_THERIAN:2026-12-30T18:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "TORNADUS_THERIAN",
-      "catchForm": "TORNADUS_THERIAN",
-      "name": "Therian Tornadus",
-      "catchName": null,
-      "sprite": 10019,
-      "shiny": false,
-      "weather": [
-        "windy"
-      ],
-      "cp": {
-        "min": 1756,
-        "max": 1837,
-        "boostedMin": 2196,
-        "boostedMax": 2296
-      },
-      "start": "2026-12-30T18:00",
-      "end": "2026-12-30T19:00",
-      "source": "auto",
-      "eventIds": [
-        "raidhour20261230"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:THUNDURUS_THERIAN:2026-12-30T18:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "THUNDURUS_THERIAN",
-      "catchForm": "THUNDURUS_THERIAN",
-      "name": "Therian Thundurus",
-      "catchName": null,
-      "sprite": 10020,
-      "shiny": false,
-      "weather": [
-        "rain",
-        "windy"
-      ],
-      "cp": {
-        "min": 2002,
-        "max": 2091,
-        "boostedMin": 2503,
-        "boostedMax": 2614
-      },
-      "start": "2026-12-30T18:00",
-      "end": "2026-12-30T19:00",
-      "source": "auto",
-      "eventIds": [
-        "raidhour20261230"
-      ],
-      "blockId": null,
-      "region": null,
-      "costume": null
-    },
-    {
-      "id": "raid:5:LANDORUS_THERIAN:2026-12-30T18:00",
-      "battle": "raid",
-      "tier": 5,
-      "shadow": false,
-      "max": null,
-      "form": "LANDORUS_THERIAN",
-      "catchForm": "LANDORUS_THERIAN",
-      "name": "Therian Landorus",
-      "catchName": null,
-      "sprite": 10021,
-      "shiny": false,
-      "weather": [
-        "sunny",
-        "windy"
-      ],
-      "cp": {
-        "min": 2151,
-        "max": 2241,
-        "boostedMin": 2688,
-        "boostedMax": 2801
-      },
-      "start": "2026-12-30T18:00",
-      "end": "2026-12-30T19:00",
-      "source": "auto",
-      "eventIds": [
-        "raidhour20261230"
-      ],
       "blockId": null,
       "region": null,
       "costume": null
@@ -1004,33 +938,6 @@
     }
   ],
   "events": [
-    {
-      "id": "lugia-in-5-star-raid-battles-december-2026",
-      "name": "Lugia in 5-star Raid Battles",
-      "kind": "other",
-      "start": "2026-12-23T06:00",
-      "end": "2026-12-29T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "mega-glalie-in-mega-raids-december-2026",
-      "name": "Mega Glalie in Mega Raids",
-      "kind": "other",
-      "start": "2026-12-23T06:00",
-      "end": "2026-12-29T22:00",
-      "featured": false,
-      "blocks": []
-    },
-    {
-      "id": "raidhour20261230",
-      "name": "Tornadus (Therian Forme), Thundurus (Therian Forme), and Landorus (Therian Forme) Raid Hour",
-      "kind": "raid-hour",
-      "start": "2026-12-30T18:00",
-      "end": "2026-12-30T19:00",
-      "featured": false,
-      "blocks": []
-    },
     {
       "id": "max-mondays-2027-01-04",
       "name": "Dynamax Roggenrola during Max Monday",
